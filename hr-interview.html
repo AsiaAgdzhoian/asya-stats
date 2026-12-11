@@ -1,0 +1,727 @@
+<!doctype html><html lang="ru" data-lesson="hr-interview"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>HR-звонок на английском</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Концепция: длинная статья в одну колонку; навигация-лента прилипает сверху; каждая глава заканчивается интерактивной моделью на панели.
+   Палитра курса: navy / gold / ice. Только геометрия, без иллюстраций. */
+:root{
+  --navy:#0B1F3A; --ice:#EAF1F8;
+  --bg:#F4F8FC; --panel:#FFFFFF; --panel-2:#EAF1F8;
+  --fg:#0B1F3A; --muted:#4F6480; --line:#D0DCEA;
+  --accent:#8A6A00; --gold:#D4AF37; --gold-soft:rgba(212,175,55,.22);
+  --a:#5878A6; --b:#C99A12;
+  --good:#1D7A59; --bad:#B33F2E; --warn:#8A6A00;
+  --code-bg:#0B1F3A; --code-fg:#DCE7F3;
+  --hero-bg:#0B1F3A; --hero-fg:#EAF1F8; --hero-muted:#9DB2CC;
+  --nav-bg:#F4F8FC;
+  --display:'Manrope','Segoe UI',system-ui,-apple-system,sans-serif;
+  --body:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+    --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+    --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+    --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+  --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+  --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+  --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--fg);font:19px/1.68 var(--body);margin:0;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--nav-bg)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.col{max-width:780px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.12;letter-spacing:-.02em;margin:0}
+p{margin:0 0 1.1em;max-width:66ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.84em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* hero */
+.hero{background:var(--hero-bg);color:var(--hero-fg);padding-block:56px 48px}
+.hero .col{display:grid;grid-template-columns:1fr;gap:28px}
+.kicker{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-size:clamp(2.2rem,6.4vw,3.8rem);font-weight:800;margin:14px 0 18px;color:#fff}
+.hero p.lead{font-size:1.18rem;color:var(--hero-muted);margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;font:500 13px var(--mono);color:var(--hero-muted)}
+.meta b{color:var(--hero-fg);font-weight:500}
+.hero svg{width:100%;max-width:420px;height:auto;justify-self:start}
+@media(min-width:820px){.hero .col{grid-template-columns:1.25fr .75fr;align-items:center}.hero svg{justify-self:end}}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--nav-bg);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none;max-width:980px;margin:0 auto}
+.nav-in::-webkit-scrollbar{display:none}
+.nav a{flex:none;font:700 13px var(--display);text-decoration:none;color:var(--muted);padding:7px 11px;border-radius:6px;white-space:nowrap}
+.nav a:hover{color:var(--fg)}
+.nav a.home{color:var(--fg);margin-right:6px;border-right:1px solid var(--line);border-radius:6px 0 0 6px}
+.nav a.on{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .nav a.on{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nav a.on{background:var(--gold);color:#07111F}}
+.bar{height:3px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+
+/* chapters */
+main{padding-block:24px 40px}
+section.ch{padding-top:64px}
+.ch-h{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.ch-n{font:500 13px var(--mono);color:var(--accent);letter-spacing:.1em;border:1px solid var(--gold);padding:4px 8px;border-radius:4px}
+.ch h2{font-size:clamp(1.8rem,4.4vw,2.5rem);font-weight:800}
+.ch h3{font-size:1.25rem;font-weight:700;margin:1.8em 0 .6em}
+.pull{margin:1.6em 0;padding:4px 0 4px 20px;border-left:4px solid var(--gold);font:italic 400 1.28rem/1.5 var(--body);max-width:56ch}
+.note{background:var(--panel-2);border-radius:8px;padding:16px 18px;margin:1.4em 0;font-size:.95rem;line-height:1.6}
+.note b{font-family:var(--display)}
+.example{border:1px solid var(--gold);border-radius:8px;padding:16px 18px;margin:1.6em 0;font-size:.98rem;background:var(--panel)}
+.example .kicker{color:var(--accent);display:block;margin-bottom:8px}
+ul.plain,ol.plain{padding-left:1.2em;margin:0 0 1.2em;max-width:66ch}
+ul.plain li,ol.plain li{margin-bottom:.45em}
+table.t{border-collapse:collapse;width:100%;font-size:.92rem;margin:0}
+table.t th,table.t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:700 12px var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.t td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tw{overflow-x:auto;margin:1.4em 0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.tw table{min-width:520px}
+
+/* lab panel */
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:2.2em 0 1em;overflow:hidden}
+.lab-h{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--navy);color:var(--ice);font:700 14px var(--display)}
+.lab-h i{width:10px;height:10px;background:var(--gold);display:block;transform:rotate(45deg);flex:none}
+:root[data-theme="dark"] .lab-h{background:var(--panel-2)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lab-h{background:var(--panel-2)}}
+.lab-b{padding:18px;font-family:var(--display);font-size:15px;line-height:1.5}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px;margin-bottom:16px}
+.ctrls label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;color:var(--muted);min-width:0}
+.ctrls label span.v{color:var(--fg);font-family:var(--mono);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=number],input[type=text],select,textarea{font:500 15px var(--display);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:62px;line-height:1.4}
+.btn{font:700 14px var(--display);background:var(--gold);color:#0B1F3A;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:700 13px var(--display);background:transparent;color:var(--muted);border:0;padding:8px 13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}}
+.chart{width:100%;height:auto;display:block}
+.chart .t{fill:var(--muted);font:11px var(--mono)}
+.chart .tl{fill:var(--fg);font:700 12px var(--display)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ax{stroke:var(--muted);stroke-width:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.stat small{display:block;font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.stat b{font:500 20px var(--mono);overflow-wrap:anywhere}
+.verdict{border-left:4px solid var(--gold);background:var(--bg);padding:12px 14px;border-radius:0 8px 8px 0;font-size:15px;line-height:1.55;margin-top:12px}
+.verdict.good{border-color:var(--good)}.verdict.bad{border-color:var(--bad)}.verdict.warn{border-color:var(--warn)}
+.verdict strong{font-weight:800}
+.pill{display:inline-block;font:700 11px var(--display);letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.pill.good{color:var(--good);border-color:var(--good)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+
+/* sorter */
+.mrow{display:grid;grid-template-columns:1fr 190px;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.mrow .nm{font-weight:700}
+.mrow .why{grid-column:1/-1;font-size:13.5px;color:var(--muted);display:none}
+.mrow.show .why{display:block}
+.mrow.ok select{border-color:var(--good)}.mrow.no select{border-color:var(--bad)}
+.mrow .tag{font:700 12px var(--display)}
+.mrow.ok .tag{color:var(--good)}.mrow.no .tag{color:var(--bad)}
+@media(max-width:560px){.mrow{grid-template-columns:1fr}}
+
+/* checklist */
+.chk{list-style:none;padding:0;margin:0}
+.chk li{margin:0}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;font-family:var(--body);font-size:1rem;line-height:1.5}
+.chk input{margin-top:5px;accent-color:var(--gold);width:17px;height:17px;flex:none}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:1.4em 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.95rem;line-height:1.55;min-width:0}
+.card h4{font:800 15px var(--display);margin:0 0 6px}
+pre{background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:16px;overflow-x:auto;font:400 13px/1.6 var(--mono);margin:1.2em 0;max-width:100%}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;font:700 16px var(--display)}
+details p{margin:8px 0 0;font-size:.95rem}
+.formula{font-family:var(--mono);font-size:.86em;background:var(--panel-2);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:1.2em 0;line-height:1.7}
+footer{border-top:1px solid var(--line);padding-block:32px 60px;color:var(--muted);font-size:.9rem}
+.theme{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;font:700 12px var(--display);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:8px 13px;cursor:pointer}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.prog i{transition:none}}
+
+.tog{display:inline-flex;gap:7px;align-items:center;font:700 13px var(--display);color:var(--muted);cursor:pointer}
+.tog input{accent-color:var(--gold);width:16px;height:16px}
+.wrapseg{flex-wrap:wrap}
+.hint{font:15px/1.55 var(--body);color:var(--muted);margin:0 0 12px;max-width:none}
+mark{background:var(--gold-soft);color:inherit;padding:0 3px;border-radius:3px}
+.nospeech .spk{display:none}
+.mini{font:700 12px var(--display);background:transparent;color:var(--accent);border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer;flex:none}
+.phr{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.phr .en{font:17px/1.45 var(--body);min-width:0}
+.qc{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding:0;background:var(--bg)}
+.qc summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.qc summary::-webkit-details-marker{display:none}
+.qc .qt{flex:1 1 100%;font:700 17px/1.35 var(--display);color:var(--fg)}
+.qc[open]{background:var(--panel)}
+.qc[open] summary{border-bottom:1px solid var(--line)}
+.qb{padding:6px 14px 16px}
+.qb h5,.simbox h5{font:800 12px var(--display);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:16px 0 6px}
+.qb ol.plain{font:15px/1.5 var(--body);margin-bottom:0}
+.pill.who{color:var(--accent);border-color:var(--gold)}
+.ansbox{font:17px/1.6 var(--body);background:var(--panel-2);border-radius:8px;padding:12px 14px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px var(--mono);border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--panel)}
+.simbox{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.simtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.timer{margin-left:auto;font:500 26px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.timer.ok{color:var(--good)}.timer.over{color:var(--bad)}
+.simq{font:800 clamp(1.3rem,3.6vw,1.8rem)/1.25 var(--display);margin:6px 0 14px;text-wrap:balance}
+.hidden-q{font:500 16px var(--display);color:var(--muted)}
+.btn[aria-pressed=true]{background:var(--navy);color:var(--ice);border-color:var(--navy)}
+.starrow{display:grid;grid-template-columns:110px 1fr;gap:12px;margin-bottom:8px;align-items:stretch}
+.starl{border-left:4px solid var(--gold);padding-left:10px}
+.starl b{font:800 26px var(--display);display:block}.starl small{font:500 12px/1.3 var(--display);color:var(--muted)}
+@media(max-width:560px){.starrow{grid-template-columns:1fr}}
+.fc{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;width:100%;min-height:190px;border:2px solid var(--gold);border-radius:12px;background:var(--bg);color:var(--fg);cursor:pointer;padding:20px;text-align:center}
+.fcw{font:800 clamp(1.4rem,4vw,2rem)/1.2 var(--display)}.fcs{font:500 13px var(--mono);color:var(--muted)}.fce{font:italic 17px/1.5 var(--body)}
+.opts{display:grid;gap:8px}
+.opt{font:500 17px/1.4 var(--body);text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer}
+.opt.right{border-color:var(--good);box-shadow:inset 4px 0 0 var(--good)}
+.opt.wrong{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+.opt.dim{opacity:.7}
+.numgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.numc{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;min-height:74px}
+.numc.open{border-color:var(--gold)}
+.nw{font:500 17px var(--mono)}.ns{font:italic 16px/1.4 var(--body);color:var(--accent)}
+details.all{margin-top:14px;border:0}
+table.t.wrap td{white-space:normal;vertical-align:top}
+table.t.wrap small{font-family:var(--mono);color:var(--muted)}
+</style>
+<header class="hero gut">
+  <div class="col">
+    <div>
+      <span class="kicker">Для Аси · бизнес-английский</span>
+      <h1>HR-звонок на английском</h1>
+      <p class="lead">Тренажёр для звонка с рекрутером и нанимающим менеджером. Ключевые вопросы к дата-аналитику, каркасы ответов, примеры на основе твоего резюме, лексика и симулятор звонка с таймером.</p>
+      <div class="meta"><span><b>35</b> вопросов</span><span><b>5</b> историй STAR</span><span><b>60</b> слов и выражений</span><span>режим <b>на слух</b></span></div>
+    </div>
+    <svg viewBox="0 0 420 260" role="img" aria-label="Два собеседника и реплики">
+      <rect x="30" y="40" width="210" height="60" fill="#5878A6"/><polygon points="60,100 60,124 90,100" fill="#5878A6"/>
+      <rect x="180" y="140" width="210" height="60" fill="#D4AF37"/><polygon points="360,200 360,224 330,200" fill="#D4AF37"/>
+      <text x="46" y="76" fill="#EAF1F8" font-family="Manrope,sans-serif" font-weight="800" font-size="17">Tell me about yourself</text>
+      <text x="196" y="176" fill="#0B1F3A" font-family="Manrope,sans-serif" font-weight="800" font-size="17">I'm a product analyst…</text>
+    </svg>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Разделы">
+  <div class="gut"><div class="nav-in" id="nav"><a class="home" href="index.html">← Карта курса</a></div></div>
+  <div class="bar"><i id="bar"></i></div>
+</nav>
+
+<main class="gut">
+<div class="col">
+
+<section class="ch" id="call" style="padding-top:36px">
+  <div class="ch-h"><span class="ch-n">Раздел 1</span><h2>Как устроен звонок</h2></div>
+  <p>Первый звонок с рекрутером (HR screening call) длится 20–30 минут и почти всегда идёт по одному сценарию. Рекрутер не проверяет SQL. Он проверяет три вещи: совпадает ли опыт с вакансией, можно ли с тобой спокойно разговаривать по-английски и сходятся ли условия (сроки, формат, зарплата). Звонок с нанимающим менеджером (hiring manager) идёт глубже: проекты, эксперименты, ход мысли.</p>
+  <p>Выбери этап и посмотри, что на нём происходит и какие фразы пригодятся.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Этапы звонка</div>
+    <div class="lab-b">
+      <div class="row"><div class="seg wrapseg" role="group" aria-label="Этап" id="st-seg"></div></div>
+      <div id="st-out"></div>
+    </div>
+  </div>
+  <div class="lab spk">
+    <div class="lab-h"><i></i>Голос озвучки</div>
+    <div class="lab-b">
+      <p class="hint">Кнопки «слушать» используют голоса, установленные на устройстве. Страница сама выбирает лучший из доступных, но ты можешь поменять его. На Mac и iPhone более живые голоса (Enhanced, Premium, Siri) скачиваются в настройках: Универсальный доступ → Устный контент → Системный голос.</p>
+      <div class="ctrls">
+        <label>Голос<select id="voice-sel"></select></label>
+        <label>Скорость <span class="v" id="rate-v"></span><input type="range" id="rate" min="0.7" max="1.2" step="0.05" value="1"></label>
+        <div style="display:flex;align-items:flex-end"><button type="button" class="btn ghost" data-say="Hi, nice to meet you. Could you tell me a little about yourself?">Проверить голос</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="note"><b>Главное правило.</b> Короткие ясные предложения лучше длинных и сложных. Ответ на обычный вопрос занимает 40–90 секунд. Если не поняла вопрос, переспросить нормально: это выглядит профессионально, а не слабо.</div>
+</section>
+
+<section class="ch" id="pitch">
+  <div class="ch-h"><span class="ch-n">Раздел 2</span><h2>Tell me about yourself</h2></div>
+  <p>Этот вопрос зададут почти наверняка, и он задаёт тон всему звонку. Рабочая формула: <b>Present → Past → Future</b>. Кто ты сейчас и чем занимаешься, откуда пришла, что ищешь дальше. Это не пересказ резюме, а трейлер к нему.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Твой рассказ о себе</div>
+    <div class="lab-b">
+      <p class="hint">Ниже черновик, собранный из твоего резюме. Отредактируй его под себя: текст сохраняется в этом браузере. Места в [квадратных скобках] нужно заполнить самой.</p>
+      <div class="row"><div class="seg" role="group" aria-label="Длина"><button type="button" data-pv="0" aria-pressed="false">Короткий, 30 секунд</button><button type="button" data-pv="1" aria-pressed="true">Полный, 60 секунд</button></div><button type="button" class="btn ghost spk" id="pitch-say">Прослушать</button></div>
+      <textarea id="pitch-text" rows="11" style="font:17px/1.6 var(--body)" aria-label="Текст рассказа о себе"></textarea>
+      <div class="stats" id="pitch-stats"></div>
+      <div class="verdict" id="pitch-note"></div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h4>Present</h4>Роль, компания одной фразой, масштаб. Рекрутер может не знать Sber и Ozon, поэтому поясняй: <i>Russia's largest bank</i>, <i>a leading e-commerce company</i>.</div>
+    <div class="card"><h4>Past</h4>Одна-две фразы о прошлом опыте и одно достижение с цифрой. Не перечисляй всё.</div>
+    <div class="card"><h4>Future</h4>Что ищешь и почему сейчас. У тебя есть готовый понятный повод: переезд в январе 2027.</div>
+  </div>
+</section>
+
+<section class="ch" id="bank">
+  <div class="ch-h"><span class="ch-n">Раздел 3</span><h2>Банк вопросов</h2></div>
+  <p>Вопросы сгруппированы по темам. У каждого есть перевод смысла («что на самом деле хотят узнать»), каркас ответа и пример на английском, собранный из фактов твоего резюме. Примеры написаны простыми предложениями уровня B1–B2. Не учи их наизусть: возьми структуру и пару фраз, остальное скажи своими словами.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Вопросы и ответы</div>
+    <div class="lab-b">
+      <div class="row"><div class="seg wrapseg" role="group" aria-label="Тема" id="bank-seg"></div></div>
+      <div class="prog"><i id="bank-prog"></i></div>
+      <div id="bank-count" style="font-weight:700;margin-bottom:10px"></div>
+      <div id="bank-list"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="star">
+  <div class="ch-h"><span class="ch-n">Раздел 4</span><h2>Истории по методу STAR</h2></div>
+  <p>На вопросы вида «Tell me about a time when…» отвечают историей. Метод STAR держит её в рамках: <b>Situation</b> (контекст), <b>Task</b> (твоя задача), <b>Action</b> (что сделала именно ты) и <b>Result</b> (итог с цифрой). Говори «I», а не «we»: рекрутеру важен твой вклад. На Action уходит половина времени.</p>
+  <p>В твоём резюме уже есть пять готовых историй. Каждая подходит к нескольким вопросам, так что пяти историй хватит почти на любой поведенческий вопрос.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Пять историй из твоего опыта</div>
+    <div class="lab-b">
+      <div class="row"><div class="seg wrapseg" role="group" aria-label="История" id="star-seg"></div></div>
+      <div id="star-out"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="sim">
+  <div class="ch-h"><span class="ch-n">Раздел 5</span><h2>Симулятор звонка</h2></div>
+  <p>Здесь можно проиграть звонок целиком. Включи режим «на слух», чтобы текст вопроса был скрыт: так ближе к настоящему разговору. Нажми «Начать ответ» и говори вслух. Цель по времени: 40–90 секунд на вопрос.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Пробный звонок</div>
+    <div class="lab-b">
+      <div class="row"><div class="seg wrapseg" role="group" aria-label="Сценарий"><button type="button" data-sm="hr" aria-pressed="true">Рекрутер (HR)</button><button type="button" data-sm="hm" aria-pressed="false">Нанимающий менеджер</button><button type="button" data-sm="rnd" aria-pressed="false">Случайные 8</button></div>
+      <label class="tog"><input type="checkbox" id="sim-ear"> режим на слух (скрыть текст)</label></div>
+      <div class="simbox">
+        <div class="simtop"><span class="pill" id="sim-step"></span><span class="pill" id="sim-cat"></span><span class="timer" id="sim-timer">0:00</span></div>
+        <div class="simq" id="sim-q"></div>
+        <div class="prog"><i id="sim-bar"></i></div>
+        <div class="row" style="margin-top:12px"><button type="button" class="btn" id="sim-start">Начать ответ</button><button type="button" class="btn ghost spk" id="sim-say">Прослушать вопрос</button><button type="button" class="btn ghost" id="sim-hint">Подсказка</button><button type="button" class="btn ghost" id="sim-ans">Пример ответа</button></div>
+        <div id="sim-extra"></div>
+        <div class="row" style="margin-top:14px"><span style="font-weight:700;color:var(--muted)">Как получилось:</span><button type="button" class="btn ghost" id="sim-ok">Уверенно</button><button type="button" class="btn ghost" id="sim-again">Нужно повторить</button><button type="button" class="btn" id="sim-next">Следующий вопрос</button></div>
+      </div>
+      <div class="verdict" id="sim-sum"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="vocab">
+  <div class="ch-h"><span class="ch-n">Раздел 6</span><h2>Лексика</h2></div>
+  <p>Слова взяты из твоего резюме и из типичного HR-разговора. Сначала карточки, потом мини-тест. У сложных слов подписано ударение: заглавными буквами выделен ударный слог.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Карточки</div>
+    <div class="lab-b">
+      <div class="row"><div class="seg wrapseg" role="group" aria-label="Группа слов" id="voc-seg"></div></div>
+      <button type="button" class="fc" id="fc" aria-label="Карточка: нажми, чтобы перевернуть"></button>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn ghost spk" id="fc-say">Прослушать</button><button type="button" class="btn ghost" id="fc-again">Ещё раз позже</button><button type="button" class="btn" id="fc-know">Знаю, дальше</button><span id="fc-count" style="font-weight:700"></span></div>
+    </div>
+  </div>
+  <div class="lab">
+    <div class="lab-h"><i></i>Мини-тест: выбери английское выражение</div>
+    <div class="lab-b">
+      <div class="simq" id="vq-q" style="font-size:1.25rem"></div>
+      <div class="opts" id="vq-opts"></div>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn" id="vq-next">Следующее</button><span id="vq-score" style="font-weight:700"></span></div>
+    </div>
+  </div>
+  <details class="all"><summary>Весь список слов таблицей</summary><div class="tw" id="voc-table"></div></details>
+</section>
+
+<section class="ch" id="numbers">
+  <div class="ch-h"><span class="ch-n">Раздел 7</span><h2>Цифры из резюме вслух</h2></div>
+  <p>Цифры делают ответы убедительными, но на них чаще всего спотыкаются. Все числа ниже взяты из твоего резюме. Сначала произнеси сама, потом нажми на карточку и проверь.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Нажми на карточку, чтобы увидеть, как это читается</div>
+    <div class="lab-b"><div class="numgrid" id="num-grid"></div></div>
+  </div>
+  <div class="note"><b>Три ловушки.</b> В английском десятичная дробь читается через <i>point</i>: 4.3 — «four point three». Тысячи отделяются запятой, а не пробелом: 300,000. И следи за ударением: <i>FOR-ty</i> (40) и <i>four-TEEN</i> (14) на слух легко перепутать.</div>
+</section>
+
+<section class="ch" id="phrases">
+  <div class="ch-h"><span class="ch-n">Раздел 8</span><h2>Фразы-спасатели</h2></div>
+  <p>Эти фразы стоит довести до автоматизма. Они дают время подумать, помогают переспросить и спасают при плохой связи.</p>
+  <div id="phr-out"></div>
+</section>
+
+<section class="ch" id="mistakes">
+  <div class="ch-h"><span class="ch-n">Раздел 9</span><h2>Типичные ошибки русскоговорящих</h2></div>
+  <p>Это кальки с русского, которые звучат в интервью чаще всего. Выбери правильный вариант.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Какой вариант правильный?</div>
+    <div class="lab-b">
+      <div class="simtop"><span class="pill" id="mq-step"></span></div>
+      <div class="opts" id="mq-opts"></div>
+      <div class="verdict" id="mq-fb" hidden></div>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn" id="mq-next">Следующий</button><span id="mq-score" style="font-weight:700"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="check">
+  <div class="ch-h"><span class="ch-n">Раздел 10</span><h2>Чек-лист перед звонком</h2></div>
+  <div class="lab">
+    <div class="lab-h"><i></i>Готовность</div>
+    <div class="lab-b">
+      <div class="prog"><i id="k-prog"></i></div>
+      <div id="k-count" style="font-weight:700;margin-bottom:8px"></div>
+      <div id="k-list"></div>
+    </div>
+  </div>
+  <div class="note"><b>Рекрутер начнёт с твоего профиля.</b> Перед звонком проверь, что LinkedIn совпадает с резюме и рассказом о себе. Заголовок, About, шаблоны сообщений и словарик — в уроке <a href="linkedin-profile.html"  rel="noopener">«LinkedIn: профиль и словарик»</a>.</div>
+</section>
+
+</div>
+</main>
+
+<footer class="gut"><div class="col">Материал подготовлен для Аси. Примеры ответов собраны только из фактов её резюме. Места в квадратных скобках нужно заполнить самой: там личные детали, которых в резюме нет. Отметки о прогрессе хранятся только в этом браузере. <a href="index.html">Вернуться к карте курса</a>.</div></footer>
+
+<button type="button" class="theme" id="theme" aria-label="Переключить тему">Тема</button>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mark=s=>esc(s).replace(/\[([^\]]+)\]/g,'<mark>[$1]</mark>');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+/* хранение */
+const KEY='hrcall-v1';let store={};
+try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){store={};}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}};
+
+/* озвучка */
+const canSpeak=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
+if(!canSpeak)document.documentElement.classList.add('nospeech');
+const AUD={};let curAudio=null;
+let voices=[],voice=null;
+const NOVELTY=/albert|bad news|bahh|bells|boing|bubbles|cellos|wobble|zarvox|trinoids|whisper|jester|organ|superstar|ralph|fred|junior|kathy|good news|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|deranged|hysterical|pipe/i;
+function vScore(v){const n=v.name,l=(v.lang||'').replace('_','-');let s=0;
+  if(/premium/i.test(n))s+=60;if(/enhanced/i.test(n))s+=50;if(/siri/i.test(n))s+=45;if(/natural|online/i.test(n))s+=45;
+  if(/google us english/i.test(n))s+=40;if(/google uk english/i.test(n))s+=34;
+  if(/\b(ava|samantha|allison|zoe|evan|nathan|joelle|noelle|aria|jenny|guy|karen|daniel|serena|moira|tessa)\b/i.test(n))s+=20;
+  if(/^en-US/i.test(l))s+=10;else if(/^en-GB/i.test(l))s+=8;else s+=4;
+  if(v.localService===false)s+=3;return s;}
+function loadVoices(){if(!canSpeak)return;let all=[];try{all=speechSynthesis.getVoices()||[];}catch(e){}
+  voices=all.filter(v=>/^en[-_]/i.test(v.lang||'')&&!NOVELTY.test(v.name)).sort((a,b)=>vScore(b)-vScore(a));
+  voice=voices.find(v=>v.name===store.voice)||voices[0]||null;
+  const sel=document.getElementById('voice-sel');if(!sel)return;
+  sel.innerHTML=voices.length?voices.map(v=>`<option value="${esc(v.name)}"${voice&&v.name===voice.name?' selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join(''):'<option>Голоса не найдены</option>';}
+function speak(t){if(!t)return;
+  try{if(curAudio){curAudio.pause();curAudio=null;}if(canSpeak)speechSynthesis.cancel();}catch(e){}
+  const key=t.trim();
+  if(AUD[key]){try{curAudio=new Audio(AUD[key]);curAudio.play().catch(()=>{});return;}catch(e){}}
+  if(!canSpeak)return;
+  try{const u=new SpeechSynthesisUtterance(t.replace(/\[[^\]]*\]/g,' '));if(voice){u.voice=voice;u.lang=voice.lang;}else u.lang='en-US';u.rate=+(store.rate||1);speechSynthesis.speak(u);}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.preventDefault();e.stopPropagation();speak(b.dataset.say);}});
+if(canSpeak){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices);}catch(e){}}
+
+/* навигация */
+const chapters=[['call','1 · Сценарий'],['pitch','2 · О себе'],['bank','3 · Вопросы'],['star','4 · STAR'],['sim','5 · Симулятор'],['vocab','6 · Лексика'],['numbers','7 · Цифры'],['phrases','8 · Фразы'],['mistakes','9 · Ошибки'],['check','10 · Чек-лист']];
+const nav=$('#nav');
+chapters.forEach(([id,t])=>{const a=document.createElement('a');a.href='#'+id;a.textContent=t;a.dataset.id=id;nav.appendChild(a);});
+function onScroll(){const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;$('#bar').style.width=(max>0?clamp(h.scrollTop/max,0,1)*100:0)+'%';
+  let cur=null;chapters.forEach(([id])=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<140)cur=id;});
+  $$('a',nav).forEach(a=>a.classList.toggle('on',a.dataset.id===cur));}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+$('#theme').addEventListener('click',()=>{const root=document.documentElement;const dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);root.setAttribute('data-theme',dark?'light':'dark');});
+function segInit(box,items,cb,active){box.innerHTML=items.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===(active||0)}">${t}</button>`).join('');
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',box).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cb(+b.dataset.i);});}
+
+(function(){const sel=$('#voice-sel'),r=$('#rate');if(!sel)return;r.value=store.rate||1;const rv=()=>{$('#rate-v').textContent='× '+(+r.value).toFixed(2).replace('.',',');};rv();
+  sel.addEventListener('change',()=>{voice=voices.find(v=>v.name===sel.value)||voice;store.voice=sel.value;save();speak('This is my voice. Tell me about yourself.');});
+  r.addEventListener('input',()=>{store.rate=+r.value;save();rv();});loadVoices();})();
+/* ---------- 1. Этапы ---------- */
+const stages=[
+ ['Приветствие','1–2 мин','Проверка связи и короткий small talk. Задача: звучать спокойно и дружелюбно.',[`Hi, nice to meet you.`,`I'm doing well, thank you. How about you?`,`Yes, I can hear you clearly.`,`Yes, this is still a good time for me.`]],
+ ['О компании и роли','3–5 мин','Рекрутер рассказывает о компании и вакансии. Задача: слушать, кивать голосом и запомнить пару деталей для своих вопросов.',[`That sounds interesting.`,`Could you tell me a bit more about the team?`,`Thanks, that's very helpful.`]],
+ ['Рассказ о себе','2–3 мин','«Tell me about yourself» или «Walk me through your CV». Задача: уложиться в минуту по формуле Present → Past → Future.',[`Sure. I'm a product data analyst with over three years of experience…`,`Currently, I work at Sber, Russia's largest bank…`,`Before that, I spent about a year at Ozon…`]],
+ ['Опыт и мотивация','8–12 мин','Вопросы по резюме, достижениям, причинам смены работы. Задача: отвечать историями с цифрами.',[`A good example of this is…`,`As a result, …`,`I'm relocating to Israel in January 2027, so…`]],
+ ['Условия','3–5 мин','Сроки выхода, формат работы, зарплатные ожидания, разрешение на работу. Задача: отвечать коротко и по делу, без извинений.',[`I can start from [date].`,`My notice period is [X weeks].`,`I'm flexible, depending on the overall package.`]],
+ ['Твои вопросы и финал','3–5 мин','«Do you have any questions for us?» Задача: задать два-три вопроса и уточнить следующие шаги.',[`Yes, I have a couple of questions.`,`What are the next steps in the process?`,`Thank you for your time. It was great talking to you.`]]
+];
+function stageDraw(i){const s=stages[i];$('#st-out').innerHTML=`<div class="stats"><div class="stat"><small>Этап</small><b style="font-size:16px;font-family:var(--display)">${s[0]}</b></div><div class="stat"><small>Сколько длится</small><b>${s[1]}</b></div></div><p class="hint">${s[2]}</p>${s[3].map(p=>`<div class="phr"><span class="en">${mark(p)}</span><button type="button" class="mini spk" data-say="${esc(p)}">слушать</button></div>`).join('')}`;}
+segInit($('#st-seg'),stages.map(s=>s[0]),stageDraw);stageDraw(0);
+
+/* ---------- 2. Рассказ о себе ---------- */
+const pitches=[
+`I'm a product data analyst with over three years of experience in fintech and e-commerce. Currently, I work at Sber, Russia's largest bank, where I focus on savings products. I specialise in customer behaviour, A/B tests and reporting automation. I'm relocating to Israel in January 2027, and I'm looking for a product analytics role there.`,
+`I'm a product data analyst with over three years of experience in fintech and e-commerce.
+
+Currently, I work at Sber, Russia's largest bank, on the savings products team. Our segment is around thirty million customers. I analyse customer behaviour, build dashboards and data marts, and automate reporting. Before this, I worked in CRM analytics at Sber, where I ran more than forty A/B tests for SMS, push and in-app campaigns.
+
+I started my career in analytics at Ozon, a leading Russian e-commerce company, where I built dashboards and automated recurring reports.
+
+I'm relocating to Israel in January 2027, so I'm looking for a product analytics role where I can use my experience with experiments and customer analytics. [One sentence: why this company or this role interests you.]`];
+const PT=$('#pitch-text');
+function pitchStats(){const txt=PT.value.trim();const w=txt?txt.split(/\s+/).length:0;const sec=Math.round(w/130*60);
+  $('#pitch-stats').innerHTML=`<div class="stat"><small>Слов</small><b>${w}</b></div><div class="stat"><small>Примерно вслух</small><b>${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</b></div><div class="stat"><small>Осталось заполнить</small><b>${(txt.match(/\[[^\]]*\]/g)||[]).length}</b></div>`;
+  const n=$('#pitch-note');n.className='verdict '+(sec>100?'warn':sec<20?'warn':'good');
+  n.textContent=sec>100?'Длинновато. Рекрутер начинает терять нить после 90 секунд: убери детали, о них спросят отдельно.':sec<20?'Слишком коротко: добавь одно достижение с цифрой и фразу о том, что ищешь.':'Хорошая длина. Прочитай вслух с таймером два-три раза, потом попробуй рассказать без текста.';
+  $('#pitch-say').dataset.say=txt;store.pitch=PT.value;save();}
+PT.value=typeof store.pitch==='string'&&store.pitch.trim()?store.pitch:pitches[1];
+PT.addEventListener('input',pitchStats);
+$$('[data-pv]').forEach(b=>b.addEventListener('click',()=>{PT.value=pitches[+b.dataset.pv];$$('[data-pv]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pitchStats();}));
+pitchStats();
+
+/* ---------- 3. Банк вопросов ---------- */
+const cats=['Начало','О себе','Опыт','Поведенческие','Аналитика','Мотивация','Условия','Твои вопросы'];
+const Q=[
+{c:0,w:'HR',q:`How are you today? Can you hear me well?`,ru:'Проверка связи и настроя. Достаточно одной-двух фраз, развёрнутый ответ не нужен.',plan:['Короткий позитивный ответ','Встречный вопрос','Подтверди, что связь в порядке'],a:`I'm doing well, thank you. How about you? Yes, I can hear you clearly.`,ph:[`I'm doing well, thank you.`,`How about you?`,`I can hear you clearly.`]},
+{c:0,w:'HR',q:`Is now still a good time to talk?`,ru:'Вежливая формальность. Подтверди и покажи, что рада звонку.',plan:['Подтверди','Поблагодари за звонок'],a:`Yes, it's a good time. Thank you for calling. I've been looking forward to our conversation.`,ph:[`Thank you for calling.`,`I've been looking forward to our conversation.`]},
+{c:1,w:'HR+HM',q:`Tell me about yourself.`,ru:'Не биография, а минутный трейлер: кто ты как специалист, что умеешь, что ищешь. Часто звучит как «Walk me through your CV».',plan:['Present: роль, компания, масштаб','Past: откуда пришла и одно достижение','Future: что ищешь и почему сейчас'],a:pitches[1],ph:[`with over three years of experience in…`,`Currently, I work at…`,`Before that, …`,`I'm looking for a role where I can…`]},
+{c:1,w:'HR+HM',q:`What do you do in your current role?`,ru:'Хотят понять твои ежедневные задачи и уровень самостоятельности.',plan:['Команда и продукт','Три типа задач','Один конкретный пример'],a:`I'm a product data analyst at Sber, on the savings products team. Day to day, I analyse customer behaviour and transaction data, build dashboards and data marts, and automate reporting. For example, I built a customer satisfaction data mart that refreshes every day, using SQL and PySpark. Before April 2026, I worked in CRM and communications analytics, where I ran A/B tests for SMS, push and in-app campaigns.`,ph:[`Day to day, I…`,`For example, I built…`,`that refreshes every day`]},
+{c:1,w:'HR',q:`You have a degree in Cultural Studies. How did you get into data analytics?`,ru:'Вопрос о смене профессии. Это не подвох: покажи, что переход был осознанным, и что гуманитарная база даёт тебе плюс.',plan:['Признай смену профессии спокойно','Как училась и где начала','Чем помогает прежний опыт'],a:`My degree is in Cultural Studies, so I came into analytics through a career change. I retrained as a data analyst, took a data analytics course at karpov.courses, and started working at Ozon in 2023. [One sentence: why data attracted you.] I think my humanities background helps me [think about the people behind the numbers / explain results clearly].`,ph:[`I came into analytics through a career change.`,`I retrained as a data analyst.`,`My background helps me…`]},
+{c:1,w:'HR',q:`What were you doing before you joined Ozon in 2023?`,ru:'В резюме между дипломом 2017 года и первой работой в аналитике пробел. Рекрутер почти наверняка спросит. Нужен короткий и спокойный ответ без оправданий.',plan:['Одна-две фразы о том, чем занималась','Мостик: что из этого пригодилось в аналитике','Не уходи в подробности'],a:`Before moving into analytics, I worked [in what field / as what]. [One sentence about what you did there.] That experience taught me [a skill you still use], and it's one of the reasons I decided to move into data.`,ph:[`Before moving into analytics, I worked…`,`That experience taught me…`]},
+{c:2,w:'HR+HM',q:`What achievement are you most proud of?`,ru:'Хотят услышать историю с результатом и твоей личной ролью. У тебя есть сильная: рост CSI и места в рейтинге NPS.',plan:['Контекст одной фразой','Что заметила и предложила ты','Результат с цифрами','Почему гордишься'],a:`At Sber, I identified a problem in the user journey [how you noticed it]. [One sentence: what the problem was.] I proposed a fix, and it became part of a broader customer experience initiative. Over the following two months, our customer satisfaction score rose from 4.0 to 4.3, and the bank moved from 8th to 5th place in the NPS ranking. I'm proud of it because it started with my own initiative.`,ph:[`I identified a problem in…`,`I proposed a fix.`,`It became part of a broader initiative.`,`rose from … to …`]},
+{c:2,w:'HM',q:`Tell me about a project where you automated something.`,ru:'Проверяют, умеешь ли ты убирать ручную работу и считать эффект.',plan:['Что было вручную','Что сделала','Сколько времени сэкономила'],a:`Our business unit has a daily briefing with key metrics, and preparing it took a lot of manual work. I consolidated the metrics in an internal BI dashboard and set up an automatic email report. It now saves analysts more than twenty working hours a month. I also replaced a weekly report with automated daily updates on separate infrastructure, which reduced the load on the main cluster.`,ph:[`It took a lot of manual work.`,`I consolidated the metrics in…`,`I set up an automatic report.`,`It saves … hours a month.`]},
+{c:2,w:'HR+HM',q:`What's your experience with A/B testing?`,ru:'Один из главных вопросов для продуктового аналитика. У тебя сильная цифра: 40+ тестов и полный цикл.',plan:['Сколько и для чего','Полный цикл по шагам','Один результат'],a:`I've designed, run and analysed more than forty A/B tests, mostly for CRM campaigns: SMS, push and in-app. I cover the whole process: selecting the audience, splitting it into test and control groups, estimating the minimum detectable effect and the sample size, checking statistical significance and writing recommendations. In one SMS campaign, the test helped us reduce costs and improve return on ad spend.`,ph:[`I've designed, run and analysed…`,`I cover the whole process.`,`test and control groups`,`return on ad spend`]},
+{c:2,w:'HR+HM',q:`Tell me about your work at Ozon.`,ru:'Короткий рассказ о предыдущем месте. Поясни, что это за компания: за пределами России её могут не знать.',plan:['Что за компания','Твои задачи','Один результат'],a:`Ozon is one of Russia's leading e-commerce companies. I worked there for about a year as a data analyst. I built marketplace dashboards in Superset and Power BI, validated pay calculations for couriers and order pickers, and automated recurring reports. I also analysed warehouse inventory and set up replenishment alerts, which helped reduce order assembly time and costs.`,ph:[`one of Russia's leading e-commerce companies`,`I validated pay calculations.`,`which helped reduce…`]},
+{c:2,w:'HR+HM',q:`What tools and technologies do you use?`,ru:'Рекрутер сверяет со списком из вакансии. Группируй: язык запросов, код, визуализация.',plan:['SQL и диалекты','Python и PySpark','BI-инструменты'],a:`My main tool is SQL. I've worked with Greenplum, Spark SQL, ClickHouse and BigQuery. For larger datasets I use PySpark, and Python with pandas for analysis. For dashboards I've used Superset, Power BI and Grafana. I also work with Airflow and Jupyter.`,ph:[`My main tool is…`,`I've worked with…`,`For larger datasets I use…`]},
+{c:2,w:'HM',q:`How do you work with stakeholders and present your results?`,ru:'Проверяют коммуникацию: умеешь ли ты доносить выводы до людей без технического бэкграунда.',plan:['Кому и что ты регулярно показываешь','Пример презентации','Твой принцип подачи'],a:`I work with stakeholders regularly. In CRM analytics, I prepared recurring campaign reports for my team and stakeholders. More recently, I designed an AI-assisted reporting workflow and presented it to other business units. After the IT team implemented it, several clusters adopted it. When I present, I start with the conclusion and then show the numbers behind it.`,ph:[`I work with stakeholders regularly.`,`I presented it to other business units.`,`I start with the conclusion.`]},
+{c:3,w:'HR+HM',q:`Tell me about a time you took initiative.`,ru:'Нужна история, где ты сделала больше, чем просили. Подойдёт история про user journey или про автоматизацию брифинга.',plan:['STAR: ситуация и задача','Что сделала по своей инициативе','Результат'],a:`A good example is from Sber. Nobody asked me to look at the user journey, but I identified a problem there [how]. I proposed a fix and [how you shared it]. It became part of a broader customer experience initiative. Over the next two months, CSI rose from 4.0 to 4.3.`,ph:[`A good example is…`,`Nobody asked me to…, but…`,`Over the next two months, …`]},
+{c:3,w:'HR+HM',q:`Tell me about a time you had to explain data to non-technical people.`,ru:'Умеешь ли ты переводить с языка данных на язык бизнеса.',plan:['Кто был аудиторией','Как упростила','Что они решили после этого'],a:`I often present results to people who don't work with data. For example, I presented an AI-assisted reporting workflow to other business units. [How you made it simple: a short demo, one clear example, no technical terms.] After the presentation, the IT team implemented it, and several clusters adopted it.`,ph:[`people who don't work with data`,`I kept it simple by…`,`After the presentation, …`]},
+{c:3,w:'HR+HM',q:`Tell me about a mistake you made at work.`,ru:'Проверяют честность и умение учиться. Выбери настоящую, но не катастрофическую ошибку и сделай акцент на том, что изменила после.',plan:['Что случилось, коротко','Как исправила','Что теперь делаешь иначе'],a:`Once I [describe the mistake briefly, for example: sent a report with an error in a filter]. I noticed it [how], told my team right away and fixed it [how quickly]. Since then, I always [your check: compare totals with another source / ask a colleague to review] before sharing results.`,ph:[`I told my team right away.`,`Since then, I always…`,`It taught me to…`]},
+{c:3,w:'HM',q:`How do you prioritise when you get several requests at once?`,ru:'Аналитику постоянно приносят срочные запросы. Покажи систему, а не героизм.',plan:['Как оцениваешь срочность и влияние','Как договариваешься о сроках','Пример'],a:`I handle ad hoc requests regularly, so I've learned to prioritise. First, I ask about the deadline and what decision depends on the result. Then I rank the tasks by impact and urgency. If I can't do everything on time, I say so early and agree on new deadlines. I also automate recurring requests, so they stop taking my time.`,ph:[`I rank the tasks by impact and urgency.`,`I say so early.`,`agree on new deadlines`]},
+{c:3,w:'HR+HM',q:`Tell me about a disagreement with a colleague or a stakeholder.`,ru:'Проверяют, как ты ведёшь себя в конфликте. Нужна история, где ты слушала, опиралась на данные и нашла решение.',plan:['В чём расходились','Как обсуждали: факты, а не эмоции','Чем закончилось'],a:`Once, a stakeholder and I disagreed about [what: for example, how to read a test result]. I listened to their point of view first, then showed the data behind my conclusion. We agreed to [the compromise or next step]. In the end, [result]. I learned that it helps to agree on the success metric before the work starts.`,ph:[`I listened to their point of view first.`,`We agreed to…`,`In the end, …`]},
+{c:4,w:'HM',q:`How do you design an A/B test?`,ru:'Главный технический вопрос нанимающего менеджера. Отвечай по шагам: это ровно тот список, что стоит в твоём резюме.',plan:['Цель и одна главная метрика','Аудитория и случайное разбиение','MDE и размер выборки до запуска','Значимость и сторожевые метрики','Рекомендация'],a:`First, I clarify the goal and choose one primary metric. Then I define the audience and split it randomly into test and control groups. Before the launch, I estimate the minimum detectable effect and the sample size we need. After the test, I check statistical significance and look at guardrail metrics. Finally, I write a recommendation: roll out, stop or retest.`,ph:[`First, … Then, … Finally, …`,`one primary metric`,`split it randomly into test and control groups`,`roll out`]},
+{c:4,w:'HM',q:`What would you do if a test result is not statistically significant?`,ru:'Проверяют, понимаешь ли ты, что «не значимо» не означает «эффекта нет».',plan:['Не значимо ≠ нет эффекта','Проверь мощность и интервал','Что рекомендуешь'],a:`A non-significant result doesn't prove that there is no effect. First, I'd check whether the test had enough power. Maybe the sample was too small for the effect we expected. Then I'd look at the confidence interval. If it's narrow and close to zero, the effect is probably too small to matter. After that, I'd recommend either stopping or running a larger test.`,ph:[`doesn't prove that…`,`I'd check whether…`,`too small to matter`]},
+{c:4,w:'HM',q:`A key metric dropped suddenly. How would you investigate?`,ru:'Классический кейс. Важна структура: сначала данные, потом сегменты, потом внешние причины.',plan:['Проверь, не сломались ли данные','Разбей по сегментам','Сверь с релизами и событиями','Сообщи команде'],a:`First, I'd check if it's a data problem: a broken pipeline, a delay or a change in tracking. Then I'd break the metric down by segment: platform, channel, product, new versus existing customers. I'd also check for recent releases, campaigns or external events. Once I find where the drop comes from, I'd share a short summary with the team.`,ph:[`I'd break the metric down by…`,`new versus existing customers`,`where the drop comes from`]},
+{c:4,w:'HM',q:`How do you check data quality?`,ru:'Аналитик отвечает за цифры. Покажи конкретные приёмы и свяжи с опытом в Ozon.',plan:['Сверка с надёжным источником','Дубли, пропуски, скачки','Пример из опыта'],a:`I compare totals with a trusted source, check for duplicates and missing values, and look at how the numbers change over time. Sudden jumps are a warning sign. At Ozon, I validated pay calculations for couriers with formulas that used more than ten metrics, so careful checking was a big part of my job.`,ph:[`I compare totals with a trusted source.`,`duplicates and missing values`,`a warning sign`]},
+{c:4,w:'HM',q:`How would you measure the success of a marketing campaign?`,ru:'Проверяют продуктовое мышление: метрика зависит от цели, и нужна контрольная группа.',plan:['Сначала цель','Сравнение с контролем','Деньги и сторожевые метрики'],a:`It depends on the goal. For a CRM campaign, I'd compare conversion in the test group with the control group, and look at the cost per conversion and ROAS. I'd also track guardrail metrics like customer satisfaction, because a campaign can increase sales and still hurt the customer experience.`,ph:[`It depends on the goal.`,`compared with the control group`,`cost per conversion`]},
+{c:4,w:'HM',q:`How do you use AI tools in your work?`,ru:'Модный вопрос. У тебя есть готовый пример: процесс отчётности с ИИ, который переняли другие подразделения.',plan:['Конкретный пример','Как применяешь каждый день','Как проверяешь результат'],a:`I designed an AI-assisted reporting workflow at Sber and presented it to other business units. After the IT team implemented it, several clusters adopted it. Day to day, I use AI tools to [what: draft queries, write report summaries]. I always check the results myself, because I'm responsible for the numbers.`,ph:[`an AI-assisted workflow`,`several teams adopted it`,`I'm responsible for the numbers.`]},
+{c:5,w:'HR',q:`Why are you looking for a new job?`,ru:'Хотят понять причину и убедиться, что ты не бежишь от проблем. У тебя причина простая и нейтральная.',plan:['Причина одной фразой','Что хорошего было на текущем месте','Что хочешь принести в новую команду'],a:`I'm relocating to Israel in January 2027, so I'm looking for a product analytics role there. I've learned a lot at Sber, and I'd like to bring that experience in experiments, customer analytics and automation to a new team.`,ph:[`I'm relocating to…`,`I've learned a lot at…`,`I'd like to bring that experience to…`]},
+{c:5,w:'HR',q:`Why are you relocating to Israel?`,ru:'Личный вопрос, но в резюме переезд указан, поэтому его зададут. Отвечай коротко и уверенно, подробности не обязательны.',plan:['Причина одной фразой, без деталей','Покажи, что это надолго'],a:`I'm relocating to Israel in January 2027 [for personal reasons / to join my family / your reason]. It's a long-term move, and I plan to build my career there.`,ph:[`It's a long-term move.`,`I plan to build my career there.`]},
+{c:5,w:'HR+HM',q:`Why do you want to work at our company?`,ru:'Проверяют, готовилась ли ты. Нужны два конкретных факта о компании и связь с твоим опытом.',plan:['Что тебе нравится в продукте или компании','Как это связано с твоим опытом','Что хочешь там делать'],a:`I like that [a specific fact about the company or product]. It's close to my experience: at Sber I work on [savings products / customer analytics], and here I could use that to [what you would do]. I'm also interested in [the team, the data culture, the stage of the company].`,ph:[`I like that…`,`It's close to my experience.`,`I'm also interested in…`]},
+{c:5,w:'HR',q:`What are your strengths?`,ru:'Назови две-три сильные стороны и к каждой добавь доказательство из опыта.',plan:['Сила 1 + факт','Сила 2 + факт','Сила 3 + факт'],a:`I'd name three. First, experiments: I've run more than forty A/B tests from start to finish. Second, automation: I like removing manual work, and one of my reports saves the team over twenty hours a month. Third, I pay attention to the customer side: I noticed a problem in the user journey that later became part of a bigger improvement initiative.`,ph:[`I'd name three.`,`from start to finish`,`I pay attention to…`]},
+{c:5,w:'HR',q:`What is your biggest weakness?`,ru:'Не говори «я перфекционист». Назови настоящую, но не критичную для роли зону роста и расскажи, что с ней делаешь.',plan:['Реальная зона роста','Что уже делаешь','Какой прогресс'],a:`I'm still working on [your real area: for example, speaking up in meetings in English / saying no to extra requests]. To improve, I [what you do: take regular lessons, practise presenting]. I can already see progress: [a small example].`,ph:[`I'm still working on…`,`To improve, I…`,`I can already see progress.`]},
+{c:5,w:'HR+HM',q:`Where do you see yourself in a few years?`,ru:'Проверяют, совпадает ли твой план с тем, что может дать компания.',plan:['Направление роста','Какие навыки хочешь развить','Связь с ролью'],a:`In a few years, I'd like to grow into a senior product analyst role and own the analytics for a product area. I want to get stronger in [experiments / causal inference / working with product managers]. This role looks like a good step in that direction.`,ph:[`I'd like to grow into…`,`own the analytics for…`,`a good step in that direction`]},
+{c:6,w:'HR',q:`What are your salary expectations?`,ru:'Заранее изучи рынок для своей роли в Израиле и назови вилку. Сумму обычно называют в шекелях в месяц до налогов (gross). Можно сначала спросить бюджет компании.',plan:['Вилка на основе рынка','Гибкость','Или встречный вопрос о бюджете'],a:`Based on my research, similar roles in Israel pay around [X to Y] shekels gross per month. I'm flexible, depending on the overall package. Could you share the budget range for this position?`,ph:[`Based on my research, …`,`gross per month`,`depending on the overall package`,`Could you share the budget range?`]},
+{c:6,w:'HR',q:`When can you start? What is your notice period?`,ru:'Нужны даты. Notice period — срок отработки после заявления об уходе.',plan:['Дата переезда','Когда готова выйти','Срок отработки'],a:`I'm relocating in January 2027 and I can start from [date]. My notice period at my current job is [X weeks].`,ph:[`I can start from…`,`My notice period is…`]},
+{c:6,w:'HR',q:`Do you have the right to work in Israel?`,ru:'Стандартный вопрос к кандидатам из другой страны. Ответь чётко и одним предложением, как у тебя обстоит с документами.',plan:['Статус одной фразой','Когда документы будут готовы, если ещё в процессе'],a:`[State your status clearly, for example: Yes, I will have the right to work in Israel from … / I'm in the process of … and expect it by …]`,ph:[`I will have the right to work from…`,`I expect it by…`]},
+{c:6,w:'HR',q:`Are you open to hybrid or on-site work?`,ru:'Уточняют формат. Скажи, что тебе подходит, и покажи гибкость.',plan:['Что подходит','Гибкость'],a:`Yes, I'm open to [hybrid / on-site] work. Once I'm in Israel, I can come to the office [how often]. Until January, I can join interviews online.`,ph:[`I'm open to…`,`Once I'm in Israel, …`]},
+{c:6,w:'HR',q:`How would you describe your level of English?`,ru:'Тебя уже слышат, поэтому важна уверенность, а не скромность. Про иврит могут спросить отдельно.',plan:['Где используешь английский','Что делаешь для роста','Другие языки'],a:`I'm comfortable discussing my work in English, and I use it for [reading documentation / written communication]. I'm taking business English lessons to become more fluent in meetings. My native language is Russian. [Hebrew: your current level or plan.]`,ph:[`I'm comfortable discussing my work in English.`,`to become more fluent`,`My native language is…`]},
+{c:7,w:'HR+HM',q:`Do you have any questions for us?`,ru:'Ответ «нет» выглядит как отсутствие интереса. Подготовь пять вопросов и задай два-три. В конце обязательно спроси про следующие шаги.',plan:['Вопрос о команде или задачах','Вопрос о данных и инструментах','Следующие шаги'],a:`Yes, I have a few questions. What does the analytics team look like, and who would I work with day to day? What are the main goals for this role in the first three months? What does your data stack look like? How are decisions about experiments made? And what are the next steps in the process?`,ph:[`What does the team look like?`,`Who would I work with day to day?`,`What does your data stack look like?`,`What are the next steps?`]}
+];
+Q.forEach((q,i)=>q.id=i);
+store.done=store.done||{};
+let bankCat=-1;
+function bankDraw(){
+  const list=Q.filter(q=>bankCat<0||q.c===bankCat);
+  $('#bank-list').innerHTML=list.map(q=>`<details class="qc"><summary><span class="pill">${cats[q.c]}</span><span class="pill who">${q.w}</span>${store.done[q.id]?'<span class="pill good">готово</span>':''}<span class="qt">${esc(q.q)}</span></summary><div class="qb">
+    <h5>Что на самом деле спрашивают</h5><p class="hint">${q.ru}</p>
+    <h5>Каркас ответа</h5><ol class="plain">${q.plan.map(p=>`<li>${p}</li>`).join('')}</ol>
+    <h5>Пример на основе твоего резюме</h5><div class="ansbox">${mark(q.a).replace(/\n\n/g,'<br><br>')}</div>
+    <div class="row" style="margin-top:10px"><button type="button" class="mini spk" data-say="${esc(q.q)}">слушать вопрос</button><button type="button" class="mini spk" data-say="${esc(q.a)}">слушать ответ</button></div>
+    <h5>Фразы, которые стоит забрать</h5><div class="chips">${q.ph.map(p=>`<span class="chip">${esc(p)}</span>`).join('')}</div>
+    <label class="tog" style="margin-top:12px"><input type="checkbox" data-done="${q.id}" ${store.done[q.id]?'checked':''}> отрепетировала вслух</label></div></details>`).join('');
+  const n=Q.filter(q=>store.done[q.id]).length;$('#bank-prog').style.width=(n/Q.length*100)+'%';$('#bank-count').textContent=`Отрепетировано вслух: ${n} из ${Q.length}`;
+}
+segInit($('#bank-seg'),['Все',...cats],i=>{bankCat=i-1;bankDraw();});
+$('#bank-list').addEventListener('change',e=>{const d=e.target.dataset.done;if(d===undefined)return;store.done[d]=e.target.checked;save();
+  const n=Q.filter(q=>store.done[q.id]).length;$('#bank-prog').style.width=(n/Q.length*100)+'%';$('#bank-count').textContent=`Отрепетировано вслух: ${n} из ${Q.length}`;});
+bankDraw();
+
+/* ---------- 4. STAR ---------- */
+const stories=[
+ {t:'Рост CSI',fit:'достижение, инициатива, влияние на продукт, внимание к клиенту',S:`At Sber, I work on savings products. We track customer satisfaction, or CSI, for these products.`,T:`[What you were working on when you noticed the problem.]`,A:`I identified a problem in the user journey: [what exactly]. I proposed a fix and [how you shared it with the team].`,R:`The fix became part of a broader customer experience initiative. Over the following two months, CSI rose from 4.0 to 4.3, and the bank's NPS ranking improved from 8th to 5th.`},
+ {t:'Автоматизация брифинга',fit:'автоматизация, эффективность, улучшение процессов',S:`Our business unit has a daily briefing with key metrics.`,T:`Preparing it took analysts a lot of time every month, so I decided to automate it.`,A:`I consolidated the metrics in an internal BI dashboard and set up an automatic email report.`,R:`It now saves analysts more than twenty working hours per month.`},
+ {t:'A/B-тест SMS-кампании',fit:'эксперименты, решения на данных, влияние на деньги',S:`In CRM analytics, my team ran SMS, push and in-app campaigns for savings products.`,T:`We needed to find out [what question the test had to answer].`,A:`I designed an A/B test: I selected the audience, split it into test and control groups, estimated the minimum detectable effect and the sample size, and analysed statistical significance.`,R:`Based on the result, we [what changed]. This reduced costs and improved return on ad spend.`},
+ {t:'Аудитории Open Banking',fit:'работа с большими данными, поиск точек роста, сегментация',S:`We had data on more than one million Open Banking connections.`,T:`My task was to find customers we could offer payroll and deposit products to.`,A:`I analysed the connections and transaction data across more than three hundred thousand customers.`,R:`I identified target audiences of ten and a half thousand customers for payroll and eight thousand six hundred for deposits. These insights informed the Open Banking promotion in Sber's app.`},
+ {t:'Алерты на складе Ozon',fit:'операционная аналитика, решение проблемы, экономия',S:`At Ozon, I worked with warehouse data.`,T:`[What the problem was, for example: what slowed down order assembly.]`,A:`I analysed the component inventory and implemented replenishment alerts.`,R:`This helped reduce order assembly time and costs.`}
+];
+function starDraw(i){const s=stories[i];const full=[s.S,s.T,s.A,s.R].join(' ');
+  $('#star-out').innerHTML=`<p class="hint">Подходит к вопросам про: ${s.fit}.</p>`+[['S','Situation','контекст',s.S],['T','Task','задача',s.T],['A','Action','что сделала ты',s.A],['R','Result','итог с цифрой',s.R]].map(r=>`<div class="starrow"><div class="starl"><b>${r[0]}</b><small>${r[1]}<br>${r[2]}</small></div><div class="ansbox">${mark(r[3])}</div></div>`).join('')+`<div class="row" style="margin-top:12px"><button type="button" class="btn ghost spk" data-say="${esc(full)}">Прослушать историю целиком</button></div>`;}
+segInit($('#star-seg'),stories.map(s=>s.t),starDraw);starDraw(0);
+
+/* ---------- 5. Симулятор ---------- */
+const byQ=t=>Q.findIndex(q=>q.q.startsWith(t));
+const seqs={hr:['How are you','Tell me about yourself','What do you do','You have a degree','Why are you looking','What are your strengths','What are your salary','When can you start','How would you describe','Do you have any questions'].map(byQ),
+ hm:['Tell me about yourself','What achievement','What\'s your experience','How do you design','What would you do if','A key metric','How do you check','How do you work with','Tell me about a mistake','Do you have any questions'].map(byQ)};
+let simMode='hr',simList=[],simI=0,simT=0,simTimer=null,simRes=[];
+function simLoad(){simList=simMode==='rnd'?shuffle(Q.filter(q=>q.c>0&&q.c<7).map(q=>q.id)).slice(0,8):seqs[simMode].filter(i=>i>=0);simI=0;simRes=[];$('#sim-sum').hidden=true;simShow();}
+function simStop(){if(simTimer){clearInterval(simTimer);simTimer=null;}$('#sim-start').textContent='Начать ответ';}
+function simTick(){const m=Math.floor(simT/60),s=simT%60;const el=$('#sim-timer');el.textContent=m+':'+String(s).padStart(2,'0');el.className='timer'+(simT>120?' over':simT>=40?' ok':'');$('#sim-bar').style.width=clamp(simT/90,0,1)*100+'%';}
+function simShow(){simStop();simT=0;simTick();const q=Q[simList[simI]];
+  $('#sim-step').textContent=`Вопрос ${simI+1} из ${simList.length}`;$('#sim-cat').textContent=cats[q.c];
+  const ear=$('#sim-ear').checked&&canSpeak;
+  $('#sim-q').innerHTML=ear?'<span class="hidden-q">Текст скрыт. Нажми «Прослушать вопрос».</span>':esc(q.q);
+  $('#sim-say').dataset.say=q.q;$('#sim-extra').innerHTML='';
+  $('#sim-next').textContent=simI===simList.length-1?'Завершить звонок':'Следующий вопрос';
+  $$('#sim-ok,#sim-again').forEach(b=>b.setAttribute('aria-pressed','false'));}
+$('#sim-start').addEventListener('click',()=>{if(simTimer){simStop();return;}$('#sim-start').textContent='Пауза';simTimer=setInterval(()=>{simT++;simTick();},1000);});
+$('#sim-hint').addEventListener('click',()=>{const q=Q[simList[simI]];$('#sim-extra').innerHTML=`<h5>Каркас</h5><ol class="plain">${q.plan.map(p=>`<li>${p}</li>`).join('')}</ol><div class="chips">${q.ph.map(p=>`<span class="chip">${esc(p)}</span>`).join('')}</div>`;});
+$('#sim-ans').addEventListener('click',()=>{const q=Q[simList[simI]];$('#sim-extra').innerHTML=`<h5>Вопрос</h5><p class="hint">${esc(q.q)}</p><h5>Пример ответа</h5><div class="ansbox">${mark(q.a).replace(/\n\n/g,'<br><br>')}</div>`;});
+function simRate(v){simRes[simI]=v;$('#sim-ok').setAttribute('aria-pressed',String(v===1));$('#sim-again').setAttribute('aria-pressed',String(v===0));}
+$('#sim-ok').addEventListener('click',()=>simRate(1));$('#sim-again').addEventListener('click',()=>simRate(0));
+$('#sim-next').addEventListener('click',()=>{if(simI<simList.length-1){simI++;simShow();return;}
+  simStop();const ok=simRes.filter(v=>v===1).length,again=simList.filter((_,i)=>simRes[i]===0).map(i=>Q[i].q);
+  const el=$('#sim-sum');el.hidden=false;el.className='verdict '+(again.length?'warn':'good');
+  el.innerHTML=`<strong>Звонок завершён.</strong> Уверенных ответов: ${ok} из ${simList.length}.`+(again.length?` Повтори эти вопросы:<ul class="plain" style="margin:8px 0 0">${again.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:' Можно запускать другой сценарий.');
+  simI=0;simRes=[];simShow();});
+$$('[data-sm]').forEach(b=>b.addEventListener('click',()=>{simMode=b.dataset.sm;$$('[data-sm]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));simLoad();}));
+$('#sim-ear').addEventListener('change',simShow);
+simLoad();
+
+/* ---------- 6. Лексика ---------- */
+const vg=['Глаголы достижений','Продукт и данные','Эксперименты','HR и условия'];
+const V=[
+[0,'to identify','выявить, определить','i-DEN-ti-fy',`I identified a problem in the user journey.`],
+[0,'to automate','автоматизировать','AW-to-mate',`I automated a daily briefing.`],
+[0,'to consolidate','свести воедино','con-SOL-i-date',`I consolidated the metrics in one dashboard.`],
+[0,'to validate','проверить корректность','VAL-i-date',`I validated pay calculations for couriers.`],
+[0,'to evaluate','оценить','e-VAL-u-ate',`I evaluated more than twenty campaigns.`],
+[0,'to implement','внедрить','IM-ple-ment',`I implemented replenishment alerts.`],
+[0,'to propose','предложить','pro-POSE',`I proposed a fix.`],
+[0,'to conduct / to run','провести (тест, анализ)','con-DUCT',`I ran more than forty A/B tests.`],
+[0,'to adopt','перенять, начать использовать','a-DOPT',`Several teams adopted the workflow.`],
+[0,'to handle','справляться, обрабатывать','',`I handled ad hoc requests.`],
+[0,'to set up','настроить','',`I set up an automatic email report.`],
+[0,'to replace','заменить','re-PLACE',`I replaced a weekly report with daily updates.`],
+[0,'to reduce','сократить','re-DUCE',`It reduced costs.`],
+[0,'to save','сэкономить','',`It saves analysts twenty hours a month.`],
+[0,'to inform (a decision)','лечь в основу решения','',`The insights informed the promotion strategy.`],
+[1,'savings products','сберегательные продукты','',`I work on savings products.`],
+[1,'deposit','вклад','de-POS-it',`a target audience for deposit acquisition`],
+[1,'payroll','зарплатный проект','PAY-roll',`customers for payroll acquisition`],
+[1,'acquisition','привлечение','ac-qui-SI-tion',`deposit acquisition`],
+[1,'customer satisfaction (CSI)','удовлетворённость клиентов','sat-is-FAC-tion',`CSI rose from 4.0 to 4.3.`],
+[1,'user journey','путь пользователя','',`a problem in the user journey`],
+[1,'stakeholder','заинтересованное лицо, заказчик','STAKE-hold-er',`I prepared reports for stakeholders.`],
+[1,'data mart','витрина данных','',`I built a daily refreshed data mart.`],
+[1,'dashboard','дашборд','DASH-board',`I built dashboards in Superset.`],
+[1,'business unit','подразделение','',`I presented it to other business units.`],
+[1,'recurring report','регулярный отчёт','re-CUR-ring',`I automated recurring reports.`],
+[1,'ad hoc request','разовый срочный запрос','ad HOK',`I handled ad hoc requests.`],
+[1,'data quality','качество данных','',`I checked data quality.`],
+[1,'audience segment','сегмент аудитории','SEG-ment',`I built audience segments for campaigns.`],
+[1,'workflow','рабочий процесс','WORK-flow',`an AI-assisted reporting workflow`],
+[1,'insight','вывод из данных','IN-sight',`These insights informed the promotion.`],
+[1,'replenishment alert','оповещение о пополнении запасов','re-PLEN-ish-ment',`I implemented replenishment alerts.`],
+[1,'order picker','сборщик заказов','',`pay calculations for order pickers`],
+[1,'courier','курьер','KUR-i-er',`pay calculations for couriers`],
+[1,'inventory','складские запасы','IN-ven-to-ry',`I analysed warehouse inventory.`],
+[1,'interest rate','процентная ставка','',`interest-rate bonuses`],
+[2,'test and control groups','тестовая и контрольная группы','',`I split the audience into test and control groups.`],
+[2,'allocation','распределение по группам','al-lo-CA-tion',`test/control allocation`],
+[2,'minimum detectable effect','минимальный детектируемый эффект','de-TEC-ta-ble',`I estimated the minimum detectable effect.`],
+[2,'sample size','размер выборки','',`sample-size estimation`],
+[2,'statistical significance','статистическая значимость','sig-NIF-i-cance',`I checked statistical significance.`],
+[2,'confidence interval','доверительный интервал','CON-fi-dence',`I looked at the confidence interval.`],
+[2,'primary metric','главная метрика','PRI-ma-ry',`I choose one primary metric.`],
+[2,'guardrail metric','сторожевая метрика','GARD-rail',`I also look at guardrail metrics.`],
+[2,'return on ad spend (ROAS)','окупаемость рекламных расходов','ROH-as',`The test improved ROAS.`],
+[2,'conversion','конверсия','con-VER-sion',`conversion in the test group`],
+[2,'to roll out','раскатить на всех','',`We decided to roll out the new version.`],
+[2,'hypothesis','гипотеза','hy-POTH-e-sis',`We tested the hypothesis.`],
+[3,'hiring manager','нанимающий менеджер','',`The next call is with the hiring manager.`],
+[3,'recruiter','рекрутер','re-CROO-ter',`The recruiter called me yesterday.`],
+[3,'notice period','срок отработки','',`My notice period is [X weeks].`],
+[3,'salary expectations','зарплатные ожидания','',`What are your salary expectations?`],
+[3,'gross / net','до налогов / на руки','',`[X] shekels gross per month`],
+[3,'compensation package','полный пакет вознаграждения','',`depending on the overall package`],
+[3,'relocation','переезд','re-lo-CA-tion',`I'm relocating to Israel in January 2027.`],
+[3,'work permit','разрешение на работу','',`Do you need a work permit?`],
+[3,'hybrid / on-site / remote','гибрид / в офисе / удалённо','',`I'm open to hybrid work.`],
+[3,'probation period','испытательный срок','pro-BAY-shun',`The probation period is three months.`],
+[3,'take-home assignment','тестовое задание','',`The next step is a take-home assignment.`],
+[3,'next steps','следующие шаги','',`What are the next steps in the process?`]
+];
+let vCat=0,deck=[],fcFlip=false;
+function deckLoad(){deck=V.filter(v=>v[0]===vCat).map((_,i)=>i);deck=V.map((v,i)=>i).filter(i=>V[i][0]===vCat);fcFlip=false;fcDraw();}
+function fcDraw(){const el=$('#fc');if(!deck.length){el.innerHTML='<span class="fcw">Группа пройдена</span><span class="fcs">Выбери другую группу или начни заново</span>';$('#fc-count').textContent='';$('#fc-say').dataset.say='';return;}
+  const v=V[deck[0]];
+  el.innerHTML=fcFlip?`<span class="fcs">${esc(v[1])}</span><span class="fcw">${esc(v[2])}</span><span class="fce">${mark(v[4])}</span>`:`<span class="fcw">${esc(v[1])}</span>${v[3]?`<span class="fcs">ударение: ${esc(v[3])}</span>`:''}<span class="fcs">нажми, чтобы увидеть перевод и пример</span>`;
+  $('#fc-count').textContent=`Осталось: ${deck.length}`;$('#fc-say').dataset.say=fcFlip?v[4]:v[1].replace(/\(.*?\)/g,'').replace(/\//g,',');}
+$('#fc').addEventListener('click',()=>{if(!deck.length){deckLoad();return;}fcFlip=!fcFlip;fcDraw();});
+$('#fc-know').addEventListener('click',()=>{deck.shift();fcFlip=false;fcDraw();});
+$('#fc-again').addEventListener('click',()=>{if(deck.length>1)deck.push(deck.shift());fcFlip=false;fcDraw();});
+segInit($('#voc-seg'),vg,i=>{vCat=i;deckLoad();});deckLoad();
+$('#voc-table').innerHTML=`<table class="t wrap"><thead><tr><th>Слово</th><th>Перевод</th><th>Пример</th></tr></thead><tbody>${V.map(v=>`<tr><td><b>${esc(v[1])}</b>${v[3]?`<br><small>${esc(v[3])}</small>`:''}</td><td>${esc(v[2])}</td><td>${mark(v[4])}</td></tr>`).join('')}</tbody></table>`;
+let vqOk=0,vqN=0,vqCur=null;
+function vqNew(){const i=Math.floor(Math.random()*V.length);vqCur=i;const same=V.map((v,j)=>j).filter(j=>j!==i&&V[j][0]===V[i][0]);const opts=shuffle([i,...shuffle(same).slice(0,3)]);
+  $('#vq-q').textContent=V[i][2];$('#vq-opts').innerHTML=opts.map(j=>`<button type="button" class="opt" data-j="${j}">${esc(V[j][1])}</button>`).join('');}
+$('#vq-opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||$('#vq-opts .right'))return;vqN++;const ok=+b.dataset.j===vqCur;if(ok)vqOk++;
+  $$('#vq-opts .opt').forEach(x=>{if(+x.dataset.j===vqCur)x.classList.add('right');else if(x===b)x.classList.add('wrong');});$('#vq-score').textContent=`Верно ${vqOk} из ${vqN}`;});
+$('#vq-next').addEventListener('click',vqNew);vqNew();
+
+/* ---------- 7. Цифры ---------- */
+const nums=[['3+ years of experience','over three years of experience'],['≈30 million customers','around thirty million customers'],['1M+ connections','over one million connections'],['300K+ customers','more than three hundred thousand customers'],['10.5K customers','ten and a half thousand customers'],['8.6K customers','eight thousand six hundred customers'],['20+ hours per month','more than twenty hours a month'],['from 4.0 to 4.3','from four point oh to four point three'],['from 8th to 5th','from eighth to fifth place'],['40+ A/B tests','more than forty A/B tests'],['20+ campaigns','over twenty campaigns'],['10+ metrics','more than ten metrics'],['May 2024 – present','since May twenty twenty-four'],['April 2026','April twenty twenty-six'],['January 2027','January twenty twenty-seven'],['2017','twenty seventeen']];
+$('#num-grid').innerHTML=nums.map((n,i)=>`<button type="button" class="numc" data-n="${i}"><span class="nw">${esc(n[0])}</span><span class="ns" hidden>${esc(n[1])}</span></button>`).join('');
+$('#num-grid').addEventListener('click',e=>{const b=e.target.closest('.numc');if(!b)return;const s=$('.ns',b);s.hidden=!s.hidden;b.classList.toggle('open',!s.hidden);if(!s.hidden)speak(nums[+b.dataset.n][1]);});
+
+/* ---------- 8. Фразы ---------- */
+const phr=[
+ ['Выиграть время',[`That's a good question. Let me think for a second.`,`Let me give you a specific example.`,`Let me put it another way.`,`What I mean is…`]],
+ ['Переспросить и уточнить',[`Sorry, could you repeat the question, please?`,`Could you say that a bit more slowly?`,`Just to make sure I understand: are you asking about…?`,`Do you mean my current role or my previous one?`]],
+ ['Плохая связь',[`Sorry, you broke up for a moment.`,`I think we have a bad connection. Can you hear me now?`,`Sorry, I didn't catch the last part.`,`Shall I reconnect?`]],
+ ['Структурировать ответ',[`There are three main points.`,`First, … Second, … Finally, …`,`To give you some context, …`,`As a result, …`,`To sum up, …`]],
+ ['Не знаю или не делала',[`I haven't worked with that directly, but I've done something similar.`,`I'm not sure, but here is how I would approach it.`,`That's something I'd like to learn more about.`]],
+ ['Завершить звонок',[`Thank you for your time. It was great talking to you.`,`I'm very interested in this role.`,`What are the next steps in the process?`,`When can I expect to hear back from you?`]]
+];
+$('#phr-out').innerHTML=phr.map(g=>`<h3>${g[0]}</h3>${g[1].map(p=>`<div class="phr"><span class="en">${esc(p)}</span><button type="button" class="mini spk" data-say="${esc(p)}">слушать</button></div>`).join('')}`).join('');
+
+/* ---------- 9. Ошибки ---------- */
+const M=[
+ [`I've been working at Sber since 2024.`,`I work in Sber since 2024.`,'Действие началось в прошлом и продолжается, поэтому нужен Present Perfect (Continuous). И компания идёт с предлогом at.'],
+ [`I have three years of experience.`,`I have three years experience.`,'После срока нужен предлог of: years of experience.'],
+ [`I ran forty A/B tests.`,`I made forty A/B tests.`,'Тесты проводят: run или conduct. Make a test звучит как «изготовить».'],
+ [`I'm responsible for dashboards.`,`I'm responsible of dashboards.`,'Только responsible for.'],
+ [`I work as a data analyst.`,`I work as data analytic.`,'Профессия — analyst, и перед ней нужен артикль. Analytics — это сфера.'],
+ [`This is my current task.`,`This is my actual task.`,'Actual значит «фактический», а не «актуальный». Актуальный — current или relevant.'],
+ [`We found a solution to the problem.`,`We found a decision of the problem.`,'Решение проблемы — solution to. Decision — это принятое решение (to make a decision).'],
+ [`I graduated from university in 2017.`,`I finished university in 2017.`,'Про окончание вуза говорят graduate from.'],
+ [`In my current role, I build dashboards.`,`On my current position, I build dashboards.`,'В роли или должности: in a role, in a position.'],
+ [`CSI rose from 4.0 to 4.3.`,`CSI raised from 4.0 to 4.3.`,'Rise (rose) — вырасти самому. Raise требует объекта: we raised the price.'],
+ [`It saved the team twenty hours a month.`,`It economised the team twenty hours a month.`,'Сэкономить время — to save time.'],
+ [`I have strong SQL skills.`,`I know SQL on a good level.`,'Калька с «на хорошем уровне». Естественно: strong skills, proficient in, comfortable with.'],
+ [`The data shows a clear trend.`,`The datas show a clear trend.`,'Data не имеет формы datas. В деловой речи обычно: the data shows.'],
+ [`I agree with you.`,`I'm agree with you.`,'Agree — глагол, to be перед ним не нужен.']
+];
+let mI=0,mOk=0,mOrder=shuffle(M.map((_,i)=>i));
+function mDraw(){const it=M[mOrder[mI]];$('#mq-step').textContent=`${mI+1} из ${M.length}`;const o=shuffle([[it[0],1],[it[1],0]]);
+  $('#mq-opts').innerHTML=o.map(x=>`<button type="button" class="opt" data-ok="${x[1]}">${esc(x[0])}</button>`).join('');$('#mq-fb').hidden=true;}
+$('#mq-opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||$('#mq-opts .right'))return;const ok=b.dataset.ok==='1';if(ok)mOk++;
+  $$('#mq-opts .opt').forEach(x=>x.classList.add(x.dataset.ok==='1'?'right':(x===b?'wrong':'dim')));
+  const f=$('#mq-fb');f.hidden=false;f.className='verdict '+(ok?'good':'bad');f.innerHTML=`<strong>${ok?'Верно.':'Не совсем.'}</strong> ${M[mOrder[mI]][2]}`;$('#mq-score').textContent=`Верно ${mOk} из ${mI+1}`;});
+$('#mq-next').addEventListener('click',()=>{mI++;if(mI>=M.length){mI=0;mOk=0;mOrder=shuffle(M.map((_,i)=>i));$('#mq-score').textContent='Новый круг';}mDraw();});
+mDraw();
+
+/* ---------- 10. Чек-лист ---------- */
+(function(){
+  const groups=[
+   ['Содержание',['Рассказ о себе укладывается в минуту и звучит без текста','Заполнены все места в квадратных скобках в ответах','Готовы пять историй STAR, каждую могу рассказать за полторы минуты','Могу произнести все цифры из резюме без запинки','Есть ответ про период до 2023 года и про диплом по культурологии']],
+   ['Условия',['Знаю свою зарплатную вилку и могу назвать её по-английски','Знаю дату выхода и срок отработки','Могу одним предложением объяснить статус с правом на работу','Прочитала о компании и записала два факта для ответа «Why us?»','Подготовила пять вопросов работодателю']],
+   ['Техника',['Проверила микрофон, камеру и интернет','Резюме и описание вакансии открыты перед глазами','Рядом вода и листок с ключевыми цифрами','Знаю фразы на случай плохой связи']]
+  ];
+  store.chk=store.chk||{};let id=0,total=0;const box=$('#k-list');
+  box.innerHTML=groups.map(g=>`<h4 style="font:800 14px var(--display);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">${g[0]}</h4><ul class="chk">${g[1].map(t=>{total++;const k='k'+id++;return `<li><label for="${k}"><input type="checkbox" id="${k}" ${store.chk[k]?'checked':''}>${t}</label></li>`;}).join('')}</ul>`).join('');
+  function upd(){const inp=$$('input',box);inp.forEach(x=>store.chk[x.id]=x.checked);save();const n=inp.filter(x=>x.checked).length;$('#k-prog').style.width=(n/total*100)+'%';$('#k-count').textContent=`Готово ${n} из ${total}`;}
+  box.addEventListener('change',upd);upd();
+})();
+})();
+</script>
+
+<script src="glossary.js"></script></body></html>

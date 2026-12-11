@@ -1,0 +1,869 @@
+<!doctype html><html lang="ru" data-lesson="ab-test"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>A/B-тест от идеи до решения</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Концепция: длинная статья в одну колонку; навигация-лента прилипает сверху; каждая глава заканчивается интерактивной моделью на панели.
+   Палитра курса: navy / gold / ice. Только геометрия, без иллюстраций. */
+:root{
+  --navy:#0B1F3A; --ice:#EAF1F8;
+  --bg:#F4F8FC; --panel:#FFFFFF; --panel-2:#EAF1F8;
+  --fg:#0B1F3A; --muted:#4F6480; --line:#D0DCEA;
+  --accent:#8A6A00; --gold:#D4AF37; --gold-soft:rgba(212,175,55,.22);
+  --a:#5878A6; --b:#C99A12;
+  --good:#1D7A59; --bad:#B33F2E; --warn:#8A6A00;
+  --code-bg:#0B1F3A; --code-fg:#DCE7F3;
+  --hero-bg:#0B1F3A; --hero-fg:#EAF1F8; --hero-muted:#9DB2CC;
+  --nav-bg:#F4F8FC;
+  --display:'Manrope','Segoe UI',system-ui,-apple-system,sans-serif;
+  --body:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+    --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+    --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+    --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+  --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+  --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+  --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--fg);font:19px/1.68 var(--body);margin:0;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--nav-bg)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.col{max-width:780px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.12;letter-spacing:-.02em;margin:0}
+p{margin:0 0 1.1em;max-width:66ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.84em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* hero */
+.hero{background:var(--hero-bg);color:var(--hero-fg);padding-block:56px 48px}
+.hero .col{display:grid;grid-template-columns:1fr;gap:28px}
+.kicker{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-size:clamp(2.2rem,6.4vw,3.8rem);font-weight:800;margin:14px 0 18px;color:#fff}
+.hero p.lead{font-size:1.18rem;color:var(--hero-muted);margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;font:500 13px var(--mono);color:var(--hero-muted)}
+.meta b{color:var(--hero-fg);font-weight:500}
+.hero svg{width:100%;max-width:420px;height:auto;justify-self:start}
+@media(min-width:820px){.hero .col{grid-template-columns:1.25fr .75fr;align-items:center}.hero svg{justify-self:end}}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--nav-bg);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none;max-width:980px;margin:0 auto}
+.nav-in::-webkit-scrollbar{display:none}
+.nav a{flex:none;font:700 13px var(--display);text-decoration:none;color:var(--muted);padding:7px 11px;border-radius:6px;white-space:nowrap}
+.nav a:hover{color:var(--fg)}
+.nav a.home{color:var(--fg);margin-right:6px;border-right:1px solid var(--line);border-radius:6px 0 0 6px}
+.nav a.on{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .nav a.on{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nav a.on{background:var(--gold);color:#07111F}}
+.bar{height:3px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+
+/* chapters */
+main{padding-block:24px 40px}
+section.ch{padding-top:64px}
+.ch-h{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.ch-n{font:500 13px var(--mono);color:var(--accent);letter-spacing:.1em;border:1px solid var(--gold);padding:4px 8px;border-radius:4px}
+.ch h2{font-size:clamp(1.8rem,4.4vw,2.5rem);font-weight:800}
+.ch h3{font-size:1.25rem;font-weight:700;margin:1.8em 0 .6em}
+.pull{margin:1.6em 0;padding:4px 0 4px 20px;border-left:4px solid var(--gold);font:italic 400 1.28rem/1.5 var(--body);max-width:56ch}
+.note{background:var(--panel-2);border-radius:8px;padding:16px 18px;margin:1.4em 0;font-size:.95rem;line-height:1.6}
+.note b{font-family:var(--display)}
+.example{border:1px solid var(--gold);border-radius:8px;padding:16px 18px;margin:1.6em 0;font-size:.98rem;background:var(--panel)}
+.example .kicker{color:var(--accent);display:block;margin-bottom:8px}
+ul.plain,ol.plain{padding-left:1.2em;margin:0 0 1.2em;max-width:66ch}
+ul.plain li,ol.plain li{margin-bottom:.45em}
+table.t{border-collapse:collapse;width:100%;font-size:.92rem;margin:0}
+table.t th,table.t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:700 12px var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.t td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tw{overflow-x:auto;margin:1.4em 0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.tw table{min-width:520px}
+
+/* lab panel */
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:2.2em 0 1em;overflow:hidden}
+.lab-h{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--navy);color:var(--ice);font:700 14px var(--display)}
+.lab-h i{width:10px;height:10px;background:var(--gold);display:block;transform:rotate(45deg);flex:none}
+:root[data-theme="dark"] .lab-h{background:var(--panel-2)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lab-h{background:var(--panel-2)}}
+.lab-b{padding:18px;font-family:var(--display);font-size:15px;line-height:1.5}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px;margin-bottom:16px}
+.ctrls label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;color:var(--muted);min-width:0}
+.ctrls label span.v{color:var(--fg);font-family:var(--mono);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=number],input[type=text],select,textarea{font:500 15px var(--display);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:62px;line-height:1.4}
+.btn{font:700 14px var(--display);background:var(--gold);color:#0B1F3A;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:700 13px var(--display);background:transparent;color:var(--muted);border:0;padding:8px 13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}}
+.chart{width:100%;height:auto;display:block}
+.chart .t{fill:var(--muted);font:11px var(--mono)}
+.chart .tl{fill:var(--fg);font:700 12px var(--display)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ax{stroke:var(--muted);stroke-width:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.stat small{display:block;font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.stat b{font:500 20px var(--mono);overflow-wrap:anywhere}
+.verdict{border-left:4px solid var(--gold);background:var(--bg);padding:12px 14px;border-radius:0 8px 8px 0;font-size:15px;line-height:1.55;margin-top:12px}
+.verdict.good{border-color:var(--good)}.verdict.bad{border-color:var(--bad)}.verdict.warn{border-color:var(--warn)}
+.verdict strong{font-weight:800}
+.pill{display:inline-block;font:700 11px var(--display);letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.pill.good{color:var(--good);border-color:var(--good)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+
+/* sorter */
+.mrow{display:grid;grid-template-columns:1fr 190px;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.mrow .nm{font-weight:700}
+.mrow .why{grid-column:1/-1;font-size:13.5px;color:var(--muted);display:none}
+.mrow.show .why{display:block}
+.mrow.ok select{border-color:var(--good)}.mrow.no select{border-color:var(--bad)}
+.mrow .tag{font:700 12px var(--display)}
+.mrow.ok .tag{color:var(--good)}.mrow.no .tag{color:var(--bad)}
+@media(max-width:560px){.mrow{grid-template-columns:1fr}}
+
+/* checklist */
+.chk{list-style:none;padding:0;margin:0}
+.chk li{margin:0}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;font-family:var(--body);font-size:1rem;line-height:1.5}
+.chk input{margin-top:5px;accent-color:var(--gold);width:17px;height:17px;flex:none}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:1.4em 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.95rem;line-height:1.55;min-width:0}
+.card h4{font:800 15px var(--display);margin:0 0 6px}
+pre{background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:16px;overflow-x:auto;font:400 13px/1.6 var(--mono);margin:1.2em 0;max-width:100%}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;font:700 16px var(--display)}
+details p{margin:8px 0 0;font-size:.95rem}
+.formula{font-family:var(--mono);font-size:.86em;background:var(--panel-2);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:1.2em 0;line-height:1.7}
+footer{border-top:1px solid var(--line);padding-block:32px 60px;color:var(--muted);font-size:.9rem}
+.theme{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;font:700 12px var(--display);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:8px 13px;cursor:pointer}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.prog i{transition:none}}
+</style>
+
+<header class="hero gut">
+  <div class="col">
+    <div>
+      <span class="kicker">Для Аси · продуктовая аналитика</span>
+      <h1>A/B-тест от идеи до решения</h1>
+      <p class="lead">Как подготовиться к запуску, выбрать гипотезу и метрику, провести эксперимент и честно прочитать результат. Девять глав и восемь интерактивных моделей, которые можно крутить руками.</p>
+      <div class="meta"><span><b>≈ 35 мин</b> чтения</span><span><b>8</b> моделей</span><span>сквозной пример: <b>онбординг в мобильной игре</b></span></div>
+    </div>
+    <svg viewBox="0 0 420 300" role="img" aria-label="Две колонки: контрольная и тестовая группы с доверительными интервалами">
+      <line x1="30" y1="250" x2="400" y2="250" stroke="#9DB2CC" stroke-width="1.5"/>
+      <rect x="80" y="110" width="100" height="140" fill="#5878A6"/>
+      <rect x="240" y="92" width="100" height="158" fill="#D4AF37"/>
+      <g stroke="#EAF1F8" stroke-width="2.5"><line x1="130" y1="94" x2="130" y2="126"/><line x1="118" y1="94" x2="142" y2="94"/><line x1="118" y1="126" x2="142" y2="126"/>
+      <line x1="290" y1="72" x2="290" y2="112"/><line x1="278" y1="72" x2="302" y2="72"/><line x1="278" y1="112" x2="302" y2="112"/></g>
+      <line x1="130" y1="110" x2="340" y2="110" stroke="#EAF1F8" stroke-width="1.5" stroke-dasharray="5 5"/>
+      <text x="130" y="276" fill="#EAF1F8" font-family="Manrope,sans-serif" font-weight="800" font-size="20" text-anchor="middle">A</text>
+      <text x="290" y="276" fill="#EAF1F8" font-family="Manrope,sans-serif" font-weight="800" font-size="20" text-anchor="middle">B</text>
+      <text x="355" y="104" fill="#9DB2CC" font-family="IBM Plex Mono,monospace" font-size="12">эффект?</text>
+    </svg>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Главы">
+  <div class="gut"><div class="nav-in" id="nav"><a class="home" href="index.html">← Карта курса</a></div></div>
+  <div class="bar"><i id="bar"></i></div>
+</nav>
+
+<main class="gut">
+<div class="col">
+
+<section class="ch" id="why" style="padding-top:36px">
+  <div class="ch-h"><span class="ch-n">Глава 1</span><h2>Зачем нужна контрольная группа</h2></div>
+  <p>Допустим, ты выкатила обновление, и через неделю конверсия выросла. Это успех? Пока неизвестно. На конверсию одновременно влияют сезон, зарплатные дни, рекламные кампании, релизы конкурентов и погода. Сравнение «до и после» смешивает всё это с эффектом самого изменения.</p>
+  <p>A/B-тест решает проблему одним приёмом. Пользователей случайно делят на две группы. Одни видят старую версию (контроль, группа A), другие новую (вариант, группа B). Обе группы живут в одном и том же времени и в одном и том же мире, поэтому всё внешнее действует на них одинаково.</p>
+  <div class="pull">Случайное разбиение превращает вопрос «что изменилось?» в вопрос «чем отличаются две похожие группы?».</div>
+  <p>Рандомизация делает группы одинаковыми в среднем: по возрасту, устройствам, источникам трафика и по тому, чего мы не умеем измерить. Если после запуска между ними появилась устойчивая разница, остаётся два объяснения: изменение или случайность. Отделять одно от другого помогает статистика, о ней дальше.</p>
+
+  <div class="example"><span class="kicker">Сквозной пример</span>
+    Мобильная игра. Сейчас обучение для нового игрока занимает 5 экранов, и многие уходят, не дойдя до первого уровня. Команда предлагает сократить онбординг до 3 экранов. Весь текст ниже мы будем разбирать на этом примере: от формулировки гипотезы до решения «раскатываем или нет».
+  </div>
+
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 1. Почему «до/после» обманывает</div>
+    <div class="lab-b">
+      <p style="font:15px/1.5 var(--body);margin-bottom:12px">Метрика: D1 retention, %. На 15-й день мы запустили изменение, и в то же время начался сезонный рост спроса. Подвигай ползунки и переключай режим просмотра.</p>
+      <div class="ctrls">
+        <label>Сезонный рост после запуска <span class="v" id="w1-season-v"></span><input type="range" id="w1-season" min="0" max="6" step="0.1" value="4"></label>
+        <label>Настоящий эффект изменения <span class="v" id="w1-effect-v"></span><input type="range" id="w1-effect" min="0" max="3" step="0.1" value="1"></label>
+      </div>
+      <div class="row"><div class="seg" role="group" aria-label="Режим"><button type="button" id="w1-m0" aria-pressed="true">Только тест, до и после</button><button type="button" id="w1-m1" aria-pressed="false">Тест и контроль</button></div></div>
+      <svg class="chart" id="w1-chart" viewBox="0 0 720 300" role="img" aria-label="График D1 retention по дням"></svg>
+      <div class="verdict" id="w1-res"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="hypothesis">
+  <div class="ch-h"><span class="ch-n">Глава 2</span><h2>Гипотеза: что именно мы проверяем</h2></div>
+  <p>«Давайте попробуем сократить онбординг» — это идея, а не гипотеза. Из неё нельзя понять, что считать успехом, на ком проверять и почему вообще должно сработать. Хорошая гипотеза складывается из пяти частей.</p>
+  <ol class="plain">
+    <li><b>Наблюдение.</b> Факт из данных или исследования, из-за которого идея появилась. Например: 42% новых игроков уходят до первого уровня.</li>
+    <li><b>Изменение.</b> Что именно мы делаем, одним проверяемым действием.</li>
+    <li><b>Механизм.</b> Почему изменение должно подействовать. Без механизма результат невозможно объяснить, даже если он получился.</li>
+    <li><b>Метрика и ожидаемый эффект.</b> Что измеряем и на сколько хотя бы рассчитываем сдвинуть.</li>
+    <li><b>Аудитория.</b> На ком проверяем и в какой момент пользователь попадает в эксперимент.</li>
+  </ol>
+  <h3>Нулевая и альтернативная гипотеза</h3>
+  <p>Статистика устроена от противного. Мы формулируем нулевую гипотезу H₀: «изменение ни на что не влияет, а разница между группами возникла случайно». Альтернатива H₁ говорит, что разница настоящая. Тест не доказывает H₁, он показывает, насколько странно выглядели бы наши данные, если бы верна была H₀.</p>
+  <h3>Какую гипотезу тестировать первой</h3>
+  <p>Идей почти всегда больше, чем трафика. Для грубой сортировки подходит ICE: оцени каждую идею по трём шкалам от 1 до 10 и возьми среднее. Impact — насколько сдвинет метрику, Confidence — насколько ты в этом уверена, Ease — насколько дёшево сделать.</p>
+  <div class="tw"><table class="t"><thead><tr><th>Идея</th><th>Impact</th><th>Confidence</th><th>Ease</th><th>ICE</th></tr></thead><tbody>
+    <tr><td>Сократить онбординг до 3 экранов</td><td class="n">8</td><td class="n">7</td><td class="n">6</td><td class="n"><b>7,0</b></td></tr>
+    <tr><td>Новая цветовая схема кнопки «Играть»</td><td class="n">2</td><td class="n">4</td><td class="n">9</td><td class="n">5,0</td></tr>
+    <tr><td>Персональные офферы на первом экране</td><td class="n">7</td><td class="n">4</td><td class="n">3</td><td class="n">4,7</td></tr>
+  </tbody></table></div>
+  <p>ICE нужен не для точного ответа, а чтобы спор «мне кажется» превратился в разговор о конкретных оценках.</p>
+
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 2. Конструктор гипотезы</div>
+    <div class="lab-b">
+      <div class="row"><span style="font-weight:700;color:var(--muted)">Пример:</span>
+        <div class="seg" role="group" aria-label="Пример"><button type="button" data-p="0" aria-pressed="true">Онбординг</button><button type="button" data-p="1" aria-pressed="false">Годовая подписка</button><button type="button" data-p="2" aria-pressed="false">Слабая гипотеза</button></div></div>
+      <div class="ctrls">
+        <label>Наблюдение<textarea id="h-obs"></textarea></label>
+        <label>Изменение<textarea id="h-chg"></textarea></label>
+        <label>Механизм (почему сработает)<textarea id="h-mech"></textarea></label>
+        <label>Аудитория<textarea id="h-aud"></textarea></label>
+        <label>Главная метрика<input type="text" id="h-met"></label>
+        <label>Ожидаемый рост, % отн.<input type="number" id="h-eff" min="0" step="0.5"></label>
+      </div>
+      <div class="verdict" id="h-out"></div>
+      <div class="stats" style="grid-template-columns:1fr"><div class="stat"><small>Проверка качества</small><div class="prog"><i id="h-prog"></i></div><div id="h-list" style="font-size:14px;line-height:1.7"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="metrics">
+  <div class="ch-h"><span class="ch-n">Глава 3</span><h2>Метрики: одна главная и несколько сторожей</h2></div>
+  <p>Самая частая ошибка новичков — смотреть на двадцать метрик и радоваться той, что выросла. Среди двадцати метрик пара из них вырастет просто случайно (в главе 7 покажу, с какой вероятностью). Поэтому метрики делятся на три роли ещё до запуска.</p>
+  <div class="cards">
+    <div class="card"><h4>Главная (primary)</h4>Одна. По ней принимается решение. Выбирается до старта и не меняется. Для онбординга это D1 retention.</div>
+    <div class="card"><h4>Сторожевые (guardrail)</h4>Метрики, которые изменение не должно ухудшить: выручка, конверсия в покупку, стабильность приложения. Они защищают от победы ценой вреда.</div>
+    <div class="card"><h4>Диагностические</h4>Показывают механизм: дошли ли игроки до конца обучения, как быстро начали играть. Решение по ним не принимают, но они объясняют результат.</div>
+  </div>
+  <h3>Какая метрика годится на роль главной</h3>
+  <ul class="plain">
+    <li><b>Связана с целью.</b> Её рост должен означать, что продукту стало лучше. Клики по баннеру не значат ничего, если за ними нет ценности.</li>
+    <li><b>Чувствительна.</b> Она способна заметно шевельнуться от такого изменения. Годовая выручка от смены цвета кнопки не шевельнётся.</li>
+    <li><b>Созревает быстро.</b> Ждать ответа три месяца ради метрики не получится. Часто берут прокси: D1 или D7 вместо LTV за год.</li>
+    <li><b>Устойчива к выбросам.</b> Среднее по выручке тянет один кит. Для таких метрик заранее решают: обрезать хвост, применять bootstrap или смотреть конверсию в платящих.</li>
+  </ul>
+  <h3>Единица анализа должна совпадать с единицей рандомизации</h3>
+  <p>Если пользователей делили на группы, то и считать нужно «на пользователя». Метрика «клики на сессию» при рандомизации по пользователям ломает расчёт: сессии одного человека зависимы, и тест начинает видеть значимость там, где её нет. Такие метрики (отношение двух сумм) требуют специальной поправки, например дельта-метода. Если сомневаешься, сведи метрику к одному числу на пользователя.</p>
+
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 3. Расставь роли метрикам</div>
+    <div class="lab-b">
+      <p style="font:15px/1.5 var(--body);margin-bottom:8px">Изменение: онбординг сокращён с 5 до 3 экранов. Назначь каждой метрике роль и нажми «Проверить».</p>
+      <div id="m-list"></div>
+      <div class="row" style="margin-top:14px"><button type="button" class="btn" id="m-check">Проверить</button><button type="button" class="btn ghost" id="m-reset">Сбросить</button><span id="m-score" style="font-weight:700"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="design">
+  <div class="ch-h"><span class="ch-n">Глава 4</span><h2>Дизайн эксперимента: сколько нужно людей</h2></div>
+  <p>Перед запуском нужно ответить на четыре вопроса: кого включать, как делить, сколько данных собрать и сколько это займёт.</p>
+  <h3>Кого включать и когда</h3>
+  <p>В эксперимент попадают только те, кто мог увидеть изменение. Если онбординг показывается после установки, то считаем игроков с момента, когда они впервые открыли обучение. Включишь всех, кто просто зашёл в магазин приложений, и эффект растворится в людях, до которых изменение не дошло.</p>
+  <h3>Как делить</h3>
+  <p>Единица рандомизации чаще всего пользователь. Разбиение делается хешем от user_id и идентификатора эксперимента, поэтому один человек всегда попадает в одну и ту же группу. Для двух вариантов делят 50/50: так ответ приходит быстрее всего.</p>
+  <h3>Четыре параметра, которые определяют размер выборки</h3>
+  <ul class="plain">
+    <li><b>Базовое значение метрики.</b> Текущая конверсия или retention.</li>
+    <li><b>MDE (минимальный интересный эффект).</b> Наименьший сдвиг, ради которого бизнесу стоит что-то менять. Это не прогноз результата, а порог ценности.</li>
+    <li><b>Уровень значимости α.</b> Допустимая вероятность ложной тревоги, когда эффекта нет, а тест его «нашёл». Обычно 5%.</li>
+    <li><b>Мощность (1−β).</b> Вероятность заметить эффект, если он есть и равен MDE. Обычно 80%.</li>
+  </ul>
+  <div class="formula">n на группу ≈ ( z<sub>α/2</sub>·√(2·p̄·(1−p̄)) + z<sub>β</sub>·√(p₁(1−p₁) + p₂(1−p₂)) )² / (p₂ − p₁)²</div>
+  <p>Главное свойство формулы: размер выборки обратно пропорционален квадрату эффекта. Хочешь заметить эффект вдвое меньше — нужна выборка примерно вчетверо больше. Поэтому честный MDE важнее любых хитростей.</p>
+  <h3>Длительность</h3>
+  <p>Время теста — это размер выборки, делённый на приток пользователей в день. Результат округляют вверх до целых недель, чтобы в каждую группу попали все дни недели: будни и выходные ведут себя по-разному. Меньше недели тест не гоняют, а для эффектов, где возможна новизна, закладывают две недели и больше.</p>
+
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 4. Калькулятор размера выборки</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Базовая конверсия (D1), % <input type="number" id="c-p" value="40" min="0.1" max="95" step="0.5"></label>
+        <label>MDE, % относительный <input type="number" id="c-mde" value="5" min="0.5" max="100" step="0.5"></label>
+        <label>Уровень значимости α<select id="c-a"><option value="0.1">10%</option><option value="0.05" selected>5%</option><option value="0.01">1%</option></select></label>
+        <label>Мощность<select id="c-pw"><option value="0.7">70%</option><option value="0.8" selected>80%</option><option value="0.9">90%</option></select></label>
+        <label>Новых игроков в день, всего<input type="number" id="c-d" value="4000" min="10" step="100"></label>
+      </div>
+      <div class="stats" id="c-stats"></div>
+      <div class="verdict" id="c-note"></div>
+      <h3 style="font-size:1rem;margin:20px 0 6px">Что значат α и мощность на картинке</h3>
+      <p style="font:14px/1.5 var(--body);margin-bottom:8px">Синяя кривая: разница между группами, если эффекта нет (H₀). Золотая: если эффект равен MDE (H₁). Красные хвосты — ложные тревоги (α). Золотая заливка справа от границы — мощность.</p>
+      <svg class="chart" id="c-dist" viewBox="0 0 720 240" role="img" aria-label="Распределения разницы при H0 и H1"></svg>
+      <h3 style="font-size:1rem;margin:20px 0 6px">Цена маленького эффекта</h3>
+      <svg class="chart" id="c-curve" viewBox="0 0 720 276" role="img" aria-label="Размер выборки в зависимости от MDE"></svg>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="sanity">
+  <div class="ch-h"><span class="ch-n">Глава 5</span><h2>Проверки до и сразу после запуска</h2></div>
+  <p>Лучший способ испортить эксперимент — запустить его без проверок. Перед стартом стоит пройти короткий список.</p>
+  <ul class="plain">
+    <li><b>План зафиксирован письменно.</b> Гипотеза, главная и сторожевые метрики, MDE, размер выборки, срок, правило решения. Всё, что решено до данных, нельзя подогнать под результат.</li>
+    <li><b>Логирование проверено.</b> Событие «пользователь увидел вариант» пишется в обеих группах одинаково, а метрики считаются на тех же событиях.</li>
+    <li><b>Оба варианта прошли QA.</b> Новая версия не падает на старых устройствах и работает на всех платформах из выборки.</li>
+    <li><b>A/A-тест.</b> Иногда сначала запускают «тест» двух одинаковых версий. Он должен показывать значимую разницу примерно в 5% случаев при α = 5%. Если чаще, ломается платформа, а не продукт.</li>
+  </ul>
+  <h3>SRM: проверка на перекос в разбиении</h3>
+  <p>Заказали 50/50, а получилось 50 000 против 48 600? Это Sample Ratio Mismatch, и с таким тестом нельзя работать дальше. Причины обычно технические: вариант B чаще падает при загрузке, боты попадают в одну группу, логирование теряет события. Любая такая причина делает группы несопоставимыми, и результаты теста перестают значить то, что мы думаем.</p>
+  <p>Проверка простая — критерий хи-квадрат на соответствие заданной пропорции. Порог для тревоги берут жёсткий, p &lt; 0,001, потому что на больших выборках случайных перекосов быть не должно.</p>
+
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 5. Детектор SRM</div>
+    <div class="lab-b">
+      <div class="row"><span style="font-weight:700;color:var(--muted)">Примеры:</span><div class="seg" role="group" aria-label="Примеры"><button type="button" data-s="0" aria-pressed="true">Нормальное разбиение</button><button type="button" data-s="1" aria-pressed="false">Перекос</button></div></div>
+      <div class="ctrls">
+        <label>Пользователей в A<input type="number" id="s-a" value="50120" min="0"></label>
+        <label>Пользователей в B<input type="number" id="s-b" value="49880" min="0"></label>
+        <label>Ожидаемая доля A, %<input type="number" id="s-e" value="50" min="1" max="99" step="1"></label>
+      </div>
+      <div id="s-out"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="run">
+  <div class="ch-h"><span class="ch-n">Глава 6</span><h2>Пока тест идёт: главное правило</h2></div>
+  <p>Правило звучит просто: не принимай решение раньше запланированного срока. Заглянуть в дашборд можно и нужно, но только чтобы убедиться, что ничего не сломалось (трафик делится как надо, приложение не падает). Решение по главной метрике принимается один раз, когда набрана выборка из плана.</p>
+  <h3>Почему подглядывание ломает тест</h3>
+  <p>P-value рассчитан в предположении, что ты смотришь на данные один раз. Если проверять каждый день и остановиться, как только появилось p &lt; 0,05, то случайные колебания рано или поздно пересекут порог. Ошибки первого рода будет не 5%, а в разы больше. Смоделируй это сама.</p>
+
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 6. Симулятор подглядывания</div>
+    <div class="lab-b">
+      <p style="font:15px/1.5 var(--body);margin-bottom:12px">Мы запускаем тысячи A/A-тестов: обе группы одинаковые, настоящего эффекта нет. Каждый тест мы просматриваем несколько раз и считаем z-статистику.</p>
+      <div class="ctrls">
+        <label>Сколько раз заглядываем в данные<select id="p-l"><option value="1">1 раз (в конце)</option><option value="2">2 раза</option><option value="5">5 раз</option><option value="10" selected>10 раз</option><option value="20">20 раз</option></select></label>
+        <div style="display:flex;align-items:flex-end"><button type="button" class="btn" id="p-run">Запустить ещё раз</button></div>
+      </div>
+      <svg class="chart" id="p-chart" viewBox="0 0 720 280" role="img" aria-label="Траектории z-статистики в A/A-тестах"></svg>
+      <div class="stats" id="p-stats"></div>
+      <div class="verdict" id="p-note"></div>
+    </div>
+  </div>
+
+  <h3>Что ещё портит тест на ходу</h3>
+  <ul class="plain">
+    <li><b>Эффект новизны.</b> Новое привлекает внимание, и первые дни метрика выглядит лучше, чем будет потом. Поэтому смотрят на динамику разницы по дням, а короткие тесты на заметных изменениях интерфейса опасны.</li>
+    <li><b>Изменение долей трафика.</b> Если на середине теста поменять разбиение или аудиторию, данные до и после нельзя просто складывать.</li>
+    <li><b>Внешние события.</b> Акция, сбой, праздник. Они действуют на обе группы, но стоит отметить их в журнале теста.</li>
+    <li><b>Пересечение экспериментов.</b> Если пользователь одновременно участвует в двух тестах на одном экране, эффекты смешиваются.</li>
+  </ul>
+  <div class="note"><b>Хочется смотреть чаще?</b> Для этого существуют последовательные методы (sequential testing, группо-последовательные границы, байесовские подходы). Они заранее закладывают поправку на повторные просмотры. Обычный z-тест из этой статьи для них не подходит.</div>
+</section>
+
+<section class="ch" id="analyze">
+  <div class="ch-h"><span class="ch-n">Глава 7</span><h2>Анализ результата</h2></div>
+  <p>Анализ идёт в строгом порядке. Каждый шаг отвечает на свой вопрос, и пропускать их нельзя.</p>
+  <ol class="plain">
+    <li><b>Валидность.</b> Нет SRM, данные собраны за весь срок, нет аномалий (боты, дубли, сломанное логирование).</li>
+    <li><b>Главная метрика.</b> Размер разницы, доверительный интервал и p-value.</li>
+    <li><b>Сторожевые метрики.</b> Не стало ли хуже там, где мы обещали не навредить.</li>
+    <li><b>Диагностика.</b> Объясняет, почему результат такой.</li>
+    <li><b>Сегменты.</b> Только как источник новых гипотез, а не как способ спасти неудачный тест.</li>
+  </ol>
+  <h3>Как читать p-value и доверительный интервал</h3>
+  <p>P-value отвечает на вопрос: «Если на самом деле эффекта нет, как часто мы увидели бы разницу не меньше наблюдаемой?» Это не вероятность того, что гипотеза верна, и не вероятность ошибиться. Доверительный интервал полезнее: он показывает диапазон правдоподобных значений эффекта. Если интервал целиком справа от нуля, эффект положительный. Если он целиком правее MDE, эффект и положительный, и достаточно большой.</p>
+  <p>Статистическая значимость и польза — разные вещи. На миллионе пользователей значимой окажется даже разница в 0,05 п.п., которой бизнес не заметит. И наоборот, большой, но шумный эффект на маленькой выборке значимым не станет.</p>
+
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 7. Разбор результата теста</div>
+    <div class="lab-b">
+      <div class="row"><span style="font-weight:700;color:var(--muted)">Примеры:</span><div class="seg" role="group" aria-label="Примеры"><button type="button" data-r="0" aria-pressed="true">Явная победа</button><button type="button" data-r="1" aria-pressed="false">Нет различий</button><button type="button" data-r="2" aria-pressed="false">Мало данных</button></div></div>
+      <div class="ctrls">
+        <label>Группа A: пользователей<input type="number" id="r-na" min="1"></label>
+        <label>Группа A: конверсий<input type="number" id="r-ca" min="0"></label>
+        <label>Группа B: пользователей<input type="number" id="r-nb" min="1"></label>
+        <label>Группа B: конверсий<input type="number" id="r-cb" min="0"></label>
+        <label>Запланированный MDE, % отн.<input type="number" id="r-mde" value="5" min="0" step="0.5"></label>
+      </div>
+      <div class="stats" id="r-stats"></div>
+      <svg class="chart" id="r-chart" viewBox="0 0 720 150" role="img" aria-label="Доверительный интервал разницы"></svg>
+      <div class="verdict" id="r-note"></div>
+    </div>
+  </div>
+
+  <h3>Тест двух долей руками</h3>
+  <p>Если метрика бинарная («вернулся / не вернулся»), хватит z-теста для двух долей. В Google Sheets это пять ячеек. Пусть A2 и A3 — конверсии, B2 и B3 — число пользователей в группах A и B.</p>
+  <pre>p_pool = (A2 + A3) / (B2 + B3)
+se     = SQRT(p_pool * (1 - p_pool) * (1/B2 + 1/B3))
+z      = (A3/B3 - A2/B2) / se
+p      = 2 * (1 - NORM.S.DIST(ABS(z); TRUE))
+ДИ 95% = (A3/B3 - A2/B2) ± 1,96 * SQRT(A2/B2*(1-A2/B2)/B2 + A3/B3*(1-A3/B3)/B3)</pre>
+  <p>Исходные числа получают обычным SQL. Обрати внимание на два места: в эксперимент берём только тех, кто видел ровно один вариант, и не размножаем строки при присоединении сессий.</p>
+  <pre>WITH exposed AS (
+  SELECT user_id,
+         MIN(variant) AS variant,
+         MIN(ts)      AS first_ts
+  FROM   experiment_exposures
+  WHERE  experiment_id = 'onboarding_3_screens'
+  GROUP  BY user_id
+  HAVING COUNT(DISTINCT variant) = 1   -- «перебежчиков» исключаем
+)
+SELECT e.variant,
+       COUNT(*) AS users,
+       SUM(CASE WHEN s.user_id IS NOT NULL THEN 1 ELSE 0 END) AS returned_d1,
+       ROUND(100.0 * SUM(CASE WHEN s.user_id IS NOT NULL THEN 1 ELSE 0 END)
+             / COUNT(*), 2) AS d1_pct
+FROM   exposed e
+LEFT JOIN (SELECT DISTINCT user_id, session_date FROM sessions) s
+       ON s.user_id = e.user_id
+      AND s.session_date = DATE(e.first_ts) + 1   -- синтаксис даты зависит от СУБД
+GROUP  BY e.variant;</pre>
+
+  <h3>Проблема множественных сравнений</h3>
+  <p>Каждая дополнительная метрика или сегмент — ещё один шанс на ложную тревогу. Если проверить m независимых метрик при α = 5%, вероятность хотя бы одной случайной «победы» равна 1 − 0,95<sup>m</sup>. Самая простая защита — поправка Бонферрони: делим α на число сравнений.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 8. Цена лишних метрик</div>
+    <div class="lab-b">
+      <div class="ctrls"><label>Сколько метрик и сегментов проверяем <span class="v" id="mc-v"></span><input type="range" id="mc-m" min="1" max="40" step="1" value="12"></label></div>
+      <svg class="chart" id="mc-chart" viewBox="0 0 720 130" role="img" aria-label="Вероятность хотя бы одной ложной победы"></svg>
+      <div class="verdict" id="mc-note"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="decide">
+  <div class="ch-h"><span class="ch-n">Глава 8</span><h2>Решение: раскатывать или нет</h2></div>
+  <p>Результат теста — не приговор, а информация для решения. Решение принимается по заранее записанному правилу. Обычно оно выглядит так: главная метрика значимо улучшилась, сторожевые не ухудшились, технических проблем нет — раскатываем.</p>
+  <p>Отдельно о незначимом результате. Фраза «эффекта нет» верна только тогда, когда доверительный интервал узкий и исключает MDE. Иначе правильный вывод другой: «данных недостаточно, чтобы отличить эффект от нуля». Это не поражение, а честный ответ, и он тоже решает дело: можно увеличить выборку, взять больший эффект или отказаться от идеи.</p>
+
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 9. Дерево решения</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Проверка SRM<select id="d-srm"><option value="ok">Перекоса нет</option><option value="bad">Есть SRM</option></select></label>
+        <label>Тест отработал плановый срок<select id="d-full"><option value="yes">Да</option><option value="no">Нет, остановили раньше</option></select></label>
+        <label>Главная метрика<select id="d-main"><option value="pos">Значимо выросла</option><option value="ns">Различий не видно</option><option value="neg">Значимо упала</option></select></label>
+        <label>Сторожевые метрики<select id="d-guard"><option value="ok">Не ухудшились</option><option value="bad">Ухудшились</option></select></label>
+      </div>
+      <div class="verdict" id="d-out"></div>
+    </div>
+  </div>
+
+  <h3>Как оформить итог</h3>
+  <p>Хороший отчёт читается за пять минут и отвечает на вопросы, которые зададут коллеги. Вот каркас:</p>
+  <ol class="plain">
+    <li>Гипотеза и план: метрики, MDE, срок, размер выборки.</li>
+    <li>Фактические даты и число пользователей в группах, результат проверки SRM.</li>
+    <li>Главная метрика: значения в группах, разница, интервал, p-value.</li>
+    <li>Сторожевые и диагностические метрики.</li>
+    <li>Вывод и решение одной фразой, что делаем дальше.</li>
+    <li>Что узнали о продукте, даже если тест не выиграл.</li>
+  </ol>
+</section>
+
+<section class="ch" id="checklist">
+  <div class="ch-h"><span class="ch-n">Глава 9</span><h2>Чек-лист и частые ошибки</h2></div>
+  <p>Отмечай пункты, когда готовишь собственный эксперимент.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Чек-лист эксперимента</div>
+    <div class="lab-b">
+      <div class="prog"><i id="k-prog"></i></div>
+      <div id="k-count" style="font-weight:700;margin-bottom:8px"></div>
+      <div id="k-list"></div>
+    </div>
+  </div>
+
+  <h3>Шесть ошибок, которые встречаются чаще всего</h3>
+  <div class="cards">
+    <div class="card"><h4>Остановка по значимости</h4>Тест выключили, как только p опустился ниже 0,05. Ложных побед становится в несколько раз больше.</div>
+    <div class="card"><h4>Охота за метрикой</h4>Главная не сработала, и победителем объявили ту, что выросла. Метрика выбирается до запуска.</div>
+    <div class="card"><h4>Охота за сегментом</h4>«В целом нет эффекта, зато у женщин из Бразилии на Android есть». С ростом числа срезов растёт шанс найти шум.</div>
+    <div class="card"><h4>Путаница единиц</h4>Делили по пользователям, а считали по кликам или сессиям. Стандартные ошибки получаются слишком маленькими.</div>
+    <div class="card"><h4>Игнор SRM</h4>Перекос в долях заметили, но анализировали всё равно. Группы уже не сравнимы.</div>
+    <div class="card"><h4>Незначимо = нет эффекта</h4>Отсутствие доказательств принимают за доказательство отсутствия. Смотри на ширину интервала.</div>
+  </div>
+
+  <h3>Словарь</h3>
+  <div>
+    <details><summary>MDE</summary><p>Minimum Detectable Effect — наименьший эффект, который эксперимент должен уверенно заметить. Выбирается из бизнес-логики, а не из ожиданий от изменения.</p></details>
+    <details><summary>α, ошибка первого рода</summary><p>Вероятность увидеть «значимую» разницу, когда эффекта на самом деле нет. Ложная тревога.</p></details>
+    <details><summary>β, ошибка второго рода и мощность</summary><p>β — вероятность не заметить настоящий эффект. Мощность равна 1 − β.</p></details>
+    <details><summary>p-value</summary><p>Вероятность получить разницу не меньше наблюдаемой, если нулевая гипотеза верна.</p></details>
+    <details><summary>Доверительный интервал</summary><p>Диапазон значений, который при многократном повторении эксперимента накрывает истинный эффект в 95% случаев (для 95%-го интервала).</p></details>
+    <details><summary>Guardrail</summary><p>Сторожевая метрика: она не должна ухудшиться, даже если главная выросла.</p></details>
+    <details><summary>SRM</summary><p>Sample Ratio Mismatch — отклонение реального деления трафика от запланированного, признак технической проблемы.</p></details>
+    <details><summary>A/A-тест</summary><p>Эксперимент, где обе группы видят одно и то же. Нужен для проверки самой платформы и расчётов.</p></details>
+    <details><summary>Эффект новизны</summary><p>Временный прирост метрики из-за того, что пользователи заинтересовались новым. Со временем затухает.</p></details>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer class="gut"><div class="col">Материал подготовлен для Ася. Все модели работают прямо в браузере, а числа в примерах учебные. Симуляции каждый раз дают немного разные цифры, и это нормально: на этом и строится статистика. <a href="index.html">Вернуться к карте курса</a>.</div></footer>
+
+<button type="button" class="theme" id="theme" aria-label="Переключить тему">Тема</button>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const fmt=(x,d=2)=>Number(x).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtInt=x=>Math.round(x).toLocaleString('ru-RU');
+const pct=(x,d=1)=>fmt(x*100,d)+'%';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+/* ---------- математика ---------- */
+function erfc(x){const z=Math.abs(x),t=1/(1+0.5*z);
+  const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));
+  return x>=0?r:2-r;}
+function normInv(p){
+  const a=[-3.969683028665376e+01,2.209460984245205e+02,-2.759285104469687e+02,1.383577518672690e+02,-3.066479806614716e+01,2.506628277459239e+00];
+  const b=[-5.447609879822406e+01,1.615858368580409e+02,-1.556989798598866e+02,6.680131188771972e+01,-1.328068155288572e+01];
+  const c=[-7.784894002430293e-03,-3.223964580411365e-01,-2.400758277161838e+00,-2.549732539343734e+00,4.374664141464968e+00,2.938163982698783e+00];
+  const d=[7.784695709041462e-03,3.224671290700398e-01,2.445134137142996e+00,3.754408661907416e+00];
+  const pl=0.02425,ph=1-pl;let q,r;
+  if(p<pl){q=Math.sqrt(-2*Math.log(p));return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  if(p>ph){q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  q=p-0.5;r=q*q;return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+}
+const pdf=(x,m,s)=>Math.exp(-0.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+const pTwo=z=>erfc(Math.abs(z)/Math.SQRT2);
+function gauss(){let u=0,v=0;while(u===0)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function fmtP(p){return p<0.0001?'< 0,0001':fmt(p,4);}
+
+/* ---------- навигация ---------- */
+const chapters=[['why','1 · Контроль'],['hypothesis','2 · Гипотеза'],['metrics','3 · Метрики'],['design','4 · Дизайн'],['sanity','5 · Проверки'],['run','6 · Запуск'],['analyze','7 · Анализ'],['decide','8 · Решение'],['checklist','9 · Чек-лист']];
+const nav=$('#nav');
+chapters.forEach(([id,t])=>{const a=document.createElement('a');a.href='#'+id;a.textContent=t;a.dataset.id=id;nav.appendChild(a);});
+function onScroll(){
+  const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;
+  $('#bar').style.width=(max>0?clamp(h.scrollTop/max,0,1)*100:0)+'%';
+  let cur=null;
+  chapters.forEach(([id])=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<140)cur=id;});
+  $$('a',nav).forEach(a=>{const on=a.dataset.id===cur;a.classList.toggle('on',on);if(on&&a.dataset.last!==cur){a.dataset.last=cur;}});
+}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* тема */
+const themeBtn=$('#theme');
+themeBtn.addEventListener('click',()=>{
+  const root=document.documentElement;
+  const dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'light':'dark');
+});
+
+/* ---------- Модель 1 ---------- */
+(function(){
+  const S=$('#w1-season'),E=$('#w1-effect'),svg=$('#w1-chart'),res=$('#w1-res');
+  let ctrl=false;
+  const base=(d,s)=>40+1.2*Math.sin(2*Math.PI*d/7)+(d>14?s:0);
+  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  function draw(){
+    const s=+S.value,e=+E.value;
+    $('#w1-season-v').textContent='+'+fmt(s,1)+' п.п.';$('#w1-effect-v').textContent='+'+fmt(e,1)+' п.п.';
+    const W=720,H=300,L=46,R=16,T=14,B=34,y0=36,y1=52;
+    const X=d=>L+(d-1)/27*(W-L-R),Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
+    const vf=d=>base(d,s)+(d>14?e:0),cf=d=>base(d,s);
+    const days=Array.from({length:28},(_,i)=>i+1);
+    const line=f=>days.map(d=>X(d).toFixed(1)+','+Y(f(d)).toFixed(1)).join(' ');
+    let h='';
+    for(let v=y0;v<=y1;v+=4){h+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="t" x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`;}
+    [1,7,14,21,28].forEach(d=>{h+=`<text class="t" x="${X(d)}" y="${H-12}" text-anchor="${d===28?'end':d===1?'start':'middle'}">день ${d}</text>`;});
+    h+=`<line x1="${X(14.5)}" x2="${X(14.5)}" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="4 4"/><text class="t" x="${X(14.5)+6}" y="${T+12}">запуск изменения</text>`;
+    const mb=mean(days.slice(0,14).map(vf)),ma=mean(days.slice(14).map(vf)),mc=mean(days.slice(14).map(cf));
+    if(ctrl){
+      h+=`<polyline fill="none" stroke="var(--a)" stroke-width="2.5" points="${line(cf)}"/><polyline fill="none" stroke="var(--b)" stroke-width="2.5" points="${line(vf)}"/>`;
+      h+=`<text class="tl" x="${W-R}" y="${Y(vf(28))-10}" text-anchor="end" style="fill:var(--b)">тест (B)</text><text class="tl" x="${W-R}" y="${Y(cf(28))+22}" text-anchor="end" style="fill:var(--a)">контроль (A)</text>`;
+      res.className='verdict good';
+      res.innerHTML=`Сравниваем группы в одни и те же дни: разница <strong>+${fmt(ma-mc,1)} п.п.</strong> Сезонный рост попал в обе линии и сократился при вычитании. Это и есть эффект изменения.`;
+    }else{
+      h+=`<polyline fill="none" stroke="var(--b)" stroke-width="2.5" points="${line(vf)}"/>`;
+      h+=`<line x1="${X(1)}" x2="${X(14)}" y1="${Y(mb)}" y2="${Y(mb)}" stroke="var(--fg)" stroke-width="2" stroke-dasharray="6 4"/><line x1="${X(15)}" x2="${X(28)}" y1="${Y(ma)}" y2="${Y(ma)}" stroke="var(--fg)" stroke-width="2" stroke-dasharray="6 4"/>`;
+      h+=`<text class="t" x="${X(1)}" y="${Y(mb)-8}">среднее до: ${fmt(mb,1)}%</text><text class="t" x="${X(15)}" y="${Y(ma)-8}">среднее после: ${fmt(ma,1)}%</text>`;
+      res.className='verdict bad';
+      res.innerHTML=`Сравнение «до и после» показывает <strong>+${fmt(ma-mb,1)} п.п.</strong> и выглядит как большая победа. Настоящий эффект изменения — всего +${fmt(e,1)} п.п. Остальное принёс сезон. Переключись на «Тест и контроль».`;
+    }
+    svg.innerHTML=h;
+  }
+  S.addEventListener('input',draw);E.addEventListener('input',draw);
+  [['w1-m0',false],['w1-m1',true]].forEach(([id,v])=>$('#'+id).addEventListener('click',()=>{ctrl=v;$('#w1-m0').setAttribute('aria-pressed',String(!v));$('#w1-m1').setAttribute('aria-pressed',String(v));draw();}));
+  draw();
+})();
+
+/* ---------- Модель 2 ---------- */
+(function(){
+  const presets=[
+    {obs:'42% новых игроков уходят, не дойдя до первого уровня; сильнее всего воронка проседает на 4–5-м экране обучения',chg:'сократить онбординг с 5 экранов до 3, оставив только управление и цель первого уровня',mech:'меньше трения до первого игрового действия, больше игроков успевают получить первую награду',aud:'новые игроки на всех платформах с момента первого открытия обучения',met:'D1 retention',eff:3},
+    {obs:'только 2,1% покупателей выбирают годовой план, хотя он выгоднее помесячного',chg:'показывать годовой план первым и подсветить экономию в процентах',mech:'видимая экономия и якорь высокой цены повышают привлекательность годового плана',aud:'пользователи, открывшие экран подписки',met:'доля годовых планов среди покупок',eff:20},
+    {obs:'',chg:'сделать красивее',mech:'',aud:'все',met:'выручка и retention и клики',eff:0}
+  ];
+  const f={obs:$('#h-obs'),chg:$('#h-chg'),mech:$('#h-mech'),aud:$('#h-aud'),met:$('#h-met'),eff:$('#h-eff')};
+  function load(i){const p=presets[i];Object.keys(f).forEach(k=>f[k].value=p[k]);$$('[data-p]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.p===i)));render();}
+  const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  function render(){
+    const v={};Object.keys(f).forEach(k=>v[k]=f[k].value.trim());
+    const ph=(t,x)=>t?esc(t):'<em style="color:var(--bad)">['+x+']</em>';
+    const eff=parseFloat(v.eff)||0;
+    $('#h-out').className='verdict';
+    $('#h-out').innerHTML=`<div><strong>Гипотеза.</strong> Мы наблюдаем: ${ph(v.obs,'наблюдение')}. Если для аудитории «${ph(v.aud,'аудитория')}» мы изменим продукт так: ${ph(v.chg,'изменение')}, то метрика «${ph(v.met,'метрика')}» вырастет минимум на ${eff>0?fmt(eff,1).replace(',0','')+'%':'<em style="color:var(--bad)">[?]</em>'} относительно текущего значения, потому что ${ph(v.mech,'механизм')}.</div><div style="margin-top:8px"><strong>H₀:</strong> изменение не влияет на «${esc(v.met)||'…'}». <strong>H₁:</strong> значение метрики в тестовой группе отличается от контрольной.</div>`;
+    const checks=[
+      ['Есть факт из данных, из-за которого возникла идея',v.obs.length>20],
+      ['Изменение описано конкретно',v.chg.length>20],
+      ['Назван механизм: почему должно сработать',v.mech.length>25],
+      ['Аудитория и момент входа определены',v.aud.length>12],
+      ['Выбрана одна главная метрика',v.met.length>2&&!/( и |,|\+)/.test(v.met)],
+      ['Задан ожидаемый эффект в числах',eff>0]
+    ];
+    const ok=checks.filter(c=>c[1]).length;
+    $('#h-prog').style.width=(ok/checks.length*100)+'%';
+    $('#h-list').innerHTML=checks.map(c=>`<div><span style="color:${c[1]?'var(--good)':'var(--bad)'};font-weight:800">${c[1]?'✓':'✗'}</span> ${c[0]}</div>`).join('')+`<div style="margin-top:6px;font-weight:700">${ok} из ${checks.length}</div>`;
+  }
+  Object.values(f).forEach(el=>el.addEventListener('input',render));
+  $$('[data-p]').forEach(b=>b.addEventListener('click',()=>load(+b.dataset.p)));
+  load(0);
+})();
+
+/* ---------- Модель 3 ---------- */
+(function(){
+  const items=[
+    ['D1 retention: доля игроков, вернувшихся на следующий день','p','Главная: прямо отражает цель (игрок остался), быстро созревает и чувствительна к онбордингу.'],
+    ['Доля игроков, завершивших обучение','d','Диагностическая: показывает механизм, но завершить обучение можно и не полюбив игру. Решение по ней не принимают.'],
+    ['Время до первого игрового уровня','d','Диагностическая: объясняет, почему изменился retention, но сама по себе не цель.'],
+    ['Конверсия в первую покупку за 7 дней','g','Сторожевая: сокращая обучение, мы не должны потерять монетизацию.'],
+    ['Доля игроков, удаливших приложение в день установки','g','Сторожевая: если выросла, мы раздражаем людей, даже при хорошем retention.'],
+    ['Число установок за неделю','x','Не подходит: установки происходят до того, как игрок увидит онбординг, поэтому изменение на них повлиять не может.'],
+    ['Выручка всего приложения за месяц','x','Не подходит: слишком разбавлена старыми игроками, шумная, и ждать месяц слишком долго.'],
+    ['Рейтинг приложения в магазине','x','Не подходит: нельзя привязать оценки к группам теста, они даже не делятся по вариантам.']
+  ];
+  const roles={p:'Главная',g:'Сторожевая',d:'Диагностическая',x:'Не подходит',e:'— выбери роль —'};
+  const list=$('#m-list');
+  list.innerHTML=items.map((it,i)=>`<div class="mrow" id="mr${i}"><div class="nm">${it[0]}</div><select id="ms${i}" aria-label="Роль метрики ${i+1}">${['e','p','g','d','x'].map(k=>`<option value="${k}">${roles[k]}</option>`).join('')}</select><div class="why" id="mw${i}"></div></div>`).join('');
+  $('#m-check').addEventListener('click',()=>{
+    let ok=0;
+    items.forEach((it,i)=>{
+      const v=$('#ms'+i).value,row=$('#mr'+i);
+      const good=v===it[1];if(good)ok++;
+      row.classList.remove('ok','no');row.classList.add('show',good?'ok':'no');
+      $('#mw'+i).innerHTML=`<span class="tag">${good?'Верно':'Неверно'}. Правильный ответ: ${roles[it[1]]}.</span> ${it[2]}`;
+    });
+    $('#m-score').textContent=`Верно ${ok} из ${items.length}`;
+  });
+  $('#m-reset').addEventListener('click',()=>{items.forEach((it,i)=>{$('#ms'+i).value='e';$('#mr'+i).classList.remove('ok','no','show');});$('#m-score').textContent='';});
+})();
+
+/* ---------- Модель 4 ---------- */
+(function(){
+  const el={p:$('#c-p'),mde:$('#c-mde'),a:$('#c-a'),pw:$('#c-pw'),d:$('#c-d')};
+  function size(p1,p2,al,pw){
+    const za=normInv(1-al/2),zb=normInv(pw),pb=(p1+p2)/2;
+    const num=(za*Math.sqrt(2*pb*(1-pb))+zb*Math.sqrt(p1*(1-p1)+p2*(1-p2)))**2;
+    return num/((p2-p1)**2);
+  }
+  function render(){
+    const p1=clamp((+el.p.value||40)/100,0.001,0.95),mde=clamp(+el.mde.value||5,0.1,500),al=+el.a.value,pw=+el.pw.value,daily=Math.max(1,+el.d.value||1);
+    let p2=p1*(1+mde/100);
+    if(p2>=0.999){p2=0.999;}
+    const n=Math.ceil(size(p1,p2,al,pw)),days=Math.ceil(2*n/daily),weeks=Math.max(1,Math.ceil(days/7));
+    $('#c-stats').innerHTML=[
+      ['На группу',fmtInt(n)],['Всего',fmtInt(2*n)],['Эффект, п.п.',fmt((p2-p1)*100,2)],['Дней трафика',fmtInt(days)],['Срок теста',weeks+' нед.']
+    ].map(s=>`<div class="stat"><small>${s[0]}</small><b>${s[1]}</b></div>`).join('');
+    const nHalf=Math.ceil(size(p1,Math.min(0.999,p1*(1+mde/200)),al,pw));
+    const warn=days<7?' Трафика достаточно меньше чем на неделю, но тест всё равно нужно гонять не меньше 7 дней, чтобы поймать все дни недели.':'';
+    const long=weeks>=8?' Это очень долго: подумай, можно ли взять больший MDE, более чувствительную метрику или добавить трафик.':'';
+    $('#c-note').className='verdict'+(weeks>=8?' warn':'');
+    $('#c-note').innerHTML=`Чтобы заметить рост с <strong>${pct(p1)}</strong> до <strong>${pct(p2)}</strong>, нужно по <strong>${fmtInt(n)}</strong> человек в каждой группе. Если захотеть заметить эффект вдвое меньше (+${fmt(mde/2,1)}%), потребуется уже ${fmtInt(nHalf)} на группу, то есть в ${fmt(nHalf/n,1)} раза больше.${warn}${long}`;
+    /* распределения */
+    const za=normInv(1-al/2),pb=(p1+p2)/2,s0=Math.sqrt(2*pb*(1-pb)/n),s1=Math.sqrt((p1*(1-p1)+p2*(1-p2))/n),dl=p2-p1,crit=za*s0;
+    const W=720,H=240,L=14,R=14,T=14,B=34,x0=-4*s0,x1=dl+4*s1;
+    const X=x=>L+(x-x0)/(x1-x0)*(W-L-R);
+    const ymax=Math.max(pdf(0,0,s0),pdf(dl,dl,s1));
+    const Y=v=>T+(1-v/(ymax*1.08))*(H-T-B);
+    const steps=200;let h='';
+    const xs=Array.from({length:steps+1},(_,i)=>x0+(x1-x0)*i/steps);
+    const poly=(f,xa,xb)=>{const pts=xs.filter(x=>x>=xa&&x<=xb);if(pts.length<2)return '';const body=pts.map(x=>X(x).toFixed(1)+','+Y(f(x)).toFixed(1)).join(' ');return `${X(pts[0]).toFixed(1)},${Y(0)} ${body} ${X(pts[pts.length-1]).toFixed(1)},${Y(0)}`;};
+    h+=`<polygon points="${poly(x=>pdf(x,dl,s1),crit,x1)}" fill="var(--gold-soft)"/>`;
+    h+=`<polygon points="${poly(x=>pdf(x,0,s0),crit,x1)}" fill="var(--bad)" opacity=".55"/><polygon points="${poly(x=>pdf(x,0,s0),x0,-crit)}" fill="var(--bad)" opacity=".55"/>`;
+    h+=`<polyline fill="none" stroke="var(--a)" stroke-width="2.5" points="${xs.map(x=>X(x).toFixed(1)+','+Y(pdf(x,0,s0)).toFixed(1)).join(' ')}"/>`;
+    h+=`<polyline fill="none" stroke="var(--b)" stroke-width="2.5" points="${xs.map(x=>X(x).toFixed(1)+','+Y(pdf(x,dl,s1)).toFixed(1)).join(' ')}"/>`;
+    h+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+    h+=`<line x1="${X(crit)}" x2="${X(crit)}" y1="${T}" y2="${Y(0)}" stroke="var(--fg)" stroke-dasharray="5 4"/>`;
+    h+=`<text class="t" x="${X(crit)+6}" y="${T+10}">граница значимости</text>`;
+    h+=`<text class="tl" x="${X(0)}" y="${H-12}" text-anchor="middle" style="fill:var(--a)">H₀: разницы нет</text><text class="tl" x="${X(dl)}" y="${H-12}" text-anchor="middle" style="fill:var(--b)">H₁: разница = MDE</text>`;
+    $('#c-dist').innerHTML=h;
+    /* кривая */
+    const W2=720,H2=276,L2=84,R2=16,T2=14,B2=40;
+    const pts=[];for(let m=1;m<=30;m+=0.5){const q2=Math.min(0.999,p1*(1+m/100));pts.push([m,size(p1,q2,al,pw)]);}
+    const lo=Math.floor(Math.log10(Math.min(...pts.map(p=>p[1])))),hi=Math.ceil(Math.log10(Math.max(...pts.map(p=>p[1]))));
+    const X2=m=>L2+(m-1)/29*(W2-L2-R2),Y2=n=>T2+(1-(Math.log10(n)-lo)/(hi-lo||1))*(H2-T2-B2);
+    let g='';
+    for(let e=lo;e<=hi;e++){g+=`<line class="grid" x1="${L2}" x2="${W2-R2}" y1="${Y2(10**e)}" y2="${Y2(10**e)}"/><text class="t" x="${L2-8}" y="${Y2(10**e)+4}" text-anchor="end">${fmtInt(10**e)}</text>`;}
+    [1,5,10,15,20,25,30].forEach(m=>{g+=`<text class="t" x="${X2(m)}" y="${H2-18}" text-anchor="middle">${m}%</text>`;});
+    g+=`<text class="t" x="${(L2+W2-R2)/2}" y="${H2-4}" text-anchor="middle">MDE, % относительный (шкала по вертикали логарифмическая)</text>`;
+    g+=`<polyline fill="none" stroke="var(--a)" stroke-width="2.5" points="${pts.map(p=>X2(p[0]).toFixed(1)+','+Y2(p[1]).toFixed(1)).join(' ')}"/>`;
+    const cm=clamp(mde,1,30);
+    g+=`<circle cx="${X2(cm)}" cy="${Y2(n)}" r="6" fill="var(--b)" stroke="var(--bg)" stroke-width="2"/><text class="tl" x="${X2(cm)+(cm>20?-10:10)}" y="${Y2(n)-10}" text-anchor="${cm>20?'end':'start'}">${fmtInt(n)} на группу</text>`;
+    $('#c-curve').innerHTML=g;
+  }
+  Object.values(el).forEach(e=>e.addEventListener('input',render));render();
+})();
+
+/* ---------- Модель 5 ---------- */
+(function(){
+  const a=$('#s-a'),b=$('#s-b'),e=$('#s-e'),out=$('#s-out');
+  function render(){
+    const A=Math.max(0,+a.value||0),B=Math.max(0,+b.value||0),share=clamp((+e.value||50)/100,0.01,0.99),N=A+B;
+    if(N<=0){out.innerHTML='';return;}
+    const EA=N*share,EB=N*(1-share),chi=(A-EA)**2/EA+(B-EB)**2/EB,p=pTwo(Math.sqrt(chi));
+    const bad=p<0.001;
+    const W=720,H=96;
+    const wA=A/N*(W-20),eA=share*(W-20);
+    const svg=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Доли групп"><rect x="10" y="14" width="${wA.toFixed(1)}" height="30" fill="var(--a)"/><rect x="${(10+wA).toFixed(1)}" y="14" width="${(W-20-wA).toFixed(1)}" height="30" fill="var(--b)"/><text class="tl" x="16" y="34" style="fill:#fff">A ${pct(A/N,2)}</text><text class="tl" x="${W-16}" y="34" text-anchor="end" style="fill:#0B1F3A">B ${pct(B/N,2)}</text><line x1="${(10+eA).toFixed(1)}" x2="${(10+eA).toFixed(1)}" y1="6" y2="54" stroke="var(--fg)" stroke-width="2" stroke-dasharray="4 3"/><text class="t" x="${(10+eA).toFixed(1)}" y="72" text-anchor="middle">ожидаемая граница ${fmt(share*100,0)}/${fmt((1-share)*100,0)}</text></svg>`;
+    out.innerHTML=svg+`<div class="stats"><div class="stat"><small>Ожидалось в A / B</small><b>${fmtInt(EA)} / ${fmtInt(EB)}</b></div><div class="stat"><small>χ²</small><b>${fmt(chi,2)}</b></div><div class="stat"><small>p-value</small><b>${fmtP(p)}</b></div></div><div class="verdict ${bad?'bad':'good'}">${bad?'<strong>SRM обнаружен.</strong> Такой перекос практически невозможен случайно. Не анализируй эффект, пока не найдёшь причину: проверь логирование, падения варианта, ботов, условия попадания в эксперимент.':'<strong>Перекоса нет.</strong> Отклонение от плана укладывается в случайные колебания, можно переходить к анализу эффекта.'}</div>`;
+  }
+  [a,b,e].forEach(x=>x.addEventListener('input',render));
+  const pr=[[50120,49880,50],[50000,48600,50]];
+  $$('[data-s]').forEach(btn=>btn.addEventListener('click',()=>{const i=+btn.dataset.s;a.value=pr[i][0];b.value=pr[i][1];e.value=pr[i][2];$$('[data-s]').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)));render();}));
+  render();
+})();
+
+/* ---------- Модель 6 ---------- */
+(function(){
+  const sel=$('#p-l'),svg=$('#p-chart');
+  function run(){
+    const L=+sel.value,N=3000,keep=36;let any=0,end=0;const paths=[];
+    for(let i=0;i<N;i++){
+      let S=0,cross=false;const path=[];
+      for(let k=1;k<=L;k++){S+=gauss();const z=S/Math.sqrt(k);path.push(z);if(Math.abs(z)>1.96)cross=true;}
+      if(cross)any++;if(Math.abs(path[L-1])>1.96)end++;
+      if(i<keep)paths.push({path,cross});
+    }
+    const W=720,H=280,l=40,r=16,t=12,b=30,zr=4;
+    const X=k=>L===1?(l+(W-l-r)/2):l+(k-1)/(L-1)*(W-l-r),Y=z=>t+(1-(clamp(z,-zr,zr)+zr)/(2*zr))*(H-t-b);
+    let h='';
+    [-4,-2,0,2,4].forEach(z=>{h+=`<line class="grid" x1="${l}" x2="${W-r}" y1="${Y(z)}" y2="${Y(z)}"/><text class="t" x="${l-8}" y="${Y(z)+4}" text-anchor="end">${z}</text>`;});
+    h+=`<rect x="${l}" y="${Y(zr)}" width="${W-l-r}" height="${Y(1.96)-Y(zr)}" fill="var(--bad)" opacity=".1"/><rect x="${l}" y="${Y(-1.96)}" width="${W-l-r}" height="${Y(-zr)-Y(-1.96)}" fill="var(--bad)" opacity=".1"/>`;
+    h+=`<line x1="${l}" x2="${W-r}" y1="${Y(1.96)}" y2="${Y(1.96)}" stroke="var(--bad)" stroke-dasharray="5 4"/><line x1="${l}" x2="${W-r}" y1="${Y(-1.96)}" y2="${Y(-1.96)}" stroke="var(--bad)" stroke-dasharray="5 4"/>`;
+    h+=`<text class="t" x="${W-r}" y="${Y(1.96)-6}" text-anchor="end">p &lt; 0,05 → «значимо»</text>`;
+    paths.forEach(p=>{
+      const col=p.cross?'var(--b)':'var(--a)',op=p.cross?0.95:0.35,sw=p.cross?2:1.3;
+      const pts=p.path.map((z,i)=>X(i+1).toFixed(1)+','+Y(z).toFixed(1)).join(' ');
+      if(L>1)h+=`<polyline fill="none" stroke="${col}" stroke-width="${sw}" opacity="${op}" points="${pts}"/>`;
+      p.path.forEach((z,i)=>{h+=`<circle cx="${X(i+1).toFixed(1)}" cy="${Y(z).toFixed(1)}" r="${p.cross?3.2:2}" fill="${col}" opacity="${op}"/>`;});
+    });
+    h+=`<text class="t" x="${l}" y="${H-8}">1-й просмотр</text><text class="t" x="${W-r}" y="${H-8}" text-anchor="end">${L}-й просмотр</text>`;
+    svg.innerHTML=h;
+    $('#p-stats').innerHTML=`<div class="stat"><small>Ложных побед, если смотреть только в конце</small><b>${pct(end/N,1)}</b></div><div class="stat"><small>Ложных побед, если останавливаться при первом p&lt;0,05</small><b style="color:${any/N>0.08?'var(--bad)':'inherit'}">${pct(any/N,1)}</b></div><div class="stat"><small>Прогонов A/A</small><b>${fmtInt(N)}</b></div>`;
+    $('#p-note').className='verdict '+(L>1?'bad':'good');
+    $('#p-note').innerHTML=L===1?'Один просмотр в конце: ложных побед ≈ 5%, как и обещает α. Золотые линии на графике — отдельные тесты, которые случайно пересекли границу.':`Эффекта нет ни в одном тесте, но при ${L} просмотрах «победа» нашлась в <strong>${pct(any/N,1)}</strong> случаев вместо 5%. Золотые линии — тесты, которые в какой-то момент заглянули за границу, и их остановили бы с ложным выводом.`;
+  }
+  sel.addEventListener('change',run);$('#p-run').addEventListener('click',run);run();
+})();
+
+/* ---------- Модель 7 ---------- */
+(function(){
+  const f={na:$('#r-na'),ca:$('#r-ca'),nb:$('#r-nb'),cb:$('#r-cb'),mde:$('#r-mde')};
+  const pr=[[25000,5000,25000,5300],[25000,5000,25000,5060],[2000,400,2000,440]];
+  function render(){
+    const nA=Math.max(1,+f.na.value||1),nB=Math.max(1,+f.nb.value||1),cA=clamp(+f.ca.value||0,0,nA),cB=clamp(+f.cb.value||0,0,nB),mde=Math.max(0,+f.mde.value||0);
+    const pA=cA/nA,pB=cB/nB,d=pB-pA,pp=(cA+cB)/(nA+nB);
+    const se0=Math.sqrt(pp*(1-pp)*(1/nA+1/nB)),z=se0>0?d/se0:0,p=se0>0?pTwo(z):1;
+    const se1=Math.sqrt(pA*(1-pA)/nA+pB*(1-pB)/nB),lo=d-1.96*se1,hi=d+1.96*se1,mdeAbs=pA*mde/100;
+    $('#r-stats').innerHTML=[['Конверсия A',pct(pA,2)],['Конверсия B',pct(pB,2)],['Разница',(d>=0?'+':'')+fmt(d*100,2)+' п.п.'],['Относительно',pA>0?(d>=0?'+':'')+fmt(d/pA*100,1)+'%':'—'],['z',fmt(z,2)],['p-value',fmtP(p)]].map(s=>`<div class="stat"><small>${s[0]}</small><b>${s[1]}</b></div>`).join('');
+    const W=720,H=150,l=30,r=30;
+    const ext=Math.max(Math.abs(lo),Math.abs(hi),mdeAbs,0.0005)*1.25;
+    const X=v=>l+(v+ext)/(2*ext)*(W-l-r);
+    let h=`<line class="ax" x1="${l}" x2="${W-r}" y1="90" y2="90"/>`;
+    const ticks=[-ext,-ext/2,0,ext/2,ext];
+    ticks.forEach(v=>{h+=`<line class="ax" x1="${X(v)}" x2="${X(v)}" y1="86" y2="94"/><text class="t" x="${X(v)}" y="112" text-anchor="middle">${(v>0?'+':'')+fmt(v*100,2)}</text>`;});
+    h+=`<text class="t" x="${W-r}" y="136" text-anchor="end">разница B − A, п.п.</text>`;
+    h+=`<line x1="${X(0)}" x2="${X(0)}" y1="22" y2="90" stroke="var(--fg)" stroke-width="2"/><text class="tl" x="${X(0)}" y="16" text-anchor="middle">0</text>`;
+    if(mdeAbs>0){h+=`<line x1="${X(mdeAbs)}" x2="${X(mdeAbs)}" y1="22" y2="90" stroke="var(--good)" stroke-dasharray="5 4" stroke-width="2"/><text class="tl" x="${X(mdeAbs)}" y="16" text-anchor="middle" style="fill:var(--good)">MDE</text>`;}
+    const col=lo>0?'var(--good)':hi<0?'var(--bad)':'var(--b)';
+    h+=`<line x1="${X(lo)}" x2="${X(hi)}" y1="62" y2="62" stroke="${col}" stroke-width="8" stroke-linecap="butt"/><circle cx="${X(d)}" cy="62" r="8" fill="${col}" stroke="var(--panel)" stroke-width="3"/>`;
+    h+=`<text class="t" x="${X(lo)}" y="48" text-anchor="middle">${fmt(lo*100,2)}</text><text class="t" x="${X(hi)}" y="48" text-anchor="middle">${fmt(hi*100,2)}</text>`;
+    $('#r-chart').innerHTML=h;
+    let cls,msg;
+    if(p<0.05&&d>0){
+      if(lo>=mdeAbs&&mdeAbs>0){cls='good';msg=`<strong>Значимая победа.</strong> Интервал целиком правее нуля и правее запланированного MDE: эффект и положительный, и достаточно большой. Осталось проверить сторожевые метрики.`;}
+      else{cls='good';msg=`<strong>Значимо лучше.</strong> Эффект положительный (p = ${fmtP(p)}), но нижняя граница интервала ниже MDE: настоящий эффект может оказаться меньше того, ради которого затевали изменение. Оцени, окупается ли такой эффект.`;}
+    }else if(p<0.05&&d<0){cls='bad';msg=`<strong>Значимо хуже.</strong> Вариант B ухудшил метрику. Изменение не раскатываем, разбираемся в причинах по диагностическим метрикам.`;}
+    else if(mdeAbs>0&&hi<mdeAbs){cls='warn';msg=`<strong>Разницы не видно, и достаточный эффект исключён.</strong> Верхняя граница интервала ниже MDE. Можно сказать, что изменение не даёт эффекта, ради которого мы его планировали.`;}
+    else{cls='warn';msg=`<strong>Данных недостаточно.</strong> Интервал включает и ноль, и эффект размера MDE, поэтому тест не отвечает на вопрос. Это не «эффекта нет». Нужна бо́льшая выборка или более чувствительная метрика.`;}
+    $('#r-note').className='verdict '+cls;$('#r-note').innerHTML=msg;
+  }
+  Object.values(f).forEach(x=>x.addEventListener('input',render));
+  $$('[data-r]').forEach(btn=>btn.addEventListener('click',()=>{const v=pr[+btn.dataset.r];f.na.value=v[0];f.ca.value=v[1];f.nb.value=v[2];f.cb.value=v[3];$$('[data-r]').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)));render();}));
+  f.na.value=pr[0][0];f.ca.value=pr[0][1];f.nb.value=pr[0][2];f.cb.value=pr[0][3];render();
+})();
+
+/* ---------- Модель 8 ---------- */
+(function(){
+  const m=$('#mc-m');
+  function render(){
+    const k=+m.value,pf=1-Math.pow(0.95,k),adj=0.05/k;
+    $('#mc-v').textContent=k;
+    const W=720,l=10,wd=W-2*l;
+    $('#mc-chart').innerHTML=`<rect x="${l}" y="24" width="${wd}" height="26" fill="var(--line)"/><rect x="${l}" y="24" width="${(wd*pf).toFixed(1)}" height="26" fill="${pf>0.3?'var(--bad)':'var(--b)'}"/><line x1="${l+wd*0.05}" x2="${l+wd*0.05}" y1="16" y2="58" stroke="var(--fg)" stroke-width="2"/><text class="t" x="${l+wd*0.05+6}" y="14">5% — как обещает α</text><text class="tl" x="${l}" y="82">Шанс хотя бы одной ложной «победы»: ${pct(pf,1)}</text><text class="t" x="${l}" y="104">Порог p с поправкой Бонферрони: ${fmt(adj,4)}</text>`;
+    $('#mc-note').className='verdict '+(k>1?'warn':'good');
+    $('#mc-note').innerHTML=k===1?'Одна проверка — ошибка 5%, как и задумано.':`При ${k} проверках шанс ложной находки вырастает до ${pct(pf,1)}. Если смотришь много метрик, определи заранее одну главную, а для остальных используй более строгий порог.`;
+  }
+  m.addEventListener('input',render);render();
+})();
+
+/* ---------- Модель 9 ---------- */
+(function(){
+  const s={srm:$('#d-srm'),full:$('#d-full'),main:$('#d-main'),guard:$('#d-guard')};
+  function render(){
+    let cls,msg;
+    if(s.srm.value==='bad'){cls='bad';msg='<strong>Результат использовать нельзя.</strong> Есть SRM: группы несопоставимы. Найди техническую причину, исправь и перезапусти тест.';}
+    else if(s.full.value==='no'){cls='warn';msg='<strong>Решение принимать рано.</strong> Тест остановлен до плановой выборки, значит, ошибка первого рода выше заявленной. Дождись плана или заранее выбери последовательный метод.';}
+    else if(s.main.value==='pos'&&s.guard.value==='ok'){cls='good';msg='<strong>Раскатываем.</strong> Главная метрика значимо выросла, сторожевые целы, технических проблем нет. Запиши результат и по возможности оставь небольшой холдаут, чтобы проверить, что эффект держится.';}
+    else if(s.main.value==='pos'){cls='warn';msg='<strong>Автоматически не раскатываем.</strong> Выигрыш на главной метрике пришёл ценой сторожевой. Оцени обмен: что важнее для бизнеса и можно ли смягчить побочный эффект. Решение принимает команда с владельцем продукта.';}
+    else if(s.main.value==='neg'){cls='bad';msg='<strong>Откатываем.</strong> Вариант ухудшил главную метрику. Изучи диагностические метрики и сегменты: ответ на вопрос «почему» часто ценнее самого результата.';}
+    else{cls='warn';msg='<strong>Эффект не доказан.</strong> Посмотри на доверительный интервал. Если он узкий и исключает MDE, идею можно закрывать. Если широкий, тест просто не хватило данных: решай, стоит ли увеличить выборку.';}
+    $('#d-out').className='verdict '+cls;$('#d-out').innerHTML=msg;
+  }
+  Object.values(s).forEach(x=>x.addEventListener('change',render));render();
+})();
+
+/* ---------- Чек-лист ---------- */
+(function(){
+  const groups=[
+    ['До запуска',['Сформулирована гипотеза: наблюдение, изменение, механизм, аудитория','Выбрана одна главная метрика, определены сторожевые и диагностические','Единица рандомизации совпадает с единицей анализа метрик','Рассчитаны MDE, размер выборки и срок, срок округлён до целых недель','План записан и согласован до старта','Логирование и оба варианта проверены, при необходимости прогнан A/A']],
+    ['Во время теста',['В первые дни проверен SRM','Следим только за техникой и сторожевыми метриками, решение не принимаем раньше срока','События вне продукта (акции, сбои) записываем в журнал теста']],
+    ['После теста',['Проверены SRM и качество данных','Посчитаны разница, доверительный интервал и p-value по главной метрике','Проверены сторожевые метрики, учтены множественные сравнения','Сегменты использованы только для новых гипотез','Результат и решение оформлены в короткий отчёт']]
+  ];
+  let id=0,total=0;
+  const box=$('#k-list');
+  box.innerHTML=groups.map(g=>`<h4 style="font:800 14px var(--display);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">${g[0]}</h4><ul class="chk">${g[1].map(t=>{total++;return `<li><label for="k${id}"><input type="checkbox" id="k${id++}">${t}</label></li>`;}).join('')}</ul>`).join('');
+  function upd(){const n=$$('input',box).filter(x=>x.checked).length;$('#k-prog').style.width=(n/total*100)+'%';$('#k-count').textContent=`Готово ${n} из ${total}`;}
+  box.addEventListener('change',upd);upd();
+})();
+})();
+</script>
+
+
+<script src="glossary.js"></script></body></html>

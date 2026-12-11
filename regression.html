@@ -1,0 +1,983 @@
+<!doctype html><html lang="ru" data-lesson="regression"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Регрессия с нуля</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Концепция: длинная статья в одну колонку; навигация-лента прилипает сверху; каждая глава заканчивается интерактивной моделью на панели.
+   Палитра курса: navy / gold / ice. Только геометрия, без иллюстраций. */
+:root{
+  --navy:#0B1F3A; --ice:#EAF1F8;
+  --bg:#F4F8FC; --panel:#FFFFFF; --panel-2:#EAF1F8;
+  --fg:#0B1F3A; --muted:#4F6480; --line:#D0DCEA;
+  --accent:#8A6A00; --gold:#D4AF37; --gold-soft:rgba(212,175,55,.22);
+  --a:#5878A6; --b:#C99A12;
+  --good:#1D7A59; --bad:#B33F2E; --warn:#8A6A00;
+  --code-bg:#0B1F3A; --code-fg:#DCE7F3;
+  --hero-bg:#0B1F3A; --hero-fg:#EAF1F8; --hero-muted:#9DB2CC;
+  --nav-bg:#F4F8FC;
+  --display:'Manrope','Segoe UI',system-ui,-apple-system,sans-serif;
+  --body:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+    --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+    --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+    --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+  --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+  --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+  --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--fg);font:19px/1.68 var(--body);margin:0;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--nav-bg)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.col{max-width:780px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.12;letter-spacing:-.02em;margin:0}
+p{margin:0 0 1.1em;max-width:66ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.84em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* hero */
+.hero{background:var(--hero-bg);color:var(--hero-fg);padding-block:56px 48px}
+.hero .col{display:grid;grid-template-columns:1fr;gap:28px}
+.kicker{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-size:clamp(2.2rem,6.4vw,3.8rem);font-weight:800;margin:14px 0 18px;color:#fff}
+.hero p.lead{font-size:1.18rem;color:var(--hero-muted);margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;font:500 13px var(--mono);color:var(--hero-muted)}
+.meta b{color:var(--hero-fg);font-weight:500}
+.hero svg{width:100%;max-width:420px;height:auto;justify-self:start}
+@media(min-width:820px){.hero .col{grid-template-columns:1.25fr .75fr;align-items:center}.hero svg{justify-self:end}}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--nav-bg);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none;max-width:980px;margin:0 auto}
+.nav-in::-webkit-scrollbar{display:none}
+.nav a{flex:none;font:700 13px var(--display);text-decoration:none;color:var(--muted);padding:7px 11px;border-radius:6px;white-space:nowrap}
+.nav a:hover{color:var(--fg)}
+.nav a.home{color:var(--fg);margin-right:6px;border-right:1px solid var(--line);border-radius:6px 0 0 6px}
+.nav a.on{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .nav a.on{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nav a.on{background:var(--gold);color:#07111F}}
+.bar{height:3px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+
+/* chapters */
+main{padding-block:24px 40px}
+section.ch{padding-top:64px}
+.ch-h{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.ch-n{font:500 13px var(--mono);color:var(--accent);letter-spacing:.1em;border:1px solid var(--gold);padding:4px 8px;border-radius:4px}
+.ch h2{font-size:clamp(1.8rem,4.4vw,2.5rem);font-weight:800}
+.ch h3{font-size:1.25rem;font-weight:700;margin:1.8em 0 .6em}
+.pull{margin:1.6em 0;padding:4px 0 4px 20px;border-left:4px solid var(--gold);font:italic 400 1.28rem/1.5 var(--body);max-width:56ch}
+.note{background:var(--panel-2);border-radius:8px;padding:16px 18px;margin:1.4em 0;font-size:.95rem;line-height:1.6}
+.note b{font-family:var(--display)}
+.example{border:1px solid var(--gold);border-radius:8px;padding:16px 18px;margin:1.6em 0;font-size:.98rem;background:var(--panel)}
+.example .kicker{color:var(--accent);display:block;margin-bottom:8px}
+ul.plain,ol.plain{padding-left:1.2em;margin:0 0 1.2em;max-width:66ch}
+ul.plain li,ol.plain li{margin-bottom:.45em}
+table.t{border-collapse:collapse;width:100%;font-size:.92rem;margin:0}
+table.t th,table.t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:700 12px var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.t td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tw{overflow-x:auto;margin:1.4em 0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.tw table{min-width:520px}
+
+/* lab panel */
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:2.2em 0 1em;overflow:hidden}
+.lab-h{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--navy);color:var(--ice);font:700 14px var(--display)}
+.lab-h i{width:10px;height:10px;background:var(--gold);display:block;transform:rotate(45deg);flex:none}
+:root[data-theme="dark"] .lab-h{background:var(--panel-2)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lab-h{background:var(--panel-2)}}
+.lab-b{padding:18px;font-family:var(--display);font-size:15px;line-height:1.5}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px;margin-bottom:16px}
+.ctrls label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;color:var(--muted);min-width:0}
+.ctrls label span.v{color:var(--fg);font-family:var(--mono);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=number],input[type=text],select,textarea{font:500 15px var(--display);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:62px;line-height:1.4}
+.btn{font:700 14px var(--display);background:var(--gold);color:#0B1F3A;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:700 13px var(--display);background:transparent;color:var(--muted);border:0;padding:8px 13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}}
+.chart{width:100%;height:auto;display:block}
+.chart .t{fill:var(--muted);font:11px var(--mono)}
+.chart .tl{fill:var(--fg);font:700 12px var(--display)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ax{stroke:var(--muted);stroke-width:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.stat small{display:block;font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.stat b{font:500 20px var(--mono);overflow-wrap:anywhere}
+.verdict{border-left:4px solid var(--gold);background:var(--bg);padding:12px 14px;border-radius:0 8px 8px 0;font-size:15px;line-height:1.55;margin-top:12px}
+.verdict.good{border-color:var(--good)}.verdict.bad{border-color:var(--bad)}.verdict.warn{border-color:var(--warn)}
+.verdict strong{font-weight:800}
+.pill{display:inline-block;font:700 11px var(--display);letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.pill.good{color:var(--good);border-color:var(--good)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+
+/* sorter */
+.mrow{display:grid;grid-template-columns:1fr 190px;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.mrow .nm{font-weight:700}
+.mrow .why{grid-column:1/-1;font-size:13.5px;color:var(--muted);display:none}
+.mrow.show .why{display:block}
+.mrow.ok select{border-color:var(--good)}.mrow.no select{border-color:var(--bad)}
+.mrow .tag{font:700 12px var(--display)}
+.mrow.ok .tag{color:var(--good)}.mrow.no .tag{color:var(--bad)}
+@media(max-width:560px){.mrow{grid-template-columns:1fr}}
+
+/* checklist */
+.chk{list-style:none;padding:0;margin:0}
+.chk li{margin:0}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;font-family:var(--body);font-size:1rem;line-height:1.5}
+.chk input{margin-top:5px;accent-color:var(--gold);width:17px;height:17px;flex:none}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:1.4em 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.95rem;line-height:1.55;min-width:0}
+.card h4{font:800 15px var(--display);margin:0 0 6px}
+pre{background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:16px;overflow-x:auto;font:400 13px/1.6 var(--mono);margin:1.2em 0;max-width:100%}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;font:700 16px var(--display)}
+details p{margin:8px 0 0;font-size:.95rem}
+.formula{font-family:var(--mono);font-size:.86em;background:var(--panel-2);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:1.2em 0;line-height:1.7}
+footer{border-top:1px solid var(--line);padding-block:32px 60px;color:var(--muted);font-size:.9rem}
+.theme{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;font:700 12px var(--display);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:8px 13px;cursor:pointer}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.prog i{transition:none}}
+
+.tog{display:inline-flex;gap:7px;align-items:center;font:700 13px var(--display);color:var(--muted);cursor:pointer}
+.tog input{accent-color:var(--gold);width:16px;height:16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font:700 12px var(--display);color:var(--muted);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:6px}
+.chart.drag{touch-action:none;cursor:crosshair;user-select:none}
+.tw table.t td,.tw table.t th{white-space:nowrap}
+</style>
+<header class="hero gut">
+  <div class="col">
+    <div>
+      <span class="kicker">Для Аси · продуктовая аналитика</span>
+      <h1>Регрессия с нуля</h1>
+      <p class="lead">От прямой линии через точки до логит- и пробит-моделей. Как найти связь между метриками, отделить её от посторонних влияний, сравнить сегменты и предсказать вероятность покупки. Тринадцать глав и одиннадцать интерактивных моделей.</p>
+      <div class="meta"><span><b>≈ 50 мин</b> чтения</span><span><b>11</b> моделей</span><span>сквозной пример: <b>траты и покупки в мобильной игре</b></span></div>
+    </div>
+    <svg viewBox="0 0 420 300" role="img" aria-label="Точки и линия регрессии">
+      <line x1="30" y1="260" x2="400" y2="260" stroke="#9DB2CC" stroke-width="1.5"/><line x1="30" y1="20" x2="30" y2="260" stroke="#9DB2CC" stroke-width="1.5"/>
+      <line x1="40" y1="236" x2="392" y2="50" stroke="#D4AF37" stroke-width="3"/>
+      <g fill="#EAF1F8"><circle cx="62" cy="238" r="6"/><circle cx="96" cy="214" r="6"/><circle cx="128" cy="228" r="6"/><circle cx="160" cy="176" r="6"/><circle cx="196" cy="188" r="6"/><circle cx="232" cy="140" r="6"/><circle cx="262" cy="156" r="6"/><circle cx="296" cy="104" r="6"/><circle cx="330" cy="116" r="6"/><circle cx="366" cy="64" r="6"/></g>
+      <g stroke="#9DB2CC" stroke-width="1.5" stroke-dasharray="3 3"><line x1="62" y1="238" x2="62" y2="228"/><line x1="96" y1="214" x2="96" y2="208"/><line x1="128" y1="228" x2="128" y2="189"/><line x1="160" y1="176" x2="160" y2="180"/><line x1="232" y1="140" x2="232" y2="147"/><line x1="262" y1="156" x2="262" y2="130"/></g>
+      <text x="400" y="284" fill="#9DB2CC" font-family="IBM Plex Mono,monospace" font-size="12" text-anchor="end">X</text>
+      <text x="38" y="20" fill="#9DB2CC" font-family="IBM Plex Mono,monospace" font-size="12">Y = a + b·X</text>
+    </svg>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Главы">
+  <div class="gut"><div class="nav-in" id="nav"><a class="home" href="index.html">← Карта курса</a></div></div>
+  <div class="bar"><i id="bar"></i></div>
+</nav>
+
+<main class="gut">
+<div class="col">
+
+<section class="ch" id="why" style="padding-top:36px">
+  <div class="ch-h"><span class="ch-n">Глава 1</span><h2>Зачем аналитику регрессия</h2></div>
+  <p>В продукте почти каждый вопрос звучит как «как одно связано с другим». На сколько вырастают траты игрока с каждой дополнительной сессией? Влияют ли push-уведомления на покупки или их просто чаще получают самые активные? Какие игроки купят в ближайшие семь дней, чтобы показать им оффер? Всё это вопросы для регрессии.</p>
+  <p>Регрессия описывает, как в среднем меняется интересующая нас величина при изменении другой. Интересующая величина называется <b>зависимой переменной</b> (исход, Y): траты, факт покупки, отток. Всё, что мы используем для объяснения, называется <b>объясняющими переменными</b> (признаками, X): число сессий, платформа, источник трафика.</p>
+  <div class="pull">Корреляция говорит, что две метрики идут вместе. Регрессия говорит, на сколько одна из них в среднем меняется, когда меняется другая, и при необходимости делает это при прочих равных условиях.</div>
+  <div class="example"><span class="kicker">Сквозной пример</span>
+    Мобильная игра, выборка из игроков за первые 30 дней. Для каждого у нас есть число сессий в неделю, траты, платформа, источник установки и факт покупки в первые семь дней. По ходу текста мы научимся отвечать на разные вопросы об этих данных и покажем, где регрессия подводит.
+  </div>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 1. Точки и линия, которая их описывает</div>
+    <div class="lab-b">
+      <p style="font:15px/1.5 var(--body);margin-bottom:12px">Каждая точка — один игрок. Кликни по полю, чтобы добавить игрока. Перетащи любую точку, и линия пересчитается. Добавь «кита» и посмотри, как один игрок тянет всю линию.</p>
+      <div class="row"><button type="button" class="btn" id="m1-whale">Добавить «кита»</button><button type="button" class="btn ghost" id="m1-undo">Удалить последнюю</button><button type="button" class="btn ghost" id="m1-reset">Сбросить</button><label class="tog"><input type="checkbox" id="m1-res"> показать остатки</label></div>
+      <svg class="chart drag" id="m1-chart" viewBox="0 0 720 340" role="img" aria-label="Диаграмма рассеяния: сессии и траты"></svg>
+      <div class="stats" id="m1-stats"></div>
+      <div class="verdict" id="m1-note"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="ols">
+  <div class="ch-h"><span class="ch-n">Глава 2</span><h2>Как находят линию: метод наименьших квадратов</h2></div>
+  <p>Простейшая модель записывается так: <span class="mono">Y = a + b·X + ε</span>. Здесь <b>b</b> (наклон) показывает, на сколько в среднем меняется Y при росте X на единицу. Число <b>a</b> (константа) равно прогнозу при X = 0. Остаток <b>ε</b> — то, что модель не объяснила: у каждого игрока он свой.</p>
+  <p>Чтобы выбрать из бесконечного множества прямых одну, нужно решить, что считать хорошей линией. Метод наименьших квадратов (МНК, OLS) выбирает ту, у которой минимальна сумма квадратов остатков. Каждый остаток возводится в квадрат, поэтому большие промахи наказываются сильнее маленьких, а знак ошибки не важен.</p>
+  <div class="formula">b = cov(X, Y) / var(X)<br>a = среднее(Y) − b · среднее(X)<br>SSE = Σ (Yᵢ − a − b·Xᵢ)²  → минимум</div>
+  <p>В модели ниже остаток каждой точки нарисован квадратом. Суммарная площадь квадратов и есть SSE. Подвигай линию руками, а потом попроси МНК найти оптимум.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 2. Подгони линию руками</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Константа a <span class="v" id="m2-a-v"></span><input type="range" id="m2-a" min="-10" max="30" step="0.5" value="18"></label>
+        <label>Наклон b <span class="v" id="m2-b-v"></span><input type="range" id="m2-b" min="0" max="4" step="0.05" value="0.4"></label>
+      </div>
+      <div class="row"><button type="button" class="btn" id="m2-fit">Найти МНК-линию</button></div>
+      <svg class="chart" id="m2-chart" viewBox="0 0 720 340" role="img" aria-label="Квадраты остатков"></svg>
+      <div class="stats" id="m2-stats"></div>
+      <div class="verdict" id="m2-note"></div>
+    </div>
+  </div>
+  <h3>Как читать результат</h3>
+  <ul class="plain">
+    <li><b>Наклон</b> — главный продуктовый вывод: «каждая дополнительная сессия в неделю связана с ростом трат в среднем на b долларов».</li>
+    <li><b>Константа</b> часто не имеет смысла сама по себе: игрока с нулём сессий, который тратит деньги, может не существовать. Это просто точка, от которой строится линия.</li>
+    <li><b>R²</b> показывает, какую долю разброса Y объясняет модель. Это не оценка того, хороша ли модель вообще. На поведенческих данных R² в 5–20% — нормальная ситуация, при которой коэффициенты всё равно могут быть значимыми и полезными.</li>
+  </ul>
+</section>
+
+<section class="ch" id="trust">
+  <div class="ch-h"><span class="ch-n">Глава 3</span><h2>Насколько можно верить коэффициенту</h2></div>
+  <p>Мы посчитали наклон по выборке игроков, но интересует нас наклон для всех игроков. Если взять другую выборку, получится другое число. Разброс таких оценок описывает <b>стандартная ошибка</b> (SE). Для наклона она равна:</p>
+  <div class="formula">SE(b) = s / √Σ(Xᵢ − X̄)²,   s² = SSE / (n − 2)</div>
+  <p>Формула подсказывает, как сделать оценку точнее. Нужно больше наблюдений, больше разброса по X (линия лучше «упирается» в данные, если игроки заметно отличаются по числу сессий) и меньше шума вокруг линии.</p>
+  <p>Дальше всё работает так же, как в A/B-тесте. Отношение <b>t = b / SE</b> показывает, во сколько раз оценка больше своей ошибки. По нему считают p-value: вероятность увидеть такой наклон, если на самом деле связи нет. А <b>95% доверительный интервал</b> равен b ± t·SE и показывает диапазон правдоподобных значений наклона.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 3. Новая выборка — новая линия</div>
+    <div class="lab-b">
+      <p style="font:15px/1.5 var(--body);margin-bottom:12px">Настоящий наклон известен нам заранее: +1,5 $ за сессию. Мы каждый раз берём случайную выборку и оцениваем его. Ниже 40 повторов показывают, как «гуляют» оценки.</p>
+      <div class="ctrls">
+        <label>Размер выборки n <span class="v" id="m3-n-v"></span><input type="range" id="m3-n" min="10" max="400" step="10" value="60"></label>
+        <label>Шум вокруг линии σ, $ <span class="v" id="m3-s-v"></span><input type="range" id="m3-s" min="1" max="20" step="1" value="8"></label>
+      </div>
+      <div class="row"><button type="button" class="btn" id="m3-new">Новая выборка</button></div>
+      <svg class="chart" id="m3-chart" viewBox="0 0 720 300" role="img" aria-label="Выборка и линия регрессии"></svg>
+      <svg class="chart" id="m3-strip" viewBox="0 0 720 130" role="img" aria-label="Оценки наклона по 40 выборкам"></svg>
+      <div class="stats" id="m3-stats"></div>
+      <div class="verdict" id="m3-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Значимо не значит важно.</b> На миллионе игроков значимым окажется даже наклон в доли цента. Всегда смотри на размер коэффициента и на интервал, а не только на p-value.</div>
+</section>
+
+<section class="ch" id="multi">
+  <div class="ch-h"><span class="ch-n">Глава 4</span><h2>Несколько факторов: «при прочих равных»</h2></div>
+  <p>Реальные данные редко устроены так, что на исход влияет одна причина. Множественная регрессия добавляет в уравнение сразу несколько признаков:</p>
+  <div class="formula">Траты = a + b₁·Сессии + b₂·Push + b₃·iOS + …</div>
+  <p>Каждый коэффициент теперь читается так: «на сколько в среднем меняется Y при росте этого признака на единицу <b>при неизменных остальных</b>». Именно это отличает множественную регрессию от набора отдельных простых.</p>
+  <h3>Зачем нужны остальные признаки: конфаундер</h3>
+  <p>Допустим, команда замечает: игроки, которым присылают больше push-уведомлений, больше тратят. Вывод «push увеличивают траты» напрашивается сам. Но push чаще получают активные игроки, а активные игроки и без push тратят больше. Активность влияет на обе величины сразу, и в простой регрессии её влияние приписывается push-ам. Такая скрытая общая причина называется <b>конфаундером</b>.</p>
+  <p>Если добавить в модель число сессий, коэффициент при push показывает связь внутри групп игроков с одинаковой активностью. Подвигай корреляцию между push и сессиями и настоящий эффект push, чтобы увидеть, как менялись бы выводы.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 4. Push-уведомления и скрытая активность</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Связь push с активностью (корреляция) <span class="v" id="m4-r-v"></span><input type="range" id="m4-r" min="0" max="0.95" step="0.05" value="0.75"></label>
+        <label>Настоящий эффект одного push, $ <span class="v" id="m4-e-v"></span><input type="range" id="m4-e" min="0" max="1.5" step="0.1" value="0"></label>
+      </div>
+      <div class="legend"><span><i style="background:var(--a)"></i>мало сессий</span><span><i style="background:var(--muted)"></i>среднее число</span><span><i style="background:var(--b)"></i>много сессий</span><span><i style="background:var(--fg)"></i>общая линия</span></div>
+      <svg class="chart" id="m4-chart" viewBox="0 0 720 330" role="img" aria-label="Траты и push по группам активности"></svg>
+      <h3 style="font-size:1rem;margin:16px 0 6px">Простая регрессия: Траты ~ Push</h3>
+      <div class="tw" id="m4-t1"></div>
+      <h3 style="font-size:1rem;margin:16px 0 6px">Множественная: Траты ~ Push + Сессии</h3>
+      <div class="tw" id="m4-t2"></div>
+      <div class="verdict" id="m4-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Что нельзя добавлять в модель.</b> Контролировать нужно причины, которые были до интересующего фактора. Если добавить признаки, возникшие уже после него (например, число покупок, когда исследуем влияние оффера на траты), коэффициент исказится. Контроль работает только для того, что мы измерили: невидимые факторы остаются в остатках.</div>
+
+  <h3>Мультиколлинеарность</h3>
+  <p>Когда два признака почти повторяют друг друга (например, время в игре и число боёв), модель не может понять, кому приписать влияние. Предсказания остаются хорошими, а вот коэффициенты каждого из признаков становятся нестабильными: стандартные ошибки раздуваются. Показатель раздувания называется VIF = 1 / (1 − r²).</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 5. Два почти одинаковых признака</div>
+    <div class="lab-b">
+      <p style="font:15px/1.5 var(--body);margin-bottom:12px">Траты зависят от времени в игре и числа боёв: настоящие эффекты равны +1 и +1. Подними корреляцию между признаками и смотри на интервалы.</p>
+      <div class="ctrls"><label>Корреляция между признаками <span class="v" id="m5-r-v"></span><input type="range" id="m5-r" min="0" max="0.99" step="0.01" value="0.5"></label></div>
+      <svg class="chart" id="m5-chart" viewBox="0 0 720 170" role="img" aria-label="Доверительные интервалы двух коэффициентов"></svg>
+      <div class="stats" id="m5-stats"></div>
+      <div class="verdict" id="m5-note"></div>
+    </div>
+  </div>
+  <p>Что делать: объединить такие признаки в один (сумма, среднее), оставить один из них или принять, что по отдельности их влияние оценить нельзя. Если задача только в прогнозе, мультиколлинеарность вредит гораздо меньше.</p>
+</section>
+
+<section class="ch" id="segments">
+  <div class="ch-h"><span class="ch-n">Глава 5</span><h2>Категории и сегменты</h2></div>
+  <p>Платформа, страна и канал привлечения не числа, а категории. В регрессию они входят как <b>дамми-переменные</b>: «iOS = 1, иначе 0». Одна из категорий выбирается базовой (Android), а коэффициент при дамми показывает, насколько группа отличается от базовой при прочих равных. У категории из k значений нужно k − 1 дамми, иначе модель не сможет различить константу и категории.</p>
+  <h3>Параллельные линии и взаимодействие</h3>
+  <p>Если просто добавить дамми платформы, мы получим две параллельные линии: одинаковый наклон, но разный уровень. Это предполагает, что сессия приносит одинаковые деньги на обеих платформах. А если нет? Тогда нужно <b>взаимодействие</b> (интеракция) <span class="mono">Сессии × iOS</span>: оно позволяет наклону отличаться между сегментами.</p>
+  <div class="formula">Траты = a + b·Сессии + c·iOS + d·(Сессии × iOS)<br>наклон для Android = b,   наклон для iOS = b + d</div>
+  <p>Коэффициент <b>d</b> отвечает на вопрос продукта: «отличается ли эффект между сегментами?». Это то, что называют сегментной регрессией. Модель с взаимодействием даёт те же линии, что две отдельные регрессии по каждому сегменту, но с общей оценкой шума и прямой проверкой различий.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 6. Android и iOS: одна линия, две или два наклона</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Разница уровней iOS−Android, $ <span class="v" id="m6-a-v"></span><input type="range" id="m6-a" min="-6" max="10" step="0.5" value="4"></label>
+        <label>Разница наклонов iOS−Android, $ за сессию <span class="v" id="m6-s-v"></span><input type="range" id="m6-s" min="-0.8" max="1.2" step="0.05" value="0.6"></label>
+      </div>
+      <div class="row"><div class="seg" role="group" aria-label="Модель"><button type="button" data-m6="0" aria-pressed="false">Одна линия</button><button type="button" data-m6="1" aria-pressed="false">Дамми платформы</button><button type="button" data-m6="2" aria-pressed="true">С взаимодействием</button></div></div>
+      <div class="legend"><span><i style="background:var(--a)"></i>Android</span><span><i style="background:var(--b)"></i>iOS</span></div>
+      <svg class="chart" id="m6-chart" viewBox="0 0 720 330" role="img" aria-label="Регрессия по сегментам"></svg>
+      <div class="tw" id="m6-t"></div>
+      <div class="stats" id="m6-stats"></div>
+      <div class="verdict" id="m6-note"></div>
+    </div>
+  </div>
+  <p>Осторожно с сегментами: чем больше срезов ты проверяешь, тем выше шанс найти «эффект» из чистого шума (это та же проблема множественных сравнений, что и в A/B-тестах). Заранее решай, какие сегменты важны по продуктовым причинам.</p>
+</section>
+
+<section class="ch" id="binary">
+  <div class="ch-h"><span class="ch-n">Глава 6</span><h2>Бинарный исход: покупка или нет</h2></div>
+  <p>Теперь Y принимает только два значения: купил (1) или не купил (0). Самое простое решение — всё та же линейная регрессия на нули и единицы. Она называется <b>линейной вероятностной моделью</b> (LPM). Коэффициент читается прямо в процентных пунктах: «+1 сессия повышает вероятность покупки на b п.п.». Для быстрой прикидки это работает, но у модели две проблемы.</p>
+  <ul class="plain">
+    <li><b>Прогноз выходит за границы.</b> Линия бесконечна, а вероятность лежит между 0 и 1. У очень активных игроков модель предскажет вероятность 110%, у неактивных отрицательную.</li>
+    <li><b>Реальная связь не прямая.</b> Вероятность обычно растёт S-образно: сначала медленно, потом быстрее, затем упирается в потолок. Добавка в одну сессию действует по-разному у новичка и у ветерана.</li>
+  </ul>
+  <h3>Логит и пробит</h3>
+  <p>Решение: моделировать не саму вероятность, а её преобразование, которое определено на всей числовой оси. Сначала считаем линейную комбинацию признаков <span class="mono">η = a + b·X</span>, а затем пропускаем её через S-образную функцию, которая загоняет результат в интервал от 0 до 1.</p>
+  <div class="formula">Логит:   P = 1 / (1 + e<sup>−η</sup>)     ⇔  ln( P / (1 − P) ) = a + b·X<br>Пробит:  P = Φ(η)                      ⇔  Φ⁻¹(P) = a + b·X     (Φ — функция нормального распределения)</div>
+  <p>Параметры подбираются не наименьшими квадратами, а <b>методом максимального правдоподобия</b>: ищем такие a и b, при которых наблюдаемая картина покупок (кто купил, кто нет) выглядит наиболее вероятной. Компьютер находит их итерациями, поэтому в таблицах готовой формулы нет.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 7. Линейная, логит и пробит на одних данных</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Игроков в выборке <span class="v" id="m7-n-v"></span><input type="range" id="m7-n" min="60" max="800" step="20" value="300"></label>
+        <label>Крутизна связи (настоящая) <span class="v" id="m7-b-v"></span><input type="range" id="m7-b" min="0.15" max="0.8" step="0.05" value="0.45"></label>
+      </div>
+      <div class="row"><label class="tog"><input type="checkbox" id="m7-lpm" checked> линейная</label><label class="tog"><input type="checkbox" id="m7-lg" checked> логит</label><label class="tog"><input type="checkbox" id="m7-pr" checked> пробит</label></div>
+      <div class="legend"><span><i style="background:var(--bad)"></i>линейная (LPM)</span><span><i style="background:var(--a)"></i>логит</span><span><i style="background:var(--b)"></i>пробит</span></div>
+      <svg class="chart" id="m7-chart" viewBox="0 0 720 320" role="img" aria-label="Вероятность покупки по числу сессий"></svg>
+      <div class="stats" id="m7-stats"></div>
+      <div class="verdict" id="m7-note"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="logit">
+  <div class="ch-h"><span class="ch-n">Глава 7</span><h2>Как читать логит</h2></div>
+  <p>Коэффициент логита лежит в шкале логарифма шансов, поэтому напрямую в проценты не переводится. Нужны три понятия.</p>
+  <ul class="plain">
+    <li><b>Шансы (odds)</b> = P / (1 − P). Если вероятность покупки 20%, то шансы 0,2 / 0,8 = 1 к 4, то есть 0,25.</li>
+    <li><b>Отношение шансов (OR)</b> = e<sup>b</sup>. Если b = 0,26, то OR = 1,3: при росте признака на единицу шансы покупки умножаются на 1,3 (растут на 30%). Это не рост вероятности на 30%.</li>
+    <li><b>Предельный эффект</b> = b · P · (1 − P) — изменение вероятности в п.п. при росте признака на единицу. Он зависит от того, где игрок находится на кривой.</li>
+  </ul>
+  <p>Отношение шансов одно и то же для всех игроков, а вот изменение вероятности у них разное. Максимум приходится на середину кривой (P = 50%), на краях эффект почти исчезает. Продуктовый вывод: если вы хотите повлиять на вероятность покупки, ищите игроков в середине кривой.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 8. Крутим коэффициенты логита</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Константа a <span class="v" id="m8-a-v"></span><input type="range" id="m8-a" min="-8" max="2" step="0.1" value="-4"></label>
+        <label>Коэффициент b (на 1 сессию) <span class="v" id="m8-b-v"></span><input type="range" id="m8-b" min="0.05" max="1" step="0.01" value="0.4"></label>
+        <label>Игрок с числом сессий <span class="v" id="m8-x-v"></span><input type="range" id="m8-x" min="0" max="20" step="0.5" value="10"></label>
+      </div>
+      <div class="row"><label class="tog"><input type="checkbox" id="m8-pr"> наложить пробит с эквивалентными параметрами</label></div>
+      <svg class="chart" id="m8-chart" viewBox="0 0 720 300" role="img" aria-label="Сигмоида логит-модели"></svg>
+      <div class="stats" id="m8-stats"></div>
+      <div class="tw" id="m8-tab"></div>
+      <div class="verdict" id="m8-note"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="probit">
+  <div class="ch-h"><span class="ch-n">Глава 8</span><h2>Пробит и выбор между моделями</h2></div>
+  <p>Пробит использует ту же идею, но с S-образной кривой, взятой из нормального распределения. На графике выше видно: если включить наложение, кривые почти не различаются. Хвосты у логистической кривой чуть тяжелее, поэтому логит у краёв немного более пологий.</p>
+  <p>Коэффициенты у двух моделей получаются в разном масштабе. У логита они примерно в 1,6–1,8 раза больше, чем у пробита (стандартное отклонение логистического распределения равно ≈ 1,81, у нормального 1). Сравнивать их коэффициенты напрямую нельзя, а вот вероятности и предельные эффекты почти совпадают.</p>
+  <div class="cards">
+    <div class="card"><h4>Когда выбирают логит</h4>Для продуктовой аналитики это значение по умолчанию. Коэффициенты превращаются в отношения шансов, которые легко объяснить команде. В нём проще работать с редкими событиями и с выборками «случай — контроль».</div>
+    <div class="card"><h4>Когда выбирают пробит</h4>Когда в теории за исходом стоит скрытая нормально распределённая величина (например, «готовность платить»), а также в эконометрических моделях, где нужна нормальность (двумерный пробит, порядковые модели).</div>
+  </div>
+  <p>На практике выбор редко меняет выводы. Если оба варианта дают разные ответы, проблема, скорее всего, в данных или в наборе признаков, а не в функции.</p>
+</section>
+
+<section class="ch" id="practice">
+  <div class="ch-h"><span class="ch-n">Глава 9</span><h2>Логит на практике: кому показать оффер</h2></div>
+  <p>Типичная задача: после трёх дней в игре решить, кому показать дорогой стартовый оффер. Мы строим модель вероятности покупки по поведению и характеристикам игрока, затем выбираем порог, начиная с которого показываем оффер.</p>
+  <p>Здесь у модели две задачи сразу. Первая — объяснить, какие признаки связаны с покупкой (коэффициенты и отношения шансов). Вторая — ранжировать игроков. Для неё используют метрики качества классификации.</p>
+  <ul class="plain">
+    <li><b>AUC</b> — вероятность того, что случайный покупатель получил от модели более высокую оценку, чем случайный непокупатель. 0,5 означает угадывание, 1 — идеальное ранжирование.</li>
+    <li><b>Точность (precision)</b> — доля покупателей среди тех, кому мы показали оффер. <b>Полнота (recall)</b> — доля покупателей, до которых мы дотянулись.</li>
+    <li><b>Порог</b> выбирается по экономике: сколько стоит показ оффера и сколько приносит покупка. Универсального порога 50% не существует, особенно если покупают редко.</li>
+  </ul>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 9. Скоринг игроков и порог для оффера</div>
+    <div class="lab-b">
+      <p style="font:15px/1.5 var(--body);margin-bottom:10px">2000 игроков, исход — покупка за 7 дней. Включай и выключай признаки и смотри, как меняются коэффициенты и качество.</p>
+      <div class="row" id="m9-checks"></div>
+      <div class="tw" id="m9-t"></div>
+      <div class="stats" id="m9-stats"></div>
+      <div class="ctrls" style="margin-top:14px"><label>Порог показа оффера <span class="v" id="m9-th-v"></span><input type="range" id="m9-th" min="0.05" max="0.8" step="0.01" value="0.3"></label></div>
+      <svg class="chart" id="m9-chart" viewBox="0 0 720 150" role="img" aria-label="Матрица ошибок"></svg>
+      <div class="verdict" id="m9-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Редкие события.</b> Если покупает 1–2% игроков, для устойчивых коэффициентов нужно достаточно именно покупателей, а не только игроков: ориентир — хотя бы 10–20 событий на каждый признак в модели. Иначе оценки нестабильны, а при полном разделении классов модель может вообще не сойтись.</div>
+</section>
+
+<section class="ch" id="diag">
+  <div class="ch-h"><span class="ch-n">Глава 10</span><h2>Когда модели нельзя верить</h2></div>
+  <p>Регрессия всегда выдаёт цифры, даже на плохих данных. Проверяй допущения, и главный инструмент здесь — график остатков против прогноза. Хорошие остатки выглядят как бесформенное облако вокруг нуля.</p>
+  <ul class="plain">
+    <li><b>Нелинейность.</b> Остатки образуют дугу: связь не прямая. Лечение: преобразовать признак (логарифм, квадрат) или добавить кусочные участки.</li>
+    <li><b>Неоднородный разброс.</b> Воронка: чем выше прогноз, тем больше ошибки. Типично для денег. Лечение: логарифм зависимой переменной или робастные стандартные ошибки.</li>
+    <li><b>Влиятельные точки.</b> Один «кит» может перекроить линию. Мера влияния — расстояние Кука. Лечение: проверить, ошибка ли это, и показать модель с «китом» и без.</li>
+    <li><b>Зависимые наблюдения.</b> Если в данных несколько строк одного игрока (по дням), они не независимы, и стандартные ошибки занижены. Лечение: агрегировать до игрока или считать кластерные ошибки.</li>
+    <li><b>Утечка и переобучение.</b> Признак из будущего или слишком много параметров на малой выборке. Лечение: строго временной срез и проверка на отложенной части данных.</li>
+  </ul>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 10. Диагностика остатков</div>
+    <div class="lab-b">
+      <div class="row"><span style="font-weight:700;color:var(--muted)">Данные:</span><div class="seg" role="group" aria-label="Данные"><button type="button" data-m10="0" aria-pressed="true">Нормальные</button><button type="button" data-m10="1" aria-pressed="false">Насыщение</button><button type="button" data-m10="2" aria-pressed="false">Деньги (мультипл.)</button><button type="button" data-m10="3" aria-pressed="false">«Кит»</button></div></div>
+      <div class="row"><label class="tog"><input type="checkbox" id="m10-lx"> log(X)</label><label class="tog"><input type="checkbox" id="m10-ly"> log(Y)</label></div>
+      <svg class="chart" id="m10-a" viewBox="0 0 720 260" role="img" aria-label="Данные и линия"></svg>
+      <svg class="chart" id="m10-b" viewBox="0 0 720 220" role="img" aria-label="Остатки против прогноза"></svg>
+      <div class="stats" id="m10-stats"></div>
+      <div class="verdict" id="m10-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Регрессия на наблюдательных данных не доказывает причинность.</b> Она описывает связи и позволяет учесть измеренные факторы. Чтобы сказать «push увеличили траты», нужен эксперимент (см. предыдущий лонгрид про A/B-тест) или специальные методы причинного вывода.</div>
+</section>
+
+<section class="ch" id="ab">
+  <div class="ch-h"><span class="ch-n">Глава 11</span><h2>Регрессия и A/B-тест</h2></div>
+  <p>A/B-тест — это частный случай регрессии: Y ~ 1 + T, где T равно 1 для тестовой группы и 0 для контрольной. Коэффициент при T совпадает с разницей средних, а его p-value — с t-тестом.</p>
+  <p>Эта запись открывает полезный приём. Если в модель добавить признаки, измеренные <b>до</b> старта эксперимента (например, траты игрока за предыдущий период), то они объяснят часть разброса Y. Шум в остатках уменьшится, а стандартная ошибка эффекта T сократится. Это основа метода CUPED: те же данные, но интервал уже, а значит можно закончить тест быстрее или заметить меньший эффект.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 11. A/B-тест с поправкой на поведение до теста</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Настоящий эффект теста <span class="v" id="m11-e-v"></span><input type="range" id="m11-e" min="0" max="1.5" step="0.1" value="0.6"></label>
+        <label>Связь метрики с её значением до теста (корреляция) <span class="v" id="m11-r-v"></span><input type="range" id="m11-r" min="0" max="0.95" step="0.05" value="0.7"></label>
+      </div>
+      <svg class="chart" id="m11-chart" viewBox="0 0 720 190" role="img" aria-label="Доверительные интервалы эффекта"></svg>
+      <div class="stats" id="m11-stats"></div>
+      <div class="verdict" id="m11-note"></div>
+    </div>
+  </div>
+  <p>Правило: добавляй только признаки, зафиксированные до рандомизации. Всё, что могло измениться из-за теста, портит оценку.</p>
+</section>
+
+<section class="ch" id="tools">
+  <div class="ch-h"><span class="ch-n">Глава 12</span><h2>Как посчитать самим</h2></div>
+  <p>Курсовые инструменты — SQL и Google Sheets. Начни со сборки таблицы «одна строка — один игрок»: именно на ней строится любая регрессия.</p>
+  <pre>SELECT u.user_id,
+       u.platform,
+       u.install_source,
+       COUNT(DISTINCT s.session_date)                            AS active_days_3d,
+       COUNT(s.session_id)                                       AS sessions_3d,
+       COALESCE(SUM(p.amount), 0)                                AS revenue_30d,
+       MAX(CASE WHEN p.purchase_ts &lt;= u.install_ts + INTERVAL '7 days'
+                THEN 1 ELSE 0 END)                               AS bought_7d
+FROM   users u
+LEFT JOIN sessions  s ON s.user_id = u.user_id
+                     AND s.session_ts &lt; u.install_ts + INTERVAL '3 days'
+LEFT JOIN purchases p ON p.user_id = u.user_id
+GROUP  BY 1, 2, 3;   -- признаки считаем только по первым 3 дням, исход по более позднему окну</pre>
+  <p>Простую линейную регрессию умеют считать сами базы данных (PostgreSQL), а в ClickHouse есть аналогичная функция:</p>
+  <pre>-- PostgreSQL
+SELECT regr_slope(revenue_30d, sessions_3d)     AS b,
+       regr_intercept(revenue_30d, sessions_3d) AS a,
+       regr_r2(revenue_30d, sessions_3d)        AS r2
+FROM   player_features;
+
+-- ClickHouse
+SELECT simpleLinearRegression(sessions_3d, revenue_30d) FROM player_features;  -- (наклон, константа)</pre>
+  <p>В Google Sheets для простой регрессии есть отдельные функции, а для множественной <span class="mono">LINEST</span> (она возвращает коэффициенты в обратном порядке, последний признак первым):</p>
+  <pre>=SLOPE(B2:B1001; A2:A1001)          -- наклон
+=INTERCEPT(B2:B1001; A2:A1001)      -- константа
+=RSQ(B2:B1001; A2:A1001)            -- R²
+=LINEST(D2:D1001; A2:C1001; TRUE; TRUE)   -- несколько признаков, со статистикой</pre>
+  <p>Логит и пробит в таблицах и SQL готовой функции не имеют: их считают в Python (или R). Интерпретация та же, что в этом тексте, а код короткий.</p>
+  <pre>import numpy as np
+import statsmodels.formula.api as smf
+
+ols    = smf.ols("revenue_30d ~ sessions_3d + pushes + C(platform)", data=df).fit()
+logit  = smf.logit("bought_7d ~ sessions_3d + C(platform) + tutorial_done", data=df).fit()
+probit = smf.probit("bought_7d ~ sessions_3d + C(platform) + tutorial_done", data=df).fit()
+
+print(logit.summary())
+print(np.exp(logit.params))              # отношения шансов
+print(logit.get_margeff().summary())     # предельные эффекты в п.п.</pre>
+</section>
+
+<section class="ch" id="checklist">
+  <div class="ch-h"><span class="ch-n">Глава 13</span><h2>Чек-лист, ошибки и словарь</h2></div>
+  <div class="lab">
+    <div class="lab-h"><i></i>Чек-лист регрессионного анализа</div>
+    <div class="lab-b">
+      <div class="prog"><i id="k-prog"></i></div>
+      <div id="k-count" style="font-weight:700;margin-bottom:8px"></div>
+      <div id="k-list"></div>
+    </div>
+  </div>
+  <h3>Шесть ошибок, которые встречаются чаще всего</h3>
+  <div class="cards">
+    <div class="card"><h4>R² как оценка модели</h4>Низкий R² не делает коэффициент бесполезным, а высокий не доказывает пользу. Смотри на интервалы и качество прогноза на новых данных.</div>
+    <div class="card"><h4>Корреляция как причина</h4>Связь в наблюдательных данных может объясняться скрытым фактором. Причинные выводы дают эксперименты.</div>
+    <div class="card"><h4>Все признаки в модель</h4>Лишние переменные раздувают ошибки, а последствия изучаемого фактора искажают оценки. Признаки выбирают по смыслу, а не по p-value.</div>
+    <div class="card"><h4>Логит-коэффициент как п.п.</h4>Коэффициент измеряется в логарифме шансов. В процентные пункты он переводится через предельный эффект в конкретной точке.</div>
+    <div class="card"><h4>Экстраполяция</h4>Модель обучена на 0–20 сессий в неделю. Прогноз для 60 сессий выходит за пределы того, что мы наблюдали.</div>
+    <div class="card"><h4>Много строк на одного игрока</h4>Повторные наблюдения не независимы. Агрегируй до игрока или используй кластерные ошибки.</div>
+  </div>
+  <h3>Словарь</h3>
+  <div>
+    <details><summary>Остаток</summary><p>Разница между фактическим значением Y и прогнозом модели для этого наблюдения.</p></details>
+    <details><summary>МНК (OLS)</summary><p>Метод наименьших квадратов: выбирает коэффициенты так, чтобы сумма квадратов остатков была минимальной.</p></details>
+    <details><summary>R² и скорректированный R²</summary><p>Доля объяснённой вариации Y. Скорректированный R² штрафует за лишние признаки и позволяет сравнивать модели с разным числом переменных.</p></details>
+    <details><summary>Стандартная ошибка</summary><p>Оценка того, насколько коэффициент колебался бы от выборки к выборке.</p></details>
+    <details><summary>Конфаундер</summary><p>Фактор, влияющий и на объясняющую переменную, и на исход. Если его не учесть, связь между ними искажается.</p></details>
+    <details><summary>Дамми-переменная</summary><p>Бинарный признак 0/1, кодирующий принадлежность к категории.</p></details>
+    <details><summary>Взаимодействие</summary><p>Произведение двух признаков, которое позволяет эффекту одного зависеть от значения другого.</p></details>
+    <details><summary>Мультиколлинеарность и VIF</summary><p>Сильная зависимость признаков друг от друга. VIF показывает, во сколько раз вырастает дисперсия коэффициента из-за неё.</p></details>
+    <details><summary>Шансы и отношение шансов</summary><p>Шансы равны P / (1 − P). Отношение шансов — во сколько раз шансы меняются при росте признака на единицу.</p></details>
+    <details><summary>Максимальное правдоподобие</summary><p>Метод оценки, который подбирает параметры так, чтобы наблюдаемые данные были наиболее вероятны.</p></details>
+    <details><summary>AUC</summary><p>Площадь под ROC-кривой: вероятность, что случайный покупатель получит оценку выше, чем случайный непокупатель.</p></details>
+    <details><summary>Предельный эффект</summary><p>Изменение вероятности при увеличении признака на единицу. Для логита равен b·P·(1−P).</p></details>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer class="gut"><div class="col">Материал подготовлен для Аси. Все модели работают прямо в браузере, а данные в них учебные (сгенерированы). Модель 3 после перезапуска даёт слегка разные числа: так устроена выборочная изменчивость. <a href="index.html">Вернуться к карте курса</a>.</div></footer>
+
+<button type="button" class="theme" id="theme" aria-label="Переключить тему">Тема</button>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const fmt=(x,d=2)=>Number(x).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtInt=x=>Math.round(x).toLocaleString('ru-RU');
+const pct=(x,d=1)=>fmt(x*100,d)+'%';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fmtA=v=>String(+Number(v).toFixed(2)).replace('.',',');
+const sgn=(x,d=2)=>(x>=0?'+':'−')+fmt(Math.abs(x),d);
+const fmtP=p=>p<0.0001?'< 0,0001':fmt(p,4);
+
+/* ---------- математика ---------- */
+function erfc(x){const z=Math.abs(x),t=1/(1+0.5*z);
+  const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));
+  return x>=0?r:2-r;}
+const Phi=x=>0.5*erfc(-x/Math.SQRT2);
+const phi=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+const pNorm=z=>erfc(Math.abs(z)/Math.SQRT2);
+const sig=x=>1/(1+Math.exp(-clamp(x,-40,40)));
+function rng(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function uniforms(seed,n){const r=rng(seed);return Array.from({length:n},()=>r());}
+function normals(seed,n){const r=rng(seed);const o=[];for(let i=0;i<n;i++){let u=0;while(u===0)u=r();const v=r();o.push(Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v));}return o;}
+function gauss(){let u=0;while(u===0)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random());}
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(a,b,x){const FP=1e-300;const qab=a+b,qap=a+1,qam=a-1;let c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;
+  for(let m=1;m<=200;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-12)break;}
+  return h;}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+const pT=(t,df)=>ibeta(df/(df+t*t),df/2,0.5);
+const tcCache={};
+function tCrit(df){if(df>2000)return 1.96;if(tcCache[df])return tcCache[df];let lo=0,hi=60;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(pT(m,df)>0.05)lo=m;else hi=m;}return tcCache[df]=(lo+hi)/2;}
+function inv(A){const n=A.length;const M=A.map((r,i)=>[...r,...Array.from({length:n},(_,j)=>i===j?1:0)]);
+  for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];const d=M[i][i];if(Math.abs(d)<1e-12)return null;
+    for(let j=0;j<2*n;j++)M[i][j]/=d;for(let r=0;r<n;r++){if(r!==i){const f=M[r][i];if(f!==0)for(let j=0;j<2*n;j++)M[r][j]-=f*M[i][j];}}}
+  return M.map(r=>r.slice(n));}
+function ols(X,y){
+  const n=X.length,k=X[0].length;const A=Array.from({length:k},()=>Array(k).fill(0)),b=Array(k).fill(0);
+  for(let i=0;i<n;i++){const xi=X[i];for(let a=0;a<k;a++){b[a]+=xi[a]*y[i];for(let c=0;c<k;c++)A[a][c]+=xi[a]*xi[c];}}
+  const Ai=inv(A);if(!Ai)return null;
+  const beta=Ai.map(r=>r.reduce((s,v,j)=>s+v*b[j],0));
+  const fitted=X.map(xi=>xi.reduce((s,v,j)=>s+v*beta[j],0));
+  const resid=y.map((v,i)=>v-fitted[i]);const sse=resid.reduce((s,e)=>s+e*e,0);
+  const my=y.reduce((s,v)=>s+v,0)/n,sst=y.reduce((s,v)=>s+(v-my)**2,0);
+  const df=n-k,s2=sse/Math.max(1,df);
+  const se=beta.map((_,j)=>Math.sqrt(Math.max(0,s2*Ai[j][j])));
+  const t=beta.map((v,j)=>se[j]>0?v/se[j]:0);const p=t.map(v=>df>0?pT(v,df):1);
+  const h=X.map(xi=>{let s=0;for(let a=0;a<k;a++)for(let c=0;c<k;c++)s+=xi[a]*Ai[a][c]*xi[c];return s;});
+  const r2=sst>0?1-sse/sst:0,adj=1-(1-r2)*(n-1)/Math.max(1,df);
+  return {beta,se,t,p,fitted,resid,sse,sst,df,s2,r2,adj,h,n,k,Ai,tc:df>0?tCrit(df):1.96};
+}
+function glm(X,y,link){
+  const n=X.length,k=X[0].length;let beta=Array(k).fill(0),Ai=null;
+  for(let it=0;it<50;it++){
+    const A=Array.from({length:k},()=>Array(k).fill(0)),b=Array(k).fill(0);
+    for(let i=0;i<n;i++){const xi=X[i];let eta=0;for(let a=0;a<k;a++)eta+=xi[a]*beta[a];eta=clamp(eta,-30,30);
+      let mu,dmu;if(link==='logit'){mu=1/(1+Math.exp(-eta));dmu=mu*(1-mu);}else{mu=Phi(eta);dmu=phi(eta);}
+      mu=clamp(mu,1e-10,1-1e-10);dmu=Math.max(dmu,1e-10);
+      const w=dmu*dmu/(mu*(1-mu)),z=eta+(y[i]-mu)/dmu;
+      for(let a=0;a<k;a++){b[a]+=w*xi[a]*z;for(let c=0;c<k;c++)A[a][c]+=w*xi[a]*xi[c];}}
+    const Ainv=inv(A);if(!Ainv)break;Ai=Ainv;
+    const nb=Ai.map(r=>r.reduce((s,v,j)=>s+v*b[j],0));let d=0;for(let a=0;a<k;a++)d=Math.max(d,Math.abs(nb[a]-beta[a]));beta=nb;if(d<1e-8)break;
+  }
+  if(!Ai)return null;
+  const mu=X.map(xi=>{const eta=clamp(xi.reduce((s,v,j)=>s+v*beta[j],0),-30,30);return link==='logit'?sig(eta):Phi(eta);});
+  let ll=0;for(let i=0;i<n;i++){const m=clamp(mu[i],1e-10,1-1e-10);ll+=y[i]*Math.log(m)+(1-y[i])*Math.log(1-m);}
+  const se=beta.map((_,j)=>Math.sqrt(Math.max(0,Ai[j][j])));const t=beta.map((v,j)=>se[j]>0?v/se[j]:0);
+  return {beta,se,t,p:t.map(pNorm),mu,ll,tc:1.96,n,k};
+}
+function niceTicks(a,b,n){const raw=(b-a)/n;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const f=raw/mag;const step=(f<1.5?1:f<3?2:f<7?5:10)*mag;const o=[];for(let v=Math.ceil(a/step-1e-9)*step;v<=b+1e-9;v+=step)o.push(+v.toFixed(10));return o;}
+function frame(c){
+  const X=v=>c.l+(v-c.x0)/(c.x1-c.x0)*(c.W-c.l-c.r),Y=v=>c.t+(1-(v-c.y0)/(c.y1-c.y0))*(c.H-c.t-c.b);
+  let s='';
+  (c.yt||[]).forEach(v=>{s+=`<line class="grid" x1="${c.l}" x2="${c.W-c.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="t" x="${c.l-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${(c.fy||fmtA)(v)}</text>`;});
+  (c.xt||[]).forEach(v=>{s+=`<line class="ax" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${c.H-c.b}" y2="${c.H-c.b+4}"/><text class="t" x="${X(v).toFixed(1)}" y="${c.H-c.b+17}" text-anchor="middle">${(c.fx||fmtA)(v)}</text>`;});
+  s+=`<line class="ax" x1="${c.l}" x2="${c.W-c.r}" y1="${c.H-c.b}" y2="${c.H-c.b}"/>`;
+  if(c.xl)s+=`<text class="t" x="${c.W-c.r}" y="${c.H-3}" text-anchor="end">${c.xl}</text>`;
+  if(c.yl)s+=`<text class="t" x="${c.l}" y="12">${c.yl}</text>`;
+  const id='cp'+Math.random().toString(36).slice(2,8);
+  const defs=`<defs><clipPath id="${id}"><rect x="${c.l}" y="${c.t}" width="${c.W-c.l-c.r}" height="${c.H-c.t-c.b}"/></clipPath></defs>`;
+  return {X,Y,s:defs+s,clip:inner=>`<g clip-path="url(#${id})">${inner}</g>`};
+}
+function lineSeg(F,x0,x1,f,col,w,dash){return `<line x1="${F.X(x0).toFixed(1)}" x2="${F.X(x1).toFixed(1)}" y1="${F.Y(f(x0)).toFixed(1)}" y2="${F.Y(f(x1)).toFixed(1)}" stroke="${col}" stroke-width="${w||2.5}"${dash?` stroke-dasharray="${dash}"`:''}/>`;}
+function curve(F,x0,x1,f,col,w,steps){steps=steps||120;const pts=[];for(let i=0;i<=steps;i++){const x=x0+(x1-x0)*i/steps;pts.push(F.X(x).toFixed(1)+','+F.Y(f(x)).toFixed(1));}return `<polyline fill="none" stroke="${col}" stroke-width="${w||2.5}" points="${pts.join(' ')}"/>`;}
+function coefTable(names,f,or){
+  const rows=names.map((nm,j)=>{const b=f.beta[j],se=f.se[j],lo=b-f.tc*se,hi=b+f.tc*se;
+    return `<tr><td>${nm}</td><td class="n">${fmt(b,3)}</td><td class="n">${fmt(se,3)}</td>${or?`<td class="n">${j===0?'—':fmt(Math.exp(b),2)}</td><td class="n">${j===0?'—':'['+fmt(Math.exp(lo),2)+'; '+fmt(Math.exp(hi),2)+']'}</td>`:`<td class="n">${fmt(f.t[j],2)}</td>`}<td class="n">${fmtP(f.p[j])}</td>${or?'':`<td class="n">[${fmt(lo,2)}; ${fmt(hi,2)}]</td>`}</tr>`;}).join('');
+  const head=or?'<th>Переменная</th><th>Коэф.</th><th>SE</th><th>OR</th><th>95% ДИ для OR</th><th>p-value</th>':'<th>Переменная</th><th>Коэф.</th><th>SE</th><th>t</th><th>p-value</th><th>95% ДИ</th>';
+  return `<table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+const statHtml=a=>a.map(s=>`<div class="stat"><small>${s[0]}</small><b>${s[1]}</b></div>`).join('');
+const setV=(id,t)=>{$('#'+id).textContent=t;};
+const seg=(sel,attr,cb)=>$$(sel).forEach(b=>b.addEventListener('click',()=>{const v=+b.dataset[attr];$$(sel).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cb(v);}));
+
+/* ---------- навигация и тема ---------- */
+const chapters=[['why','1 · Зачем'],['ols','2 · МНК'],['trust','3 · Доверие'],['multi','4 · Факторы'],['segments','5 · Сегменты'],['binary','6 · Бинарный исход'],['logit','7 · Логит'],['probit','8 · Пробит'],['practice','9 · Оффер'],['diag','10 · Диагностика'],['ab','11 · A/B'],['tools','12 · Код'],['checklist','13 · Чек-лист']];
+const nav=$('#nav');
+chapters.forEach(([id,t])=>{const a=document.createElement('a');a.href='#'+id;a.textContent=t;a.dataset.id=id;nav.appendChild(a);});
+function onScroll(){const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;$('#bar').style.width=(max>0?clamp(h.scrollTop/max,0,1)*100:0)+'%';
+  let cur=null;chapters.forEach(([id])=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<140)cur=id;});
+  $$('a',nav).forEach(a=>a.classList.toggle('on',a.dataset.id===cur));}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+$('#theme').addEventListener('click',()=>{const root=document.documentElement;const dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);root.setAttribute('data-theme',dark?'light':'dark');});
+
+/* ---------- Модель 1 ---------- */
+(function(){
+  const svg=$('#m1-chart');
+  const initial=()=>{const e=normals(11,18);const xs=[1,2,3,3,4,5,6,6,7,8,9,10,11,12,13,14,15,17];return xs.map((x,i)=>[x,Math.max(0.5,2+1.7*x+4*e[i])]);};
+  let pts=initial(),showRes=false,drag=-1;
+  const C={W:720,H:340,l:50,r:16,t:22,b:38,x0:0,x1:20,y0:0,y1:50,xt:[0,5,10,15,20],yt:[0,10,20,30,40,50],xl:'сессий в неделю',yl:'траты за 30 дней, $'};
+  function draw(){
+    const F=frame(C);let s=F.s,lines='';
+    let f=null;const xs=pts.map(p=>p[0]);
+    if(pts.length>=3&&Math.max(...xs)-Math.min(...xs)>0.01)f=ols(pts.map(p=>[1,p[0]]),pts.map(p=>p[1]));
+    if(f){const [a,b]=f.beta;
+      if(showRes)pts.forEach(p=>{lines+=`<line x1="${F.X(p[0])}" x2="${F.X(p[0])}" y1="${F.Y(p[1])}" y2="${F.Y(a+b*p[0])}" stroke="var(--bad)" stroke-width="2"/>`;});
+      lines+=lineSeg(F,0,20,x=>a+b*x,'var(--b)',3.5);}
+    s+=F.clip(lines);
+    pts.forEach((p,i)=>{s+=`<circle data-i="${i}" cx="${F.X(p[0]).toFixed(1)}" cy="${F.Y(p[1]).toFixed(1)}" r="7" fill="var(--a)" stroke="var(--panel)" stroke-width="2" style="cursor:grab"/>`;});
+    svg.innerHTML=s;
+    if(f){const [a,b]=f.beta;$('#m1-stats').innerHTML=statHtml([['Наклон b',sgn(b)+' $/сессию'],['Константа a',fmt(a,2)+' $'],['R²',pct(f.r2,0)],['Игроков',pts.length]]);
+      $('#m1-note').className='verdict';$('#m1-note').innerHTML=`В среднем каждая дополнительная сессия в неделю связана с ${b>=0?'ростом':'падением'} трат на <strong>${fmt(Math.abs(b),2)} $</strong>. Линия объясняет ${pct(f.r2,0)} различий в тратах. Перетащи точку и увидишь, как легко линия «уезжает» за одним наблюдением.`;}
+    else{$('#m1-stats').innerHTML='';$('#m1-note').className='verdict warn';$('#m1-note').textContent='Нужно хотя бы три точки с разными значениями сессий.';}
+  }
+  const toXY=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());
+    return [C.x0+(q.x-C.l)/(C.W-C.l-C.r)*(C.x1-C.x0),C.y0+(1-(q.y-C.t)/(C.H-C.t-C.b))*(C.y1-C.y0)];};
+  svg.addEventListener('pointerdown',e=>{const t=e.target;const [x,y]=toXY(e);
+    if(t.dataset&&t.dataset.i!==undefined){drag=+t.dataset.i;try{svg.setPointerCapture(e.pointerId);}catch(_){}}
+    else if(x>=0&&x<=20&&y>=0&&y<=50){pts.push([x,y]);drag=pts.length-1;try{svg.setPointerCapture(e.pointerId);}catch(_){}}
+    draw();});
+  svg.addEventListener('pointermove',e=>{if(drag<0)return;const [x,y]=toXY(e);pts[drag]=[clamp(x,0,20),clamp(y,0,50)];draw();});
+  const end=()=>{drag=-1;};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  $('#m1-whale').addEventListener('click',()=>{pts.push([3,47]);draw();});
+  $('#m1-undo').addEventListener('click',()=>{if(pts.length>3)pts.pop();draw();});
+  $('#m1-reset').addEventListener('click',()=>{pts=initial();draw();});
+  $('#m1-res').addEventListener('change',e=>{showRes=e.target.checked;draw();});
+  draw();
+})();
+
+/* ---------- Модель 2 ---------- */
+(function(){
+  const e=normals(21,12),xs=[2,3,4,6,7,8,10,11,13,14,16,18],ys=xs.map((x,i)=>Math.max(1,3+1.8*x+5*e[i]));
+  const best=ols(xs.map(x=>[1,x]),ys);
+  const A=$('#m2-a'),B=$('#m2-b'),svg=$('#m2-chart');
+  const C={W:720,H:340,l:50,r:16,t:22,b:38,x0:0,x1:20,y0:0,y1:50,xt:[0,5,10,15,20],yt:[0,10,20,30,40,50],xl:'сессий в неделю',yl:'траты за 30 дней, $'};
+  function draw(){
+    const a=+A.value,b=+B.value;setV('m2-a-v',fmt(a,1)+' $');setV('m2-b-v',fmt(b,2)+' $/сессию');
+    const F=frame(C);const sy=(C.H-C.t-C.b)/(C.y1-C.y0);let g='',sse=0;
+    xs.forEach((x,i)=>{const yh=a+b*x,r=ys[i]-yh;sse+=r*r;const side=Math.abs(r)*sy;
+      g+=`<rect x="${F.X(x).toFixed(1)}" y="${Math.min(F.Y(ys[i]),F.Y(yh)).toFixed(1)}" width="${side.toFixed(1)}" height="${side.toFixed(1)}" fill="var(--gold-soft)" stroke="var(--b)" stroke-width="1"/>`;
+      g+=`<line x1="${F.X(x)}" x2="${F.X(x)}" y1="${F.Y(ys[i])}" y2="${F.Y(yh)}" stroke="var(--bad)" stroke-width="2"/>`;});
+    g+=lineSeg(F,0,20,x=>a+b*x,'var(--fg)',3);
+    let s=F.s+F.clip(g);xs.forEach((x,i)=>{s+=`<circle cx="${F.X(x).toFixed(1)}" cy="${F.Y(ys[i]).toFixed(1)}" r="6" fill="var(--a)" stroke="var(--panel)" stroke-width="2"/>`;});
+    svg.innerHTML=s;
+    const ratio=sse/best.sse;
+    $('#m2-stats').innerHTML=statHtml([['Твоя SSE',fmt(sse,0)],['Минимум (МНК)',fmt(best.sse,0)],['Ты хуже оптимума',ratio<1.005?'нет':'в '+fmt(ratio,2)+' раза'],['Оптимум',fmt(best.beta[0],1)+' + '+fmt(best.beta[1],2)+'·X']]);
+    $('#m2-note').className='verdict'+(ratio<1.02?' good':'');
+    $('#m2-note').innerHTML=ratio<1.02?'<strong>Почти оптимум.</strong> Суммарная площадь квадратов минимальна. Сдвинь любой ползунок и она вырастет.':`Суммарная площадь квадратов равна ${fmt(sse,0)}. МНК находит линию, при которой она минимальна (${fmt(best.sse,0)}). Двигай ползунки и следи за размером квадратов.`;
+  }
+  A.addEventListener('input',draw);B.addEventListener('input',draw);
+  $('#m2-fit').addEventListener('click',()=>{A.value=clamp(Math.round(best.beta[0]*2)/2,-10,30);B.value=clamp(Math.round(best.beta[1]*20)/20,0,4);draw();});
+  draw();
+})();
+
+/* ---------- Модель 3 ---------- */
+(function(){
+  const nI=$('#m3-n'),sI=$('#m3-s'),svg=$('#m3-chart'),strip=$('#m3-strip');const TRUE=1.5;
+  function sample(n,sd){const x=[],y=[];for(let i=0;i<n;i++){const xi=Math.random()*20;x.push(xi);y.push(5+TRUE*xi+sd*gauss());}return [x,y];}
+  function slope(x,y){const n=x.length;let mx=0,my=0;for(let i=0;i<n;i++){mx+=x[i];my+=y[i];}mx/=n;my/=n;let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2;}return sxy/sxx;}
+  function run(){
+    const n=+nI.value,sd=+sI.value;setV('m3-n-v',n);setV('m3-s-v',sd+' $');
+    const [x,y]=sample(n,sd);const f=ols(x.map(v=>[1,v]),y);const [a,b]=f.beta,se=f.se[1],lo=b-f.tc*se,hi=b+f.tc*se;
+    const C={W:720,H:300,l:50,r:16,t:22,b:38,x0:0,x1:20,y0:-30,y1:90,xt:[0,5,10,15,20],yt:[-30,0,30,60,90],xl:'сессий в неделю',yl:'траты, $'};
+    const F=frame(C);let s=F.s+F.clip(lineSeg(F,0,20,v=>5+TRUE*v,'var(--muted)',2,'6 4')+lineSeg(F,0,20,v=>a+b*v,'var(--b)',3.5));
+    x.forEach((v,i)=>{s+=`<circle cx="${F.X(v).toFixed(1)}" cy="${F.Y(clamp(y[i],-30,90)).toFixed(1)}" r="${n>150?2.5:4}" fill="var(--a)" opacity=".75"/>`;});
+    s+=`<text class="t" x="${C.W-C.r}" y="${C.t+12}" text-anchor="end">пунктир — настоящая линия, золотая — оценка</text>`;
+    svg.innerHTML=s;
+    const est=[];for(let k=0;k<40;k++){const [xx,yy]=sample(n,sd);est.push(slope(xx,yy));}
+    const m=est.reduce((p,q)=>p+q,0)/est.length,sdv=Math.sqrt(est.reduce((p,q)=>p+(q-m)**2,0)/(est.length-1));
+    const lim=Math.max(0.2,Math.max(...est.map(v=>Math.abs(v-TRUE)))*1.15);
+    const C2={W:720,H:130,l:50,r:16,t:12,b:36,x0:TRUE-lim,x1:TRUE+lim,y0:0,y1:1,xt:niceTicks(TRUE-lim,TRUE+lim,6),yt:[],xl:'оценка наклона по 40 выборкам'};
+    const G=frame(C2);let t2=G.s+`<line x1="${G.X(TRUE)}" x2="${G.X(TRUE)}" y1="${C2.t}" y2="${C2.H-C2.b}" stroke="var(--fg)" stroke-width="2" stroke-dasharray="5 4"/>`;
+    est.forEach((v,i)=>{t2+=`<circle cx="${G.X(v).toFixed(1)}" cy="${(C2.t+12+(i%5)*14).toFixed(1)}" r="4.5" fill="var(--b)" opacity=".85"/>`;});
+    strip.innerHTML=t2;
+    $('#m3-stats').innerHTML=statHtml([['Оценка b',fmt(b,2)],['SE',fmt(se,3)],['95% ДИ','['+fmt(lo,2)+'; '+fmt(hi,2)+']'],['p-value',fmtP(f.p[1])],['R²',pct(f.r2,0)],['Разброс 40 оценок',fmt(sdv,3)]]);
+    const cover=lo<=TRUE&&TRUE<=hi;
+    $('#m3-note').className='verdict '+(cover?'good':'warn');
+    $('#m3-note').innerHTML=`Интервал ${cover?'<strong>накрыл</strong>':'<strong>не накрыл</strong>'} настоящий наклон 1,5. Стандартная ошибка (${fmt(se,3)}) близка к реальному разбросу оценок между выборками (${fmt(sdv,3)}): так и задумано. Увеличь n или уменьши шум, и точки на нижнем графике сожмутся.`;
+  }
+  nI.addEventListener('input',run);sI.addEventListener('input',run);$('#m3-new').addEventListener('click',run);run();
+})();
+
+/* ---------- Модель 4 ---------- */
+(function(){
+  const N=400,z1=normals(41,N),z2=normals(42,N),z3=normals(43,N);
+  const R=$('#m4-r'),E=$('#m4-e'),svg=$('#m4-chart');
+  function draw(){
+    const rho=+R.value,be=+E.value;setV('m4-r-v',fmt(rho,2));setV('m4-e-v',fmt(be,1)+' $');
+    const s=z1.map(z=>Math.max(0,10+3*z));
+    const push=z1.map((z,i)=>Math.max(0,4+1.5*(rho*z+Math.sqrt(1-rho*rho)*z2[i])));
+    const y=s.map((v,i)=>3+1.2*v+be*push[i]+4*z3[i]);
+    const f1=ols(push.map(p=>[1,p]),y),f2=ols(push.map((p,i)=>[1,p,s[i]]),y);
+    const sorted=[...s].sort((a,b)=>a-b),q1=sorted[Math.floor(N/3)],q2=sorted[Math.floor(2*N/3)];
+    const grp=s.map(v=>v<q1?0:v<q2?1:2),cols=['var(--a)','var(--muted)','var(--b)'];
+    const C={W:720,H:330,l:50,r:16,t:22,b:38,x0:0,x1:10,y0:-5,y1:45,xt:[0,2,4,6,8,10],yt:[0,10,20,30,40],xl:'push-уведомлений в неделю',yl:'траты, $'};
+    const F=frame(C);let g='';
+    for(let k=0;k<3;k++){const ix=[];grp.forEach((q,i)=>{if(q===k)ix.push(i);});
+      const f=ols(ix.map(i=>[1,push[i]]),ix.map(i=>y[i]));const lo=Math.min(...ix.map(i=>push[i])),hi=Math.max(...ix.map(i=>push[i]));
+      g+=lineSeg(F,lo,hi,v=>f.beta[0]+f.beta[1]*v,cols[k],3);}
+    g+=lineSeg(F,0,10,v=>f1.beta[0]+f1.beta[1]*v,'var(--fg)',3,'7 5');
+    let pts='';push.forEach((p,i)=>{pts+=`<circle cx="${F.X(p).toFixed(1)}" cy="${F.Y(y[i]).toFixed(1)}" r="3" fill="${cols[grp[i]]}" opacity=".5"/>`;});
+    svg.innerHTML=F.s+F.clip(pts+g);
+    $('#m4-t1').innerHTML=coefTable(['Константа','Push'],f1);$('#m4-t2').innerHTML=coefTable(['Константа','Push','Сессии'],f2);
+    const naive=f1.beta[1],adj=f2.beta[1];
+    const fake=be<0.15&&naive>0.3&&f1.p[1]<0.05;
+    $('#m4-note').className='verdict '+(fake?'bad':'');
+    $('#m4-note').innerHTML=`Простая регрессия: один push связан с <strong>${sgn(naive)} $</strong> (p ${f1.p[1]<0.0001?'< 0,0001':'= '+fmt(f1.p[1],4)}). После учёта сессий коэффициент равен <strong>${sgn(adj)} $</strong> при настоящем эффекте ${fmt(be,1)} $. `+(fake?'Здесь простая модель нашла «эффект» push там, где его нет: это работа конфаундера (активности).':rho<0.2?'Push слабо связаны с активностью, поэтому обе модели дают близкие ответы.':'Подвинь настоящий эффект push, и множественная модель вернёт его почти точно, а простая будет завышена.');
+  }
+  R.addEventListener('input',draw);E.addEventListener('input',draw);draw();
+})();
+
+/* ---------- Модель 5 ---------- */
+(function(){
+  const N=120,u1=normals(51,N),u2=normals(52,N),e=normals(53,N);const R=$('#m5-r'),svg=$('#m5-chart');
+  function draw(){
+    const r=+R.value;setV('m5-r-v',fmt(r,2));
+    const x1=u1,x2=u1.map((v,i)=>r*v+Math.sqrt(1-r*r)*u2[i]);const y=x1.map((v,i)=>2+v+x2[i]+2*e[i]);
+    const f=ols(x1.map((v,i)=>[1,v,x2[i]]),y);
+    const C={W:720,H:170,l:30,r:30,t:14,b:36,x0:-3,x1:5,y0:0,y1:1,xt:[-3,-2,-1,0,1,2,3,4,5],yt:[],xl:'оценка коэффициента'};
+    const F=frame(C);let s=F.s+`<line x1="${F.X(1)}" x2="${F.X(1)}" y1="${C.t}" y2="${C.H-C.b}" stroke="var(--fg)" stroke-dasharray="5 4" stroke-width="2"/><text class="t" x="${F.X(1)+6}" y="${C.t+10}">настоящее значение = 1</text>`;
+    [[1,'время в игре','var(--a)',58],[2,'число боёв','var(--b)',100]].forEach(([j,nm,col,yy])=>{const b=f.beta[j],lo=b-f.tc*f.se[j],hi=b+f.tc*f.se[j];
+      s+=`<line x1="${F.X(clamp(lo,-3,5)).toFixed(1)}" x2="${F.X(clamp(hi,-3,5)).toFixed(1)}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="8"/><circle cx="${F.X(clamp(b,-3,5)).toFixed(1)}" cy="${yy}" r="8" fill="${col}" stroke="var(--panel)" stroke-width="3"/><text class="tl" x="${F.X(clamp(lo,-3,5))}" y="${yy-14}" text-anchor="start">${nm}: ${fmt(b,2)}</text>`;});
+    svg.innerHTML=s;
+    const mean=a=>a.reduce((p,q)=>p+q,0)/a.length,m1=mean(x1),m2=mean(x2);let c12=0,v1=0,v2=0;for(let i=0;i<N;i++){c12+=(x1[i]-m1)*(x2[i]-m2);v1+=(x1[i]-m1)**2;v2+=(x2[i]-m2)**2;}
+    const rr=c12/Math.sqrt(v1*v2),vif=1/(1-rr*rr);
+    $('#m5-stats').innerHTML=statHtml([['SE у времени в игре',fmt(f.se[1],2)],['SE у числа боёв',fmt(f.se[2],2)],['VIF',fmt(vif,1)],['R² модели',pct(f.r2,0)]]);
+    $('#m5-note').className='verdict '+(vif>10?'bad':vif>5?'warn':'good');
+    $('#m5-note').innerHTML=vif>10?`<strong>Сильная мультиколлинеарность (VIF ${fmt(vif,0)}).</strong> Интервалы стали такими широкими, что по отдельности эффекты не определить, хотя R² остался прежним. Модель знает, что вместе признаки важны, но не может поделить вклад.`:vif>5?`<strong>Заметная коллинеарность.</strong> Интервалы уже вытянулись, а стандартные ошибки выросли. Обычно VIF выше 5–10 считают поводом разобраться.`:`Признаки почти независимы, интервалы узкие, и оба эффекта оцениваются уверенно.`;
+  }
+  R.addEventListener('input',draw);draw();
+})();
+
+/* ---------- Модель 6 ---------- */
+(function(){
+  const N=300,u=uniforms(61,N),dv=uniforms(62,N),e=normals(63,N);const A=$('#m6-a'),S=$('#m6-s'),svg=$('#m6-chart');let mode=2;
+  const x=u.map(v=>2+16*v),d=dv.map(v=>v<0.45?1:0);
+  function draw(){
+    const da=+A.value,ds=+S.value;setV('m6-a-v',sgn(da,1)+' $');setV('m6-s-v',sgn(ds,2));
+    const y=x.map((v,i)=>4+1.0*v+da*d[i]+ds*v*d[i]+3*e[i]);
+    let X,names;
+    if(mode===0){X=x.map(v=>[1,v]);names=['Константа','Сессии'];}
+    else if(mode===1){X=x.map((v,i)=>[1,v,d[i]]);names=['Константа','Сессии','iOS'];}
+    else{X=x.map((v,i)=>[1,v,d[i],v*d[i]]);names=['Константа','Сессии','iOS','Сессии × iOS'];}
+    const f=ols(X,y),b=f.beta;
+    const C={W:720,H:330,l:50,r:16,t:22,b:38,x0:0,x1:20,y0:-10,y1:50,xt:[0,5,10,15,20],yt:[-10,0,10,20,30,40,50],xl:'сессий в неделю',yl:'траты, $'};
+    const F=frame(C);let pts='';x.forEach((v,i)=>{pts+=`<circle cx="${F.X(v).toFixed(1)}" cy="${F.Y(y[i]).toFixed(1)}" r="3" fill="${d[i]?'var(--b)':'var(--a)'}" opacity=".5"/>`;});
+    let g='';
+    if(mode===0)g=lineSeg(F,0,20,v=>b[0]+b[1]*v,'var(--fg)',3.5);
+    else if(mode===1)g=lineSeg(F,0,20,v=>b[0]+b[1]*v,'var(--a)',3.5)+lineSeg(F,0,20,v=>b[0]+b[2]+b[1]*v,'var(--b)',3.5);
+    else g=lineSeg(F,0,20,v=>b[0]+b[1]*v,'var(--a)',3.5)+lineSeg(F,0,20,v=>b[0]+b[2]+(b[1]+b[3])*v,'var(--b)',3.5);
+    svg.innerHTML=F.s+F.clip(pts+g);
+    $('#m6-t').innerHTML=coefTable(names,f);
+    $('#m6-stats').innerHTML=statHtml([['R²',pct(f.r2,1)],['Скорр. R²',pct(f.adj,1)],['Игроков iOS',pct(d.reduce((p,q)=>p+q,0)/N,0)]]);
+    let msg,cls='';
+    if(mode===0){msg=`Одна линия считает, что платформы не отличаются. На графике видно, что точки iOS и Android расходятся, а скорректированный R² равен ${pct(f.adj,0)}.`;cls='warn';}
+    else if(mode===1){msg=`Модель позволяет платформам различаться по <strong>уровню</strong> (iOS ${sgn(b[2],1)} $ при тех же сессиях), но заставляет их иметь <strong>одинаковый наклон</strong>${Math.abs(ds)>0.2?'. При заданной разнице наклонов линии не попадают в облака точек':''}. Скорр. R² ${pct(f.adj,0)}.`;cls=Math.abs(ds)>0.3?'warn':'';}
+    else{const p=f.p[3];msg=`Наклон для Android ${sgn(b[1])} $ за сессию, для iOS ${sgn(b[1]+b[3])} $. Разница наклонов ${sgn(b[3])} (p ${p<0.0001?'< 0,0001':'= '+fmt(p,3)}): ${p<0.05?'<strong>эффект сессий действительно различается по платформам</strong>':'<strong>различие наклонов не доказано</strong>, достаточно модели без взаимодействия'}.`;cls=p<0.05?'good':'';}
+    $('#m6-note').className='verdict '+cls;$('#m6-note').innerHTML=msg;
+  }
+  A.addEventListener('input',draw);S.addEventListener('input',draw);
+  $$('[data-m6]').forEach(b=>b.addEventListener('click',()=>{mode=+b.dataset.m6;$$('[data-m6]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw();}));
+  draw();
+})();
+
+/* ---------- Модель 7 ---------- */
+(function(){
+  const MAX=800,xa=uniforms(71,MAX).map(v=>v*20),ua=uniforms(72,MAX),ja=uniforms(73,MAX);
+  const nI=$('#m7-n'),bI=$('#m7-b'),svg=$('#m7-chart');
+  function draw(){
+    const n=+nI.value,b1=+bI.value;setV('m7-n-v',n);setV('m7-b-v',fmt(b1,2));
+    const x=xa.slice(0,n),y=x.map((v,i)=>ua[i]<sig(b1*(v-11))?1:0);
+    const X=x.map(v=>[1,v]);
+    const lpm=ols(X,y),lg=glm(X,y,'logit'),pr=glm(X,y,'probit');
+    const C={W:720,H:320,l:50,r:16,t:22,b:38,x0:0,x1:20,y0:-0.3,y1:1.3,xt:[0,5,10,15,20],yt:[0,0.25,0.5,0.75,1],fy:v=>Math.round(v*100)+'%',xl:'сессий в неделю',yl:'вероятность покупки'};
+    const F=frame(C);let g='';
+    g+=`<line x1="${C.l}" x2="${C.W-C.r}" y1="${F.Y(0)}" y2="${F.Y(0)}" stroke="var(--fg)" stroke-dasharray="4 4" opacity=".5"/><line x1="${C.l}" x2="${C.W-C.r}" y1="${F.Y(1)}" y2="${F.Y(1)}" stroke="var(--fg)" stroke-dasharray="4 4" opacity=".5"/>`;
+    x.forEach((v,i)=>{g+=`<circle cx="${F.X(v).toFixed(1)}" cy="${F.Y(y[i]+(ja[i]-0.5)*0.07).toFixed(1)}" r="${n>400?2.2:3.2}" fill="var(--muted)" opacity=".45"/>`;});
+    if($('#m7-lpm').checked&&lpm)g+=lineSeg(F,0,20,v=>lpm.beta[0]+lpm.beta[1]*v,'var(--bad)',3);
+    if($('#m7-lg').checked&&lg)g+=curve(F,0,20,v=>sig(lg.beta[0]+lg.beta[1]*v),'var(--a)',3);
+    if($('#m7-pr').checked&&pr)g+=curve(F,0,20,v=>Phi(pr.beta[0]+pr.beta[1]*v),'var(--b)',3);
+    svg.innerHTML=F.s+F.clip(g);
+    if(!lpm||!lg||!pr){$('#m7-note').className='verdict warn';$('#m7-note').textContent='Модель не сошлась. Измени параметры.';return;}
+    const out=lpm.fitted.filter(v=>v<0||v>1).length/n;
+    let maxd=0;x.forEach(v=>{maxd=Math.max(maxd,Math.abs(sig(lg.beta[0]+lg.beta[1]*v)-Phi(pr.beta[0]+pr.beta[1]*v)));});
+    $('#m7-stats').innerHTML=statHtml([['Покупают',pct(y.reduce((p,q)=>p+q,0)/n,0)],['LPM: +1 сессия',sgn(lpm.beta[1]*100,2)+' п.п.'],['Прогноз LPM вне [0; 1]',pct(out,0)+' игроков'],['Коэф. логит',fmt(lg.beta[1],3)],['Коэф. пробит',fmt(pr.beta[1],3)],['Логит / пробит',fmt(lg.beta[1]/pr.beta[1],2)],['Макс. разница P',fmt(maxd*100,1)+' п.п.']]);
+    $('#m7-note').className='verdict '+(out>0.05?'warn':'');
+    $('#m7-note').innerHTML=(out>0.001?`Линейная модель выдаёт невозможные вероятности у <strong>${pct(out,0)}</strong> игроков (красная линия вылезает за пунктиры 0% и 100%). `:'Здесь линейная модель ещё не выходит за границы, но поднимай крутизну и смотри. ')+`Логит и пробит почти совпадают (максимальная разница вероятностей ${fmt(maxd*100,1)} п.п.), а их коэффициенты отличаются в ${fmt(lg.beta[1]/pr.beta[1],2)} раза: это масштаб, а не разница в выводах.`;
+  }
+  [nI,bI,$('#m7-lpm'),$('#m7-lg'),$('#m7-pr')].forEach(el=>el.addEventListener('input',draw));draw();
+})();
+
+/* ---------- Модель 8 ---------- */
+(function(){
+  const A=$('#m8-a'),B=$('#m8-b'),Xs=$('#m8-x'),PR=$('#m8-pr'),svg=$('#m8-chart');
+  function draw(){
+    const a=+A.value,b=+B.value,x=+Xs.value;setV('m8-a-v',fmt(a,1));setV('m8-b-v',fmt(b,2));setV('m8-x-v',fmt(x,1));
+    const eta=a+b*x,p=sig(eta),odds=p/(1-p),or=Math.exp(b),me=b*p*(1-p),dp=sig(a+b*(x+1))-p;
+    const C={W:720,H:300,l:50,r:16,t:22,b:38,x0:0,x1:20,y0:0,y1:1,xt:[0,5,10,15,20],yt:[0,0.25,0.5,0.75,1],fy:v=>Math.round(v*100)+'%',xl:'сессий в неделю',yl:'вероятность покупки'};
+    const F=frame(C);let g=curve(F,0,20,v=>sig(a+b*v),'var(--a)',3.5);
+    if(PR.checked)g+=curve(F,0,20,v=>Phi((a+b*v)/1.7),'var(--b)',3,120).replace('stroke-width="3"','stroke-width="3" stroke-dasharray="6 4"');
+    g+=lineSeg(F,Math.max(0,x-3),Math.min(20,x+3),v=>p+me*(v-x),'var(--bad)',2.5);
+    g+=`<line x1="${F.X(x)}" x2="${F.X(x)}" y1="${F.Y(0)}" y2="${F.Y(p)}" stroke="var(--fg)" stroke-dasharray="4 4"/><line x1="${F.X(0)}" x2="${F.X(x)}" y1="${F.Y(p)}" y2="${F.Y(p)}" stroke="var(--fg)" stroke-dasharray="4 4"/>`;
+    g+=`<circle cx="${F.X(x)}" cy="${F.Y(p)}" r="7" fill="var(--b)" stroke="var(--panel)" stroke-width="3"/>`;
+    svg.innerHTML=F.s+F.clip(g);
+    $('#m8-stats').innerHTML=statHtml([['η = a + b·X',fmt(eta,2)],['Вероятность P',pct(p,1)],['Шансы P/(1−P)',fmt(odds,2)],['OR = e^b',fmt(or,3)],['Предельный эффект',sgn(me*100,2)+' п.п.'],['Точно: +1 сессия',sgn(dp*100,2)+' п.п.']]);
+    let rows='';[2,6,10,14,18].forEach(v=>{const pv=sig(a+b*v);rows+=`<tr><td class="n">${v}</td><td class="n">${pct(pv,1)}</td><td class="n">${fmt(pv/(1-pv),2)}</td><td class="n">${fmt(Math.exp(b),2)}</td><td class="n">${sgn(b*pv*(1-pv)*100,2)} п.п.</td></tr>`;});
+    $('#m8-tab').innerHTML=`<table class="t"><thead><tr><th>Сессий</th><th>P</th><th>Шансы</th><th>OR на +1</th><th>Эффект на +1</th></tr></thead><tbody>${rows}</tbody></table>`;
+    $('#m8-note').className='verdict';
+    $('#m8-note').innerHTML=`Игрок с ${fmt(x,1)} сессиями покупает с вероятностью <strong>${pct(p,1)}</strong>. Каждая новая сессия умножает его шансы в <strong>${fmt(or,2)}</strong> раза (это число одинаково для всех), но вероятность меняется всего на <strong>${sgn(me*100,2)} п.п.</strong> Красная касательная показывает эту скорость. Подвигай игрока по оси: у краёв кривая почти плоская, а в середине самая крутая. Таблица показывает то же самое по пяти точкам.`;
+  }
+  [A,B,Xs,PR].forEach(el=>el.addEventListener('input',draw));draw();
+})();
+
+/* ---------- Модель 9 ---------- */
+(function(){
+  const N=2000,zs=normals(91,N),ui=uniforms(92,N),up=uniforms(93,N),ut=uniforms(94,N),uy=uniforms(95,N);
+  const s=zs.map(z=>Math.max(0,6+3*z)),ios=ui.map(v=>v<0.4?1:0),paid=up.map(v=>v<0.3?1:0),tut=ut.map(v=>v<0.65?1:0);
+  const y=s.map((v,i)=>uy[i]<sig(-3.2+0.28*v+0.5*ios[i]-0.45*paid[i]+0.9*tut[i])?1:0);
+  const vars=[['Сессии за 3 дня',s],['iOS',ios],['Платный трафик',paid],['Прошёл туториал',tut]];
+  const box=$('#m9-checks');box.innerHTML=vars.map((v,i)=>`<label class="tog"><input type="checkbox" id="m9-v${i}" checked> ${v[0]}</label>`).join('');
+  const TH=$('#m9-th');
+  function auc(score,yy){const idx=score.map((v,i)=>i).sort((a,b)=>score[a]-score[b]);let sum=0,n1=0;idx.forEach((i,r)=>{if(yy[i]===1){sum+=r+1;n1++;}});const n0=yy.length-n1;return n1&&n0?(sum-n1*(n1+1)/2)/(n1*n0):0.5;}
+  function draw(){
+    const use=vars.map((_,i)=>$('#m9-v'+i).checked);
+    const X=s.map((_,i)=>[1,...vars.map((v,j)=>use[j]?v[1][i]:null).filter(v=>v!==null)]);
+    const names=['Константа',...vars.filter((_,j)=>use[j]).map(v=>v[0])];
+    const f=glm(X,y,'logit');if(!f){$('#m9-note').textContent='Модель не сошлась.';return;}
+    $('#m9-t').innerHTML=coefTable(names,f,true);
+    const sc=f.mu,th=+TH.value;setV('m9-th-v',pct(th,0));
+    const A=auc(sc,y);let tp=0,fp=0,fn=0,tn=0;sc.forEach((v,i)=>{const pos=v>=th;if(pos&&y[i])tp++;else if(pos)fp++;else if(y[i])fn++;else tn++;});
+    const base=y.reduce((p,q)=>p+q,0)/N,prec=tp+fp?tp/(tp+fp):0,rec=tp+fn?tp/(tp+fn):0,targ=(tp+fp)/N;
+    $('#m9-stats').innerHTML=statHtml([['Покупают в среднем',pct(base,1)],['AUC',fmt(A,3)],['Показываем оффер',pct(targ,0)+' игроков'],['Precision',pct(prec,0)],['Recall',pct(rec,0)]]);
+    const W=720,cells=[['TP',tp,'купили, показан','var(--good)'],['FP',fp,'не купили, показан','var(--bad)'],['FN',fn,'купили, не показан','var(--warn)'],['TN',tn,'не купили, не показан','var(--muted)']];
+    let g='';cells.forEach((c,i)=>{const x=10+i*177;g+=`<rect x="${x}" y="14" width="165" height="100" fill="none" stroke="${c[3]}" stroke-width="2"/><text class="tl" x="${x+12}" y="38" style="fill:${c[3]}">${c[0]}</text><text x="${x+12}" y="76" style="fill:var(--fg);font:500 26px var(--mono)">${fmtInt(c[1])}</text><text class="t" x="${x+12}" y="100">${c[2]}</text>`;});
+    $('#m9-chart').innerHTML=g;
+    $('#m9-note').className='verdict';
+    $('#m9-note').innerHTML=`Из ${fmtInt(N)} игроков оффер получат ${fmtInt(tp+fp)}, среди них купят ${pct(prec,0)} (в среднем по всем покупают ${pct(base,0)}). Мы доберёмся до ${pct(rec,0)} всех покупателей. Подними порог: оффер получат меньше людей, точность вырастет, а полнота упадёт. Какой порог лучше, решает цена показа и прибыль с покупки. Модель с ${names.length-1} признак${names.length===2?'ом':'ами'} имеет AUC ${fmt(A,2)}.`;
+  }
+  $$('#m9-checks input').forEach(el=>el.addEventListener('change',draw));TH.addEventListener('input',draw);draw();
+})();
+
+/* ---------- Модель 10 ---------- */
+(function(){
+  const N=60,xs=uniforms(81,N).map(v=>1+19*v),e=normals(82,N);let kind=0;
+  const mk=[
+    ()=>xs.map((x,i)=>[x,3+1.5*x+3*e[i]]),
+    ()=>xs.map((x,i)=>[x,5+9*Math.log(x)+1.5*e[i]]),
+    ()=>xs.map((x,i)=>[x,Math.exp(0.8+0.12*x+0.45*e[i])]),
+    ()=>{const d=xs.map((x,i)=>[x,3+1.5*x+3*e[i]]);d[0]=[19.5,2];return d;}
+  ];
+  const mean=a=>a.reduce((p,q)=>p+q,0)/a.length;
+  function corr(a,b){const ma=mean(a),mb=mean(b);let c=0,va=0,vb=0;for(let i=0;i<a.length;i++){c+=(a[i]-ma)*(b[i]-mb);va+=(a[i]-ma)**2;vb+=(b[i]-mb)**2;}return c/Math.sqrt(va*vb);}
+  function draw(){
+    let d=mk[kind]();const lx=$('#m10-lx').checked,ly=$('#m10-ly').checked;
+    d=d.map(p=>[lx?Math.log(p[0]):p[0],ly?Math.log(Math.max(p[1],0.1)):p[1]]);
+    const x=d.map(p=>p[0]),y=d.map(p=>p[1]);const f=ols(x.map(v=>[1,v]),y);const [a,b]=f.beta;
+    const pad=(lo,hi)=>[lo-(hi-lo)*0.08,hi+(hi-lo)*0.08];
+    const [xl0,xl1]=pad(Math.min(...x),Math.max(...x)),[yl0,yl1]=pad(Math.min(...y),Math.max(...y));
+    const C={W:720,H:260,l:50,r:16,t:22,b:38,x0:xl0,x1:xl1,y0:yl0,y1:yl1,xt:niceTicks(xl0,xl1,5),yt:niceTicks(yl0,yl1,4),xl:(lx?'log(сессий)':'сессий в неделю'),yl:(ly?'log(траты)':'траты, $')};
+    const F=frame(C);let g=lineSeg(F,xl0,xl1,v=>a+b*v,'var(--b)',3);let pts='';
+    d.forEach((p,i)=>{pts+=`<circle cx="${F.X(p[0]).toFixed(1)}" cy="${F.Y(p[1]).toFixed(1)}" r="4.5" fill="var(--a)" opacity=".8"/>`;});
+    $('#m10-a').innerHTML=F.s+F.clip(g+pts);
+    const fr=f.fitted,res=f.resid;const [fl0,fl1]=pad(Math.min(...fr),Math.max(...fr)),rm=Math.max(...res.map(Math.abs))*1.15||1;
+    const C2={W:720,H:220,l:50,r:16,t:22,b:38,x0:fl0,x1:fl1,y0:-rm,y1:rm,xt:niceTicks(fl0,fl1,5),yt:niceTicks(-rm,rm,4),xl:'прогноз модели',yl:'остаток'};
+    const G=frame(C2);let r2='';res.forEach((v,i)=>{r2+=`<circle cx="${G.X(fr[i]).toFixed(1)}" cy="${G.Y(v).toFixed(1)}" r="4" fill="var(--b)" opacity=".8"/>`;});
+    $('#m10-b').innerHTML=G.s+`<line x1="${C2.l}" x2="${C2.W-C2.r}" y1="${G.Y(0)}" y2="${G.Y(0)}" stroke="var(--fg)" stroke-dasharray="5 4"/>`+r2;
+    const mx=mean(x),sxx=x.reduce((p,v)=>p+(v-mx)**2,0);
+    const cook=res.map((r,i)=>{const h=1/N+(x[i]-mx)**2/sxx;return r*r/(2*f.s2)*h/((1-h)**2);});
+    const dmax=Math.max(...cook);
+    const curv=corr(res,x.map(v=>(v-mx)**2)),het=corr(res.map(Math.abs),fr);
+    $('#m10-stats').innerHTML=statHtml([['Наклон',fmt(b,3)],['R²',pct(f.r2,0)],['Макс. расстояние Кука',fmt(dmax,2)],['Изгиб остатков',fmt(curv,2)],['Рост разброса',fmt(het,2)]]);
+    let msg,cls;
+    if(dmax>0.5){msg=`<strong>Есть влиятельная точка</strong> (расстояние Кука ${fmt(dmax,2)}). Один игрок заметно разворачивает линию. Проверь, не ошибка ли это данных, а в отчёте покажи модель с этой точкой и без неё.`;cls='bad';}
+    else if(Math.abs(curv)>0.3){msg=`<strong>Остатки изогнуты дугой.</strong> Связь не прямая, и линия систематически ошибается на краях и в середине. Попробуй логарифм признака (log X) или логарифм Y, если эффект мультипликативный.`;cls='warn';}
+    else if(het>0.3){msg=`<strong>Разброс остатков растёт вместе с прогнозом</strong> (воронка). Типично для денег. Попробуй log(Y) или робастные стандартные ошибки.`;cls='warn';}
+    else{msg=`<strong>Остатки выглядят приемлемо:</strong> бесформенное облако вокруг нуля без дуги и воронки. Допущения не нарушены явно.`;cls='good';}
+    $('#m10-note').className='verdict '+cls;$('#m10-note').innerHTML=msg;
+  }
+  seg('[data-m10]','m10',v=>{kind=v;draw();});
+  $('#m10-lx').addEventListener('change',draw);$('#m10-ly').addEventListener('change',draw);draw();
+})();
+
+/* ---------- Модель 11 ---------- */
+(function(){
+  const N=600,u=uniforms(111,N),pre=normals(112,N),e=normals(113,N);const E=$('#m11-e'),R=$('#m11-r'),svg=$('#m11-chart');
+  const T=u.map(v=>v<0.5?1:0);
+  function draw(){
+    const ef=+E.value,r=+R.value;setV('m11-e-v',fmt(ef,1));setV('m11-r-v',fmt(r,2));
+    const y=T.map((t,i)=>ef*t+3*(r*pre[i]+Math.sqrt(1-r*r)*e[i]));
+    const f0=ols(T.map(t=>[1,t]),y),f1=ols(T.map((t,i)=>[1,t,pre[i]]),y);
+    const C={W:720,H:190,l:30,r:30,t:14,b:36,x0:-2,x1:3.5,y0:0,y1:1,xt:[-2,-1,0,1,2,3],yt:[],xl:'оценка эффекта теста'};
+    const F=frame(C);let s=F.s+`<line x1="${F.X(0)}" x2="${F.X(0)}" y1="${C.t}" y2="${C.H-C.b}" stroke="var(--fg)" stroke-width="2"/><line x1="${F.X(ef)}" x2="${F.X(ef)}" y1="${C.t}" y2="${C.H-C.b}" stroke="var(--good)" stroke-width="2" stroke-dasharray="5 4"/><text class="t" x="${F.X(ef)+6}" y="${C.t+10}">настоящий эффект</text>`;
+    [[f0,'без поправки','var(--a)',70],[f1,'с поправкой на поведение до теста','var(--b)',120]].forEach(([f,nm,col,yy])=>{const b=f.beta[1],lo=b-f.tc*f.se[1],hi=b+f.tc*f.se[1];
+      s+=`<line x1="${F.X(clamp(lo,-2,3.5)).toFixed(1)}" x2="${F.X(clamp(hi,-2,3.5)).toFixed(1)}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="8"/><circle cx="${F.X(clamp(b,-2,3.5)).toFixed(1)}" cy="${yy}" r="8" fill="${col}" stroke="var(--panel)" stroke-width="3"/><text class="tl" x="${F.X(clamp(lo,-2,3.5))}" y="${yy-14}">${nm}</text>`;});
+    svg.innerHTML=s;
+    const w0=2*f0.tc*f0.se[1],w1=2*f1.tc*f1.se[1],red=1-(f1.se[1]/f0.se[1])**2;
+    $('#m11-stats').innerHTML=statHtml([['Эффект без поправки',sgn(f0.beta[1])],['SE без поправки',fmt(f0.se[1],3)],['p без поправки',fmtP(f0.p[1])],['Эффект с поправкой',sgn(f1.beta[1])],['SE с поправкой',fmt(f1.se[1],3)],['p с поправкой',fmtP(f1.p[1])]]);
+    $('#m11-note').className='verdict '+(f0.p[1]>=0.05&&f1.p[1]<0.05?'good':'');
+    $('#m11-note').innerHTML=`Интервал с поправкой в <strong>${fmt(w0/w1,2)}</strong> раза уже. Это равносильно тому, что выборка стала больше примерно в ${fmt(1/(1-red),1)} раза (экономия ≈ ${pct(red,0)} наблюдений). `+(f0.p[1]>=0.05&&f1.p[1]<0.05?'<strong>Здесь без поправки эффект остался бы незамеченным, а с поправкой он значим.</strong>':r<0.2?'При слабой связи с прошлым поведением поправка почти ничего не даёт.':'Чем сильнее метрика связана с собой же до теста, тем больше выигрыш.');
+  }
+  E.addEventListener('input',draw);R.addEventListener('input',draw);draw();
+})();
+
+/* ---------- Чек-лист ---------- */
+(function(){
+  const groups=[
+    ['Постановка',['Сформулирован вопрос: что объясняем и для кого','Выбрана зависимая переменная, понятно, в каких единицах она измеряется','Данные собраны на уровне игрока: одна строка — один игрок','Признаки измерены до исхода, нет утечки из будущего']],
+    ['Модель',['Выбран тип модели: линейная для суммы, логит или пробит для бинарного исхода','Учтены очевидные конфаундеры, не добавлены последствия изучаемого фактора','Проверена мультиколлинеарность (VIF, смысл признаков)','Для категорий выбрана базовая группа, взаимодействия добавлены по смыслу']],
+    ['Проверка',['Построен график остатков, проверены нелинейность и воронка','Найдены влиятельные точки и проверена устойчивость вывода без них','Для логита проверены качество на отложенных данных (AUC) и порог','Данные с повторами по одному игроку агрегированы или учтены кластерные ошибки']],
+    ['Вывод',['Результат сформулирован в единицах продукта: доллары, п.п., отношение шансов','Показан доверительный интервал, а не только p-value','Явно сказано, что связь не равна причине, и предложен эксперимент, если решение дорогое']]
+  ];
+  let id=0,total=0;const box=$('#k-list');
+  box.innerHTML=groups.map(g=>`<h4 style="font:800 14px var(--display);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">${g[0]}</h4><ul class="chk">${g[1].map(t=>{total++;return `<li><label for="k${id}"><input type="checkbox" id="k${id++}">${t}</label></li>`;}).join('')}</ul>`).join('');
+  function upd(){const n=$$('input',box).filter(x=>x.checked).length;$('#k-prog').style.width=(n/total*100)+'%';$('#k-count').textContent=`Готово ${n} из ${total}`;}
+  box.addEventListener('change',upd);upd();
+})();
+})();
+
+</script>
+
+
+<script src="glossary.js"></script></body></html>

@@ -1,0 +1,1015 @@
+<!doctype html><html lang="ru" data-lesson="bayes"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Частотный и байесовский подходы</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Концепция: длинная статья в одну колонку; навигация-лента прилипает сверху; каждая глава заканчивается интерактивной моделью на панели.
+   Палитра курса: navy / gold / ice. Только геометрия, без иллюстраций. */
+:root{
+  --navy:#0B1F3A; --ice:#EAF1F8;
+  --bg:#F4F8FC; --panel:#FFFFFF; --panel-2:#EAF1F8;
+  --fg:#0B1F3A; --muted:#4F6480; --line:#D0DCEA;
+  --accent:#8A6A00; --gold:#D4AF37; --gold-soft:rgba(212,175,55,.22);
+  --a:#5878A6; --b:#C99A12;
+  --good:#1D7A59; --bad:#B33F2E; --warn:#8A6A00;
+  --code-bg:#0B1F3A; --code-fg:#DCE7F3;
+  --hero-bg:#0B1F3A; --hero-fg:#EAF1F8; --hero-muted:#9DB2CC;
+  --nav-bg:#F4F8FC;
+  --display:'Manrope','Segoe UI',system-ui,-apple-system,sans-serif;
+  --body:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+    --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+    --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+    --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+  --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+  --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+  --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--fg);font:19px/1.68 var(--body);margin:0;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--nav-bg)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.col{max-width:780px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.12;letter-spacing:-.02em;margin:0}
+p{margin:0 0 1.1em;max-width:66ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.84em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* hero */
+.hero{background:var(--hero-bg);color:var(--hero-fg);padding-block:56px 48px}
+.hero .col{display:grid;grid-template-columns:1fr;gap:28px}
+.kicker{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-size:clamp(2.2rem,6.4vw,3.8rem);font-weight:800;margin:14px 0 18px;color:#fff}
+.hero p.lead{font-size:1.18rem;color:var(--hero-muted);margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;font:500 13px var(--mono);color:var(--hero-muted)}
+.meta b{color:var(--hero-fg);font-weight:500}
+.hero svg{width:100%;max-width:420px;height:auto;justify-self:start}
+@media(min-width:820px){.hero .col{grid-template-columns:1.25fr .75fr;align-items:center}.hero svg{justify-self:end}}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--nav-bg);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none;max-width:980px;margin:0 auto}
+.nav-in::-webkit-scrollbar{display:none}
+.nav a{flex:none;font:700 13px var(--display);text-decoration:none;color:var(--muted);padding:7px 11px;border-radius:6px;white-space:nowrap}
+.nav a:hover{color:var(--fg)}
+.nav a.home{color:var(--fg);margin-right:6px;border-right:1px solid var(--line);border-radius:6px 0 0 6px}
+.nav a.on{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .nav a.on{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nav a.on{background:var(--gold);color:#07111F}}
+.bar{height:3px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+
+/* chapters */
+main{padding-block:24px 40px}
+section.ch{padding-top:64px}
+.ch-h{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.ch-n{font:500 13px var(--mono);color:var(--accent);letter-spacing:.1em;border:1px solid var(--gold);padding:4px 8px;border-radius:4px}
+.ch h2{font-size:clamp(1.8rem,4.4vw,2.5rem);font-weight:800}
+.ch h3{font-size:1.25rem;font-weight:700;margin:1.8em 0 .6em}
+.pull{margin:1.6em 0;padding:4px 0 4px 20px;border-left:4px solid var(--gold);font:italic 400 1.28rem/1.5 var(--body);max-width:56ch}
+.note{background:var(--panel-2);border-radius:8px;padding:16px 18px;margin:1.4em 0;font-size:.95rem;line-height:1.6}
+.note b{font-family:var(--display)}
+.example{border:1px solid var(--gold);border-radius:8px;padding:16px 18px;margin:1.6em 0;font-size:.98rem;background:var(--panel)}
+.example .kicker{color:var(--accent);display:block;margin-bottom:8px}
+ul.plain,ol.plain{padding-left:1.2em;margin:0 0 1.2em;max-width:66ch}
+ul.plain li,ol.plain li{margin-bottom:.45em}
+table.t{border-collapse:collapse;width:100%;font-size:.92rem;margin:0}
+table.t th,table.t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:700 12px var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.t td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tw{overflow-x:auto;margin:1.4em 0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.tw table{min-width:520px}
+
+/* lab panel */
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:2.2em 0 1em;overflow:hidden}
+.lab-h{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--navy);color:var(--ice);font:700 14px var(--display)}
+.lab-h i{width:10px;height:10px;background:var(--gold);display:block;transform:rotate(45deg);flex:none}
+:root[data-theme="dark"] .lab-h{background:var(--panel-2)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lab-h{background:var(--panel-2)}}
+.lab-b{padding:18px;font-family:var(--display);font-size:15px;line-height:1.5}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px;margin-bottom:16px}
+.ctrls label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;color:var(--muted);min-width:0}
+.ctrls label span.v{color:var(--fg);font-family:var(--mono);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=number],input[type=text],select,textarea{font:500 15px var(--display);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:62px;line-height:1.4}
+.btn{font:700 14px var(--display);background:var(--gold);color:#0B1F3A;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:700 13px var(--display);background:transparent;color:var(--muted);border:0;padding:8px 13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}}
+.chart{width:100%;height:auto;display:block}
+.chart .t{fill:var(--muted);font:11px var(--mono)}
+.chart .tl{fill:var(--fg);font:700 12px var(--display)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ax{stroke:var(--muted);stroke-width:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.stat small{display:block;font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.stat b{font:500 20px var(--mono);overflow-wrap:anywhere}
+.verdict{border-left:4px solid var(--gold);background:var(--bg);padding:12px 14px;border-radius:0 8px 8px 0;font-size:15px;line-height:1.55;margin-top:12px}
+.verdict.good{border-color:var(--good)}.verdict.bad{border-color:var(--bad)}.verdict.warn{border-color:var(--warn)}
+.verdict strong{font-weight:800}
+.pill{display:inline-block;font:700 11px var(--display);letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.pill.good{color:var(--good);border-color:var(--good)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+
+/* sorter */
+.mrow{display:grid;grid-template-columns:1fr 190px;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.mrow .nm{font-weight:700}
+.mrow .why{grid-column:1/-1;font-size:13.5px;color:var(--muted);display:none}
+.mrow.show .why{display:block}
+.mrow.ok select{border-color:var(--good)}.mrow.no select{border-color:var(--bad)}
+.mrow .tag{font:700 12px var(--display)}
+.mrow.ok .tag{color:var(--good)}.mrow.no .tag{color:var(--bad)}
+@media(max-width:560px){.mrow{grid-template-columns:1fr}}
+
+/* checklist */
+.chk{list-style:none;padding:0;margin:0}
+.chk li{margin:0}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;font-family:var(--body);font-size:1rem;line-height:1.5}
+.chk input{margin-top:5px;accent-color:var(--gold);width:17px;height:17px;flex:none}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:1.4em 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.95rem;line-height:1.55;min-width:0}
+.card h4{font:800 15px var(--display);margin:0 0 6px}
+pre{background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:16px;overflow-x:auto;font:400 13px/1.6 var(--mono);margin:1.2em 0;max-width:100%}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;font:700 16px var(--display)}
+details p{margin:8px 0 0;font-size:.95rem}
+.formula{font-family:var(--mono);font-size:.86em;background:var(--panel-2);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:1.2em 0;line-height:1.7}
+footer{border-top:1px solid var(--line);padding-block:32px 60px;color:var(--muted);font-size:.9rem}
+.theme{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;font:700 12px var(--display);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:8px 13px;cursor:pointer}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.prog i{transition:none}}
+
+.tog{display:inline-flex;gap:7px;align-items:center;font:700 13px var(--display);color:var(--muted);cursor:pointer}
+.tog input{accent-color:var(--gold);width:16px;height:16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font:700 12px var(--display);color:var(--muted);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:6px}
+.tw table.t td,.tw table.t th{white-space:nowrap}
+</style>
+<header class="hero gut">
+  <div class="col">
+    <div>
+      <span class="kicker">Для Аси · продуктовая аналитика</span>
+      <h1>Частотный и байесовский подходы</h1>
+      <p class="lead">Два способа думать о вероятности и о данных. Чем они отличаются, где какой лучше работает в продукте и почему байесовская идея «сжатия к среднему» (shrinkage) спасает от шумных оценок по маленьким сегментам. Тринадцать глав и одиннадцать интерактивных моделей.</p>
+      <div class="meta"><span><b>≈ 55 мин</b> чтения</span><span><b>11</b> моделей</span><span>сквозной пример: <b>конверсии в мобильной игре</b></span></div>
+    </div>
+    <svg viewBox="0 0 420 260" role="img" aria-label="Априорное распределение, данные и апостериорное распределение">
+      <line x1="30" y1="230" x2="390" y2="230" stroke="#9DB2CC" stroke-width="1.5"/>
+      <polyline points="30.0,177.6 36.0,169.2 42.0,159.9 48.0,150.0 54.0,139.4 60.0,128.2 66.0,116.7 72.0,105.0 78.0,93.2 84.0,81.6 90.0,70.4 96.0,59.8 102.0,50.0 108.0,41.3 114.0,33.9 120.0,27.9 126.0,23.6 132.0,20.9 138.0,20.0 144.0,20.9 150.0,23.6 156.0,27.9 162.0,33.9 168.0,41.3 174.0,50.0 180.0,59.8 186.0,70.4 192.0,81.6 198.0,93.2 204.0,105.0 210.0,116.7 216.0,128.2 222.0,139.4 228.0,150.0 234.0,159.9 240.0,169.2 246.0,177.6 252.0,185.3 258.0,192.2 264.0,198.3 270.0,203.6 276.0,208.3 282.0,212.2 288.0,215.6 294.0,218.4 300.0,220.8 306.0,222.7 312.0,224.3 318.0,225.6 324.0,226.6 330.0,227.4 336.0,228.0 342.0,228.5 348.0,228.9 354.0,229.2 360.0,229.4 366.0,229.6 372.0,229.7 378.0,229.8 384.0,229.8 390.0,229.9" fill="none" stroke="#9DB2CC" stroke-width="3" stroke-dasharray="7 6"/><polyline points="30.0,230.0 36.0,230.0 42.0,230.0 48.0,230.0 54.0,230.0 60.0,230.0 66.0,230.0 72.0,230.0 78.0,230.0 84.0,230.0 90.0,230.0 96.0,230.0 102.0,230.0 108.0,230.0 114.0,230.0 120.0,230.0 126.0,230.0 132.0,230.0 138.0,230.0 144.0,229.9 150.0,229.8 156.0,229.4 162.0,228.6 168.0,226.8 174.0,223.0 180.0,215.6 186.0,202.0 192.0,178.6 198.0,140.9 204.0,84.0 210.0,4.1 216.0,-100.2 222.0,-226.2 228.0,-365.5 234.0,-504.5 240.0,-626.0 246.0,-712.6 252.0,-750.7 258.0,-734.2 264.0,-665.7 270.0,-556.2 276.0,-422.0 282.0,-281.0 288.0,-148.4 294.0,-34.7 300.0,55.0 306.0,120.7 312.0,165.5 318.0,194.0 324.0,211.0 330.0,220.6 336.0,225.6 342.0,228.0 348.0,229.2 354.0,229.7 360.0,229.9 366.0,230.0 372.0,230.0 378.0,230.0 384.0,230.0 390.0,230.0" fill="none" stroke="#EAF1F8" stroke-width="2.5" opacity=".7"/><polyline points="30.0,230.0 36.0,230.0 42.0,230.0 48.0,230.0 54.0,229.9 60.0,229.9 66.0,229.7 72.0,229.5 78.0,229.1 84.0,228.3 90.0,227.1 96.0,225.0 102.0,221.6 108.0,216.3 114.0,208.4 120.0,196.8 126.0,180.3 132.0,157.7 138.0,127.7 144.0,89.2 150.0,41.5 156.0,-15.4 162.0,-80.8 168.0,-152.8 174.0,-228.5 180.0,-304.2 186.0,-375.4 192.0,-437.2 198.0,-485.1 204.0,-515.6 210.0,-526.0 216.0,-515.6 222.0,-485.1 228.0,-437.2 234.0,-375.4 240.0,-304.2 246.0,-228.5 252.0,-152.8 258.0,-80.8 264.0,-15.4 270.0,41.5 276.0,89.2 282.0,127.7 288.0,157.7 294.0,180.3 300.0,196.8 306.0,208.4 312.0,216.3 318.0,221.6 324.0,225.0 330.0,227.1 336.0,228.3 342.0,229.1 348.0,229.5 354.0,229.7 360.0,229.9 366.0,229.9 372.0,230.0 378.0,230.0 384.0,230.0 390.0,230.0" fill="none" stroke="#D4AF37" stroke-width="4"/>
+      <text x="36" y="22" fill="#9DB2CC" font-family="IBM Plex Mono,monospace" font-size="12">приор</text>
+      <text x="215" y="22" fill="#D4AF37" font-family="IBM Plex Mono,monospace" font-size="12">апостериор</text>
+    </svg>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Главы">
+  <div class="gut"><div class="nav-in" id="nav"><a class="home" href="index.html">← Карта курса</a></div></div>
+  <div class="bar"><i id="bar"></i></div>
+</nav>
+
+<main class="gut">
+<div class="col">
+
+<section class="ch" id="two" style="padding-top:36px">
+  <div class="ch-h"><span class="ch-n">Глава 1</span><h2>Два смысла слова «вероятность»</h2></div>
+  <p>Команда запустила новую механику. На 200 игроках она показала конверсию 9%, при текущих 6%. Вопросы, которые тут же задают продакт и аналитик, звучат по-разному.</p>
+  <ul class="plain">
+    <li>«Если бы мы повторили этот эксперимент много раз, как часто мы видели бы такой результат при отсутствии эффекта?»</li>
+    <li>«Какова вероятность, что новая механика на самом деле лучше старой?»</li>
+  </ul>
+  <p>Это два разных вопроса, и они опираются на два разных понимания вероятности.</p>
+  <div class="cards">
+    <div class="card"><h4>Частотная (frequentist)</h4>Вероятность — это предел относительной частоты события при бесконечном числе повторений. Неизвестный параметр (например, истинная конверсия) — фиксированное число. Случайны только данные: другая выборка дала бы другие цифры.</div>
+    <div class="card"><h4>Байесовская (Bayesian)</h4>Вероятность — степень уверенности в утверждении при имеющейся информации. Истинная конверсия тоже описывается распределением: до данных у нас есть представление о ней, после данных оно обновляется.</div>
+  </div>
+  <p>Оба подхода строгие и используют одну и ту же математику вероятности. Отличается то, что именно считают случайным и на какой вопрос отвечают. Частотный подход напрямую не может сказать «вероятность того, что B лучше A, равна 94%», потому что в его языке истинная разница не случайная величина: она либо больше нуля, либо нет. Байесовский подход отвечает на этот вопрос прямо.</p>
+  <div class="example"><span class="kicker">Сквозной пример</span>
+    Мобильная игра. Команда проверяет новые экраны, офферы и креативы по конверсии в первую покупку. Данных то много (общий трафик), то мало (отдельная страна, редкий сегмент, новый оффер за первый день). Именно разница в количестве данных чаще всего решает, какой подход удобнее.
+  </div>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 1. Частотная вероятность как предел частоты</div>
+    <div class="lab-b">
+      <p style="font:15px/1.5 var(--body);margin-bottom:12px">Настоящая конверсия фиксирована. Мы смотрим на последовательности игроков и считаем долю купивших. В начале доля скачет, но потом сходится к истинному значению. Воронка показывает типичный разброс при данном числе игроков.</p>
+      <div class="ctrls"><label>Настоящая конверсия <span class="v" id="m1-p-v"></span><input type="range" id="m1-p" min="0.02" max="0.5" step="0.01" value="0.1"></label></div>
+      <div class="row"><button type="button" class="btn" id="m1-run">Запустить 8 новых последовательностей</button></div>
+      <svg class="chart" id="m1-chart" viewBox="0 0 720 300" role="img" aria-label="Сходимость доли конверсий"></svg>
+      <div class="stats" id="m1-stats"></div>
+      <div class="verdict" id="m1-note"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="freq">
+  <div class="ch-h"><span class="ch-n">Глава 2</span><h2>Частотный подход: что он говорит и чего не говорит</h2></div>
+  <p>Основные инструменты частотной статистики — p-value, доверительный интервал и проверка гипотез. Мы разбирали их в лонгриде про A/B-тесты. Здесь важно понять, что они означают.</p>
+  <ul class="plain">
+    <li><b>p-value</b> — вероятность увидеть данные не менее экстремальные, чем наши, <b>если нулевая гипотеза верна</b>. Это не вероятность того, что гипотеза верна.</li>
+    <li><b>95% доверительный интервал</b> — результат процедуры, которая при многократном повторении накрывает истинное значение в 95% случаев. Про конкретный полученный интервал нельзя сказать «параметр лежит в нём с вероятностью 95%»: параметр либо лежит в нём, либо нет.</li>
+    <li><b>Ошибки первого и второго рода</b> — гарантии на долгую серию экспериментов: α (ложная тревога) и β (пропуск эффекта).</li>
+  </ul>
+  <p>Главная сила подхода в этих гарантиях. Если заранее зафиксировать план (выборку, метрику, правило остановки), то при многократном применении процедуры доля ложных побед не превысит α. Для компаний, где решения принимаются сотни раз в год, это удобная защита от самообмана.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 2. Что означает «95%» у доверительного интервала</div>
+    <div class="lab-b">
+      <p style="font:15px/1.5 var(--body);margin-bottom:12px">Мы повторили один и тот же эксперимент 50 раз. Для каждого посчитан 95% интервал. Вертикальная линия — настоящая конверсия, которую мы знаем, потому что сами её задали.</p>
+      <div class="ctrls">
+        <label>Игроков в каждом эксперименте <span class="v" id="m2-n-v"></span><input type="range" id="m2-n" min="20" max="1000" step="10" value="100"></label>
+        <label>Настоящая конверсия <span class="v" id="m2-p-v"></span><input type="range" id="m2-p" min="0.01" max="0.5" step="0.01" value="0.05"></label>
+      </div>
+      <div class="row"><div class="seg" role="group" aria-label="Метод"><button type="button" data-m2="0" aria-pressed="false">Простой (Вальд)</button><button type="button" data-m2="1" aria-pressed="true">Уилсон</button></div><button type="button" class="btn" id="m2-run">Повторить 50 раз</button></div>
+      <svg class="chart" id="m2-chart" viewBox="0 0 720 330" role="img" aria-label="50 доверительных интервалов"></svg>
+      <div class="stats" id="m2-stats"></div>
+      <div class="verdict" id="m2-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Частотные методы не говорят о гипотезе.</b> Они говорят о процедуре: «если мы будем так поступать много раз, то будем ошибаться не чаще, чем в α случаев». Это честно, но не отвечает на вопрос, который чаще всего задаёт продукт: «какова вероятность, что вариант B лучше?».</div>
+</section>
+
+<section class="ch" id="bayes">
+  <div class="ch-h"><span class="ch-n">Глава 3</span><h2>Теорема Байеса: обновляем уверенность</h2></div>
+  <p>Теорема Байеса связывает три величины. Приор — то, что мы думали до данных. Правдоподобие — насколько ожидаемы наши данные при каждом возможном значении параметра. Апостериор — обновлённая уверенность.</p>
+  <div class="formula">P(гипотеза | данные) = P(данные | гипотеза) · P(гипотеза) / P(данные)<br>апостериор ∝ правдоподобие × приор</div>
+  <p>Самый наглядный пример в продукте — антифрод. Алгоритм помечает игрока как мошенника. Он хороший: ловит 95% мошенников, а нормальных игроков ошибочно помечает в 5% случаев. Какова вероятность, что помеченный игрок действительно мошенник? Многие отвечают «95%». Но ответ зависит от того, как часто мошенники встречаются вообще, то есть от приора.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 3. Тысяча игроков и один флаг антифрода</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Доля мошенников <span class="v" id="m3-pr-v"></span><input type="range" id="m3-pr" min="0.1" max="30" step="0.1" value="2"></label>
+        <label>Чувствительность (ловит мошенников) <span class="v" id="m3-se-v"></span><input type="range" id="m3-se" min="50" max="99" step="1" value="95"></label>
+        <label>Ложные срабатывания (на честных) <span class="v" id="m3-fp-v"></span><input type="range" id="m3-fp" min="0.5" max="20" step="0.5" value="5"></label>
+      </div>
+      <div class="legend"><span><i style="background:var(--b)"></i>мошенник, помечен</span><span><i style="background:transparent;border:2px solid var(--b)"></i>мошенник, пропущен</span><span><i style="background:var(--bad)"></i>честный, помечен зря</span><span><i style="background:var(--line)"></i>честный, не помечен</span></div>
+      <svg class="chart" id="m3-chart" viewBox="0 0 720 316" role="img" aria-label="Тысяча игроков по группам"></svg>
+      <div class="stats" id="m3-stats"></div>
+      <div class="verdict" id="m3-note"></div>
+    </div>
+  </div>
+  <p>Эта логика встречается постоянно: вероятность того, что результат теста «настоящий», зависит от того, насколько правдоподобна сама гипотеза до теста. Если вы проверяете сотню случайных идей и лишь у нескольких есть шанс на эффект, то часть «значимых» результатов будет ложной, и частотный p-value этого не учитывает.</p>
+</section>
+
+<section class="ch" id="beta">
+  <div class="ch-h"><span class="ch-n">Глава 4</span><h2>Бета-биномиальная модель: обновляем конверсию</h2></div>
+  <p>Рабочая лошадка байесовской аналитики конверсий — бета-распределение. Конверсия лежит между 0 и 1, и бета-распределение Beta(α, β) как раз описывает такие величины. Для данных «k покупок из n игроков» обновление выглядит очень просто:</p>
+  <div class="formula">приор:      конверсия ~ Beta(α, β)<br>данные:     k покупок из n игроков<br>апостериор: конверсия ~ Beta(α + k, β + n − k)<br>среднее апостериора = (α + k) / (α + β + n)</div>
+  <p>Параметры приора читаются как «воображаемые» наблюдения: α покупок и β непокупок, которые мы уже видели до эксперимента. Сумма m = α + β показывает силу приора: Beta(2, 18) похож на «20 прошлых игроков, 2 из них купили», то есть слабое убеждение со средним 10%. Beta(100, 900) значит «1000 прошлых игроков», то есть очень уверенное убеждение.</p>
+  <p>Среднее апостериора является взвешенной смесью приора и данных. Вес приора равен m / (m + n): чем больше данных, тем меньше они зависят от приора. Это же будет основой shrinkage ниже.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 4. Приор плюс данные дают апостериор</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Приор: средняя конверсия <span class="v" id="m4-pm-v"></span><input type="range" id="m4-pm" min="0.02" max="0.4" step="0.01" value="0.1"></label>
+        <label>Приор: сила m (воображаемые игроки) <span class="v" id="m4-ps-v"></span><input type="range" id="m4-ps" min="2" max="400" step="2" value="30"></label>
+        <label>Данные: игроков n <span class="v" id="m4-n-v"></span><input type="range" id="m4-n" min="0" max="1000" step="10" value="60"></label>
+        <label>Данные: покупок k <span class="v" id="m4-k-v"></span><input type="range" id="m4-k" min="0" max="60" step="1" value="9"></label>
+        <label>Порог для вопроса «P(конверсия &gt; порога)» <span class="v" id="m4-t-v"></span><input type="range" id="m4-t" min="0.02" max="0.4" step="0.01" value="0.1"></label>
+      </div>
+      <div class="legend"><span><i style="background:var(--a)"></i>приор</span><span><i style="background:var(--muted)"></i>правдоподобие (данные)</span><span><i style="background:var(--b)"></i>апостериор</span></div>
+      <svg class="chart" id="m4-chart" viewBox="0 0 720 300" role="img" aria-label="Приор, правдоподобие и апостериор"></svg>
+      <div class="stats" id="m4-stats"></div>
+      <div class="verdict" id="m4-note"></div>
+    </div>
+  </div>
+  <h3>Интервал доверия и интервал правдоподобия</h3>
+  <p>Байесовский аналог доверительного интервала называется <b>достоверным интервалом</b> (credible interval). 95% достоверный интервал — диапазон, в который истинная конверсия попадает с вероятностью 95% <b>при заданных данных и приоре</b>. Это именно то прямое утверждение, которое хочет услышать продукт, а в частотном подходе так про конкретный интервал говорить нельзя. Если приор слабый, а данных много, оба интервала практически совпадают: различие становится содержательным только на небольших выборках.</p>
+</section>
+
+<section class="ch" id="prior">
+  <div class="ch-h"><span class="ch-n">Глава 5</span><h2>Откуда берётся приор и насколько он опасен</h2></div>
+  <p>Главное возражение против байесовского подхода звучит так: «приор субъективен». Это справедливо, но в продуктовой работе приор можно строить честно и проверяемо.</p>
+  <ul class="plain">
+    <li><b>Плоский (неинформативный).</b> Beta(1, 1) говорит: «до данных любая конверсия от 0 до 100% одинаково возможна». Редко реалистично, зато нейтрально.</li>
+    <li><b>Слабоинформативный.</b> Задаёт разумные границы: конверсия в первую покупку не бывает 70%. Мягко отсекает абсурд и стабилизирует оценки на малых выборках.</li>
+    <li><b>Информативный из истории.</b> Распределение результатов прошлых экспериментов или соседних сегментов. Самый мощный и самый опасный: если прошлое не похоже на настоящее, приор тянет оценку в неверную сторону.</li>
+  </ul>
+  <p>Правило надёжности: сделай <b>анализ чувствительности</b>. Посчитай результат с несколькими разумными приорами. Если вывод не меняется, приор не важен. Если меняется, то данных пока недостаточно, и честнее так и сказать.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 5. Три приора на одних данных</div>
+    <div class="lab-b">
+      <p style="font:15px/1.5 var(--body);margin-bottom:12px">Исторически конверсия оффера около 10%, а в новом тесте мы видим 15%. Как разные приоры справятся с этим расхождением?</p>
+      <div class="ctrls">
+        <label>Игроков в данных n <span class="v" id="m5-n-v"></span><input type="range" id="m5-n" min="10" max="3000" step="10" value="100"></label>
+        <label>Наблюдаемая конверсия <span class="v" id="m5-r-v"></span><input type="range" id="m5-r" min="0.02" max="0.4" step="0.01" value="0.15"></label>
+      </div>
+      <div class="legend"><span><i style="background:var(--a)"></i>плоский Beta(1, 1)</span><span><i style="background:var(--b)"></i>слабый, 10% и m = 20</span><span><i style="background:var(--bad)"></i>сильный, 10% и m = 400</span></div>
+      <svg class="chart" id="m5-chart" viewBox="0 0 720 280" role="img" aria-label="Апостериоры при разных приорах"></svg>
+      <div class="tw" id="m5-t"></div>
+      <div class="verdict" id="m5-note"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="ab">
+  <div class="ch-h"><span class="ch-n">Глава 6</span><h2>Байесовский A/B-тест</h2></div>
+  <p>В байесовском A/B-тесте у каждой группы свой апостериор конверсии. Из них можно напрямую получить то, что нужно для решения.</p>
+  <ul class="plain">
+    <li><b>P(B лучше A)</b> — вероятность, что настоящая конверсия B выше, чем у A.</li>
+    <li><b>Распределение прироста</b> — какой относительный прирост правдоподобен и в каком диапазоне.</li>
+    <li><b>Ожидаемые потери</b> (expected loss) — сколько в среднем мы теряем в конверсии, если выберем вариант и окажемся неправы. Это мера риска, которую частотный p-value не даёт.</li>
+  </ul>
+  <p>Решение формулируют через пороги: «раскатываем B, если вероятность превосходства выше 95% и ожидаемые потери меньше 0,05 п.п.». Такие пороги выбирает бизнес, исходя из цены ошибки. Сравнивать вероятности удобно методом Монте-Карло: берём много случайных значений из апостериоров A и B и смотрим, как часто B больше.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 6. Частотный и байесовский вывод на одном тесте</div>
+    <div class="lab-b">
+      <div class="row"><span style="font-weight:700;color:var(--muted)">Примеры:</span><div class="seg" role="group" aria-label="Примеры"><button type="button" data-m6="0" aria-pressed="true">Явная победа</button><button type="button" data-m6="1" aria-pressed="false">Нет различий</button><button type="button" data-m6="2" aria-pressed="false">Мало данных</button></div></div>
+      <div class="ctrls">
+        <label>A: игроков<input type="number" id="m6-na" min="1"></label>
+        <label>A: покупок<input type="number" id="m6-ca" min="0"></label>
+        <label>B: игроков<input type="number" id="m6-nb" min="1"></label>
+        <label>B: покупок<input type="number" id="m6-cb" min="0"></label>
+        <label>Приор<select id="m6-pr"><option value="flat">Плоский Beta(1, 1)</option><option value="weak" selected>Слабый (m = 20)</option></select></label>
+      </div>
+      <div class="ctrls">
+        <label>Порог вероятности превосходства <span class="v" id="m6-tp-v"></span><input type="range" id="m6-tp" min="0.8" max="0.999" step="0.001" value="0.95"></label>
+        <label>Порог ожидаемых потерь, п.п. <span class="v" id="m6-tl-v"></span><input type="range" id="m6-tl" min="0.01" max="0.5" step="0.01" value="0.05"></label>
+      </div>
+      <h3 style="font-size:1rem;margin:10px 0 6px">Частотный ответ</h3>
+      <div class="stats" id="m6-f"></div>
+      <h3 style="font-size:1rem;margin:10px 0 6px">Байесовский ответ</h3>
+      <div class="stats" id="m6-b"></div>
+      <svg class="chart" id="m6-chart" viewBox="0 0 720 230" role="img" aria-label="Апостериорное распределение относительного прироста"></svg>
+      <div class="verdict" id="m6-note"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="stop">
+  <div class="ch-h"><span class="ch-n">Глава 7</span><h2>Остановка теста: Байес не отменяет дисциплину</h2></div>
+  <p>Часто говорят, что в байесовском подходе можно смотреть на данные сколько угодно и останавливаться, когда захочется. Это верно в узком смысле: апостериор после каждого наблюдения корректно описывает вашу уверенность, и от того, когда вы остановились, он не меняется. Но на практике мы обычно останавливаемся по правилу «как только P(B &gt; A) превысила 95%», а такое правило имеет частотные последствия: у серии экспериментов растёт доля ложных побед.</p>
+  <p>Проверь сам. Мы запускаем A/A-тесты (разницы нет) и после каждого просмотра проверяем два правила: частотное «|z| &gt; 1,96» и байесовское «P(B лучше A) &gt; порога».</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 7. Ложные победы при многократных просмотрах</div>
+    <div class="lab-b">
+      <div class="ctrls"><label>Порог P(B лучше A) <span class="v" id="m7-t-v"></span><input type="range" id="m7-t" min="0.9" max="0.999" step="0.001" value="0.95"></label>
+      <div style="display:flex;align-items:flex-end"><button type="button" class="btn" id="m7-run">Перезапустить 2000 тестов</button></div></div>
+      <div class="legend"><span><i style="background:var(--a)"></i>частотное правило |z| &gt; 1,96</span><span><i style="background:var(--b)"></i>байесовское правило P &gt; порога</span></div>
+      <svg class="chart" id="m7-chart" viewBox="0 0 720 300" role="img" aria-label="Доля ложных побед при разном числе просмотров"></svg>
+      <div class="stats" id="m7-stats"></div>
+      <div class="verdict" id="m7-note"></div>
+    </div>
+  </div>
+  <p>Вывод не в том, что байесовский подход плохой. Просто порог 95% для вероятности превосходства не означает 5% ложных побед, пока вы смотрите много раз. Если для вашей организации важна контролируемая доля ошибок, пороги калибруют симуляциями, а в качестве правила используют ожидаемые потери: они мягче относятся к раннему решению, когда ошибка ничего не стоит.</p>
+</section>
+
+<section class="ch" id="shrink">
+  <div class="ch-h"><span class="ch-n">Глава 8</span><h2>Shrinkage: сжимаем шумные оценки к среднему</h2></div>
+  <p>Теперь самая практичная идея байесовского мышления. В продукте мы постоянно оцениваем много похожих величин: конверсию по 40 странам, ARPU по 100 каналам, эффект по 30 креативам, ретеншн по десяткам версий приложения. Часть этих групп содержит мало данных, и их сырые оценки очень шумные.</p>
+  <p>Игрок из страны, где было 20 установок и 3 покупки, не обязан иметь конверсию 15%. Скорее всего, настоящая конверсия там ближе к общей по продукту, а 15% получилось из-за небольшой выборки. Разумно оценивать такую группу не по её собственной доле, а по смеси собственной доли и общего среднего.</p>
+  <div class="formula">оценка группы = w · (своя доля) + (1 − w) · (общее среднее)<br>w = n / (n + m)</div>
+  <p>Чем больше данных в группе (n), тем больше вес собственной доли. Число m — сила приора, а на языке shrinkage показывает, как сильно оценки «сжимаются». Эта формула совпадает со средним апостериора в бета-биномиальной модели, где приором служит общее распределение конверсий по всем группам. Такой подход называется <b>частичным объединением</b> (partial pooling) или иерархической моделью.</p>
+  <div class="cards">
+    <div class="card"><h4>Без объединения (m = 0)</h4>Каждая группа сама по себе. Оценки несмещённые, но у маленьких групп очень шумные.</div>
+    <div class="card"><h4>Полное объединение (m → ∞)</h4>Все группы получают общее среднее. Оценки стабильны, но различия между группами теряются.</div>
+    <div class="card"><h4>Частичное объединение</h4>Золотая середина: большие группы почти не меняются, маленькие подтягиваются к среднему. Ошибка в среднем меньше, чем у обеих крайностей.</div>
+  </div>
+  <p>Это старая идея: парадокс Штейна (1956 год) показал, что при трёх и более оценках сжатие к общему среднему уменьшает суммарную ошибку, даже если группы никак не связаны. Эмпирический байесовский подход (Эфрон и Моррис) применял это к бейсбольным данным, когда игроки в начале сезона имели 40% результативности по паре ударов.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 8. Сорок стран, одни и те же данные, разная сила сжатия</div>
+    <div class="lab-b">
+      <p style="font:15px/1.5 var(--body);margin-bottom:12px">Конверсия в 40 странах. Настоящие значения нам известны (мы сами их сгенерировали), поэтому можно проверить, чьи оценки точнее. Страны упорядочены по числу игроков: слева самые маленькие.</p>
+      <div class="ctrls"><label>Сила сжатия m (воображаемые игроки) <span class="v" id="m8-m-v"></span><input type="range" id="m8-m" min="0" max="800" step="5" value="0"></label></div>
+      <div class="row"><button type="button" class="btn" id="m8-eb">Подобрать m по данным</button><label class="tog"><input type="checkbox" id="m8-tr" checked> показывать настоящие значения</label></div>
+      <div class="legend"><span><i style="background:transparent;border:2px solid var(--fg)"></i>настоящая</span><span><i style="background:var(--bad)"></i>сырая оценка</span><span><i style="background:var(--b)"></i>после сжатия</span></div>
+      <svg class="chart" id="m8-chart" viewBox="0 0 720 340" role="img" aria-label="Сырые и сжатые оценки конверсии по странам"></svg>
+      <div class="stats" id="m8-stats"></div>
+      <div class="verdict" id="m8-note"></div>
+    </div>
+  </div>
+  <p>Параметр m можно подобрать по самим данным. Это называется эмпирическим байесовским подходом: m выбирается так, чтобы распределение конверсий по группам лучше всего соответствовало наблюдаемому разбросу. Полностью байесовский вариант ставит приор и на m, и на общее среднее (иерархическая модель в PyMC, Stan или brms), и учитывает неопределённость в самом m.</p>
+</section>
+
+<section class="ch" id="curse">
+  <div class="ch-h"><span class="ch-n">Глава 9</span><h2>Проклятие победителя</h2></div>
+  <p>Теперь возьмём 30 вариантов креатива. Все они на самом деле примерно одинаковые, у части эффект чуть выше, у части чуть ниже. Мы берём лучший по наблюдаемой конверсии и объявляем его победителем. Что будет, когда мы раскатаем его на весь трафик?</p>
+  <p>Обычно результат разочаровывает. Среди многих вариантов самым «лучшим» по наблюдениям чаще оказывается тот, кому повезло с шумом. Выбирая максимум, мы выбираем и положительный шум. Это <b>проклятие победителя</b> (winner's curse), вариант регрессии к среднему. Оно есть и в экспериментах с множеством вариантов, и в рейтингах сегментов, и в поиске «самого прибыльного канала».</p>
+  <p>Shrinkage лечит эту проблему: оценка победителя сжимается к общему среднему, и ожидание становится честнее.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 9. Лучший из многих: насколько он на самом деле хорош</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Число вариантов <span class="v" id="m9-k-v"></span><input type="range" id="m9-k" min="3" max="100" step="1" value="30"></label>
+        <label>Игроков на вариант <span class="v" id="m9-n-v"></span><input type="range" id="m9-n" min="100" max="5000" step="100" value="800"></label>
+        <label>Настоящий разброс эффектов, п.п. <span class="v" id="m9-t-v"></span><input type="range" id="m9-t" min="0" max="2" step="0.1" value="0.3"></label>
+      </div>
+      <div class="row"><button type="button" class="btn" id="m9-run">Новый эксперимент</button></div>
+      <div class="legend"><span><i style="background:var(--a)"></i>варианты</span><span><i style="background:var(--b)"></i>победитель по наблюдению</span><span><i style="background:var(--good)"></i>после сжатия</span></div>
+      <svg class="chart" id="m9-chart" viewBox="0 0 720 340" role="img" aria-label="Наблюдаемые и настоящие эффекты вариантов"></svg>
+      <div class="stats" id="m9-stats"></div>
+      <div class="verdict" id="m9-note"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="seg">
+  <div class="ch-h"><span class="ch-n">Глава 10</span><h2>Сегменты A/B-теста: «эффект есть только у…»</h2></div>
+  <p>Классическая ситуация: общий эффект теста слабый, но аналитик разрезал данные по десяти странам и обнаружил, что «в двух из них эффект значимый». Идея заманчивая, но десять проверок означают десять шансов на ложную находку, а размеры сегментов разные, поэтому у маленьких сырые оценки особенно шумные.</p>
+  <p>Иерархическая модель отвечает на вопрос иначе: «насколько эффекты в сегментах действительно различаются, и что из наблюдаемого разброса является шумом?». Оценка разброса между сегментами (τ) определяет силу сжатия. Если по данным видно, что истинных различий мало, все сегменты подтягиваются к общему эффекту, и случайные «победы» исчезают. Если различия реальные, сжатие слабое.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 10. Эффект теста по десяти странам</div>
+    <div class="lab-b">
+      <div class="ctrls"><label>Настоящий разброс эффектов между странами τ, п.п. <span class="v" id="m10-t-v"></span><input type="range" id="m10-t" min="0" max="1.5" step="0.05" value="0"></label></div>
+      <div class="legend"><span><i style="background:var(--bad)"></i>сырой интервал</span><span><i style="background:var(--b)"></i>после сжатия</span></div>
+      <svg class="chart" id="m10-chart" viewBox="0 0 720 380" role="img" aria-label="Эффект теста по странам: сырые и сжатые интервалы"></svg>
+      <div class="stats" id="m10-stats"></div>
+      <div class="verdict" id="m10-note"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="choose">
+  <div class="ch-h"><span class="ch-n">Глава 11</span><h2>Какой подход выбрать</h2></div>
+  <p>Универсального ответа нет. Хорошие аналитики используют оба подхода и выбирают по задаче.</p>
+  <div class="tw"><table class="t"><thead><tr><th>Вопрос</th><th>Частотный</th><th>Байесовский</th></tr></thead><tbody>
+    <tr><td>Что такое параметр</td><td>Фиксированное неизвестное число</td><td>Случайная величина с распределением</td></tr>
+    <tr><td>Результат</td><td>p-value, доверительный интервал, решение «значимо / нет»</td><td>Апостериорное распределение, P(B лучше A), ожидаемые потери</td></tr>
+    <tr><td>Гарантии</td><td>Контроль доли ошибок при повторении процедуры</td><td>Согласованность с вашими убеждениями и данными; ошибки надо проверять отдельно</td></tr>
+    <tr><td>Малые выборки и сегменты</td><td>Шумные оценки, нужны поправки</td><td>Сжатие к среднему, устойчивые оценки</td></tr>
+    <tr><td>Прошлая информация</td><td>Используется неформально</td><td>Входит в модель через приор</td></tr>
+    <tr><td>Объяснение команде</td><td>Привычно, но p-value трудно понять</td><td>Интуитивно («вероятность 92%»), но нужно объяснять приор</td></tr>
+    <tr><td>Вычисления</td><td>Формулы, быстро</td><td>Для простых моделей формулы, для сложных MCMC</td></tr>
+  </tbody></table></div>
+  <div class="cards">
+    <div class="card"><h4>Частотный подход подходит</h4>Крупные выборки, один главный вопрос, заранее зафиксированный протокол, нужна отчётность и жёсткий контроль ложных побед, нет надёжной истории для приора.</div>
+    <div class="card"><h4>Байесовский подход подходит</h4>Малые выборки и много сегментов, есть история похожих экспериментов, решение зависит от стоимости ошибки (ожидаемые потери), нужно ответить «какова вероятность, что B лучше».</div>
+  </div>
+  <p>В крупных выборках оба подхода дают почти одинаковые числа, поэтому выбор становится вопросом языка и привычек команды. Разница видна там, где данных мало, групп много или решение зависит от риска. Хорошая практика: считать основную метрику привычным способом и добавлять байесовский слой для сегментов и для решений под риском.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 11. Подсказка выбора подхода</div>
+    <div class="lab-b">
+      <p style="font:15px/1.5 var(--body);margin-bottom:12px">Опиши задачу, и мы покажем, какой подход ближе. Ответ — ориентир для разговора, а не приговор.</p>
+      <div class="ctrls">
+        <label>Данных в каждой группе<select id="m11-q1"><option value="big">Много (десятки тысяч)</option><option value="small">Мало (сотни)</option></select></label>
+        <label>Сколько групп и сегментов сравниваем<select id="m11-q2"><option value="few">Одну-две</option><option value="many">Много (10 и больше)</option></select></label>
+        <label>История похожих экспериментов<select id="m11-q3"><option value="no">Нет надёжной</option><option value="yes">Есть, и она релевантна</option></select></label>
+        <label>Что нужно получить<select id="m11-q4"><option value="sig">«Значимо или нет» по протоколу</option><option value="risk">Вероятность и риск ошибки</option></select></label>
+        <label>Нужен контроль доли ложных побед<select id="m11-q5"><option value="strict">Да, строгий (отчёт, регуляторы, партнёры)</option><option value="soft">Нет, важнее скорость и польза</option></select></label>
+        <label>Команда готова объяснять приор<select id="m11-q6"><option value="yes">Да</option><option value="no">Нет</option></select></label>
+      </div>
+      <div class="stats" id="m11-s"></div>
+      <svg class="chart" id="m11-chart" viewBox="0 0 720 90" role="img" aria-label="Баллы за подходы"></svg>
+      <div class="verdict" id="m11-note"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="tools">
+  <div class="ch-h"><span class="ch-n">Глава 12</span><h2>Как посчитать самим</h2></div>
+  <p>Для бета-биномиальной модели хватает Google Sheets. Пусть в ячейках лежат приор (α, β) и данные (k покупок, n игроков). Тогда апостериор и всё нужное считаются в несколько формул.</p>
+  <pre>a_post = a_prior + k
+b_post = b_prior + n - k
+среднее апостериора       =  a_post / (a_post + b_post)
+95% достоверный интервал  =  BETA.INV(0,025; a_post; b_post)  …  BETA.INV(0,975; a_post; b_post)
+P(конверсия &lt; порога)     =  BETA.DIST(порог; a_post; b_post; TRUE)
+shrinkage по группам      =  (k + m * p0) / (n + m)      -- p0 = общая конверсия, m = сила сжатия</pre>
+  <p>Сжатие по сегментам в SQL — одна формула поверх таблицы статистик:</p>
+  <pre>WITH g AS (
+  SELECT SUM(conversions) * 1.0 / SUM(users) AS p0
+  FROM   segment_stats
+)
+SELECT s.segment,
+       s.users,
+       s.conversions * 1.0 / s.users                         AS raw_cr,
+       (s.conversions + 100 * g.p0) / (s.users + 100.0)      AS shrunk_cr   -- m = 100
+FROM   segment_stats s CROSS JOIN g
+ORDER  BY shrunk_cr DESC;</pre>
+  <p>Байесовский A/B-тест и подбор силы сжатия по данным в Python:</p>
+  <pre>import numpy as np
+from scipy import stats
+from scipy.special import betaln
+
+# --- байесовский A/B ---
+rng = np.random.default_rng(1)
+a = stats.beta(1 + 1000, 1 + 10000 - 1000).rvs(100_000, random_state=rng)
+b = stats.beta(1 + 1100, 1 + 10000 - 1100).rvs(100_000, random_state=rng)
+print("P(B > A)       =", (b &gt; a).mean())
+print("ожидаемые потери при выборе B =", np.maximum(a - b, 0).mean())
+print("95% интервал относительного прироста:", np.percentile(b / a - 1, [2.5, 97.5]))
+
+# --- эмпирический байес: подбираем m по данным сегментов ---
+def neg_loglik(m, k, n, p0):
+    a0, b0 = m * p0, m * (1 - p0)
+    return -np.sum(betaln(k + a0, n - k + b0) - betaln(a0, b0))
+
+k = np.array([3, 18, 45, 12]); n = np.array([20, 150, 400, 90])
+p0 = k.sum() / n.sum()
+grid = np.logspace(0, 3.5, 200)
+m_hat = grid[np.argmin([neg_loglik(m, k, n, p0) for m in grid])]
+shrunk = (k + m_hat * p0) / (n + m_hat)</pre>
+  <p>Для полноценных иерархических моделей (с неопределённостью в m и в общем среднем) используют PyMC, Stan или R-пакет brms:</p>
+  <pre>import pymc as pm
+with pm.Model():
+    mu  = pm.Beta("mu", 1, 1)                  # общая конверсия
+    m   = pm.Gamma("m", 2, 0.02)               # сила сжатия
+    p   = pm.Beta("p", mu * m, (1 - mu) * m, shape=len(n))
+    pm.Binomial("obs", n=n, p=p, observed=k)
+    idata = pm.sample(2000, tune=1000)</pre>
+</section>
+
+<section class="ch" id="checklist">
+  <div class="ch-h"><span class="ch-n">Глава 13</span><h2>Чек-лист, мифы и словарь</h2></div>
+  <div class="lab">
+    <div class="lab-h"><i></i>Чек-лист выбора и применения подхода</div>
+    <div class="lab-b">
+      <div class="prog"><i id="k-prog"></i></div>
+      <div id="k-count" style="font-weight:700;margin-bottom:8px"></div>
+      <div id="k-list"></div>
+    </div>
+  </div>
+  <h3>Шесть мифов</h3>
+  <div class="cards">
+    <div class="card"><h4>«p = 0,03 значит, что гипотеза верна с вероятностью 97%»</h4>Нет. P-value считается при условии, что нулевая гипотеза верна. Вероятность гипотезы требует приора, то есть байесовского вывода.</div>
+    <div class="card"><h4>«Байес всегда лучше»</h4>Нет. На больших выборках результаты почти совпадают, а байесовский вывод зависит от приора и не гарантирует долю ложных побед сам по себе.</div>
+    <div class="card"><h4>«Приор — это произвольное мнение»</h4>Приор можно строить по истории экспериментов и проверять анализом чувствительности. Скрыть допущение нельзя в обоих подходах: частотный тоже допускает модель.</div>
+    <div class="card"><h4>«С Байесом можно смотреть на данные постоянно»</h4>Апостериор корректен всегда, но правило «стоп при P &gt; 95%» накапливает ложные победы. Калибруй пороги симуляцией.</div>
+    <div class="card"><h4>«Shrinkage искажает данные»</h4>Он смещает оценки к среднему, но в сумме уменьшает ошибку, особенно у маленьких групп. Большие группы почти не меняются.</div>
+    <div class="card"><h4>«Лучший вариант из многих — это то, что мы получим»</h4>Из-за проклятия победителя ожидаемый эффект ниже наблюдаемого. Сжимай оценки или проверяй победителя повторным тестом.</div>
+  </div>
+  <h3>Словарь</h3>
+  <div>
+    <details><summary>Приор (prior)</summary><p>Распределение параметра до учёта данных. В модели конверсий часто задаётся бета-распределением.</p></details>
+    <details><summary>Правдоподобие (likelihood)</summary><p>Насколько вероятны наблюдённые данные при каждом возможном значении параметра.</p></details>
+    <details><summary>Апостериор (posterior)</summary><p>Распределение параметра после учёта данных: приор, умноженный на правдоподобие и нормированный.</p></details>
+    <details><summary>Достоверный интервал</summary><p>Диапазон, в который параметр попадает с заданной вероятностью при данных и приоре. Не путать с доверительным интервалом.</p></details>
+    <details><summary>Бета-распределение</summary><p>Семейство распределений на отрезке [0; 1], удобное для долей и конверсий. Сопряжено с биномиальной моделью.</p></details>
+    <details><summary>Ожидаемые потери</summary><p>Средняя величина, которую мы теряем в метрике, если выберем вариант и окажемся неправы.</p></details>
+    <details><summary>Shrinkage и частичное объединение</summary><p>Подтягивание оценок групп к общему среднему тем сильнее, чем меньше данных в группе. Уменьшает шум в малых сегментах.</p></details>
+    <details><summary>Эмпирический байес</summary><p>Приор подбирается по самим данным всех групп, а не задаётся заранее.</p></details>
+    <details><summary>Иерархическая модель</summary><p>Модель, где параметры групп сами имеют общее распределение, параметры которого тоже оцениваются.</p></details>
+    <details><summary>Проклятие победителя</summary><p>Завышенная оценка эффекта у лучшего из многих вариантов, потому что при отборе максимума отбирается и положительный шум.</p></details>
+    <details><summary>Регрессия к среднему</summary><p>Экстремальные наблюдения при повторном измерении в среднем оказываются ближе к общему среднему.</p></details>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer class="gut"><div class="col">Материал подготовлен для Аси. Все модели работают прямо в браузере, а данные в них учебные (сгенерированы). Модели 1, 2 и 9 при перезапуске дают слегка разные числа: так выглядит случайность выборки. <a href="index.html">Вернуться к карте курса</a>.</div></footer>
+
+<button type="button" class="theme" id="theme" aria-label="Переключить тему">Тема</button>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const fmt=(x,d=2)=>Number(x).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtInt=x=>Math.round(x).toLocaleString('ru-RU');
+const pct=(x,d=1)=>fmt(x*100,d)+'%';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fmtA=v=>String(+Number(v).toFixed(2)).replace('.',',');
+const sgn=(x,d=2)=>(x>=0?'+':'−')+fmt(Math.abs(x),d);
+const fmtP=p=>p<0.0001?'< 0,0001':fmt(p,4);
+
+/* ---------- математика ---------- */
+function erfc(x){const z=Math.abs(x),t=1/(1+0.5*z);
+  const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));
+  return x>=0?r:2-r;}
+const Phi=x=>0.5*erfc(-x/Math.SQRT2);
+const phi=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+const pNorm=z=>erfc(Math.abs(z)/Math.SQRT2);
+const sig=x=>1/(1+Math.exp(-clamp(x,-40,40)));
+function rng(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function uniforms(seed,n){const r=rng(seed);return Array.from({length:n},()=>r());}
+function normals(seed,n){const r=rng(seed);const o=[];for(let i=0;i<n;i++){let u=0;while(u===0)u=r();const v=r();o.push(Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v));}return o;}
+function gauss(){let u=0;while(u===0)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random());}
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(a,b,x){const FP=1e-300;const qab=a+b,qap=a+1,qam=a-1;let c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;
+  for(let m=1;m<=200;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-12)break;}
+  return h;}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+const pT=(t,df)=>ibeta(df/(df+t*t),df/2,0.5);
+const tcCache={};
+function tCrit(df){if(df>2000)return 1.96;if(tcCache[df])return tcCache[df];let lo=0,hi=60;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(pT(m,df)>0.05)lo=m;else hi=m;}return tcCache[df]=(lo+hi)/2;}
+function inv(A){const n=A.length;const M=A.map((r,i)=>[...r,...Array.from({length:n},(_,j)=>i===j?1:0)]);
+  for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];const d=M[i][i];if(Math.abs(d)<1e-12)return null;
+    for(let j=0;j<2*n;j++)M[i][j]/=d;for(let r=0;r<n;r++){if(r!==i){const f=M[r][i];if(f!==0)for(let j=0;j<2*n;j++)M[r][j]-=f*M[i][j];}}}
+  return M.map(r=>r.slice(n));}
+function ols(X,y){
+  const n=X.length,k=X[0].length;const A=Array.from({length:k},()=>Array(k).fill(0)),b=Array(k).fill(0);
+  for(let i=0;i<n;i++){const xi=X[i];for(let a=0;a<k;a++){b[a]+=xi[a]*y[i];for(let c=0;c<k;c++)A[a][c]+=xi[a]*xi[c];}}
+  const Ai=inv(A);if(!Ai)return null;
+  const beta=Ai.map(r=>r.reduce((s,v,j)=>s+v*b[j],0));
+  const fitted=X.map(xi=>xi.reduce((s,v,j)=>s+v*beta[j],0));
+  const resid=y.map((v,i)=>v-fitted[i]);const sse=resid.reduce((s,e)=>s+e*e,0);
+  const my=y.reduce((s,v)=>s+v,0)/n,sst=y.reduce((s,v)=>s+(v-my)**2,0);
+  const df=n-k,s2=sse/Math.max(1,df);
+  const se=beta.map((_,j)=>Math.sqrt(Math.max(0,s2*Ai[j][j])));
+  const t=beta.map((v,j)=>se[j]>0?v/se[j]:0);const p=t.map(v=>df>0?pT(v,df):1);
+  const h=X.map(xi=>{let s=0;for(let a=0;a<k;a++)for(let c=0;c<k;c++)s+=xi[a]*Ai[a][c]*xi[c];return s;});
+  const r2=sst>0?1-sse/sst:0,adj=1-(1-r2)*(n-1)/Math.max(1,df);
+  return {beta,se,t,p,fitted,resid,sse,sst,df,s2,r2,adj,h,n,k,Ai,tc:df>0?tCrit(df):1.96};
+}
+function glm(X,y,link){
+  const n=X.length,k=X[0].length;let beta=Array(k).fill(0),Ai=null;
+  for(let it=0;it<50;it++){
+    const A=Array.from({length:k},()=>Array(k).fill(0)),b=Array(k).fill(0);
+    for(let i=0;i<n;i++){const xi=X[i];let eta=0;for(let a=0;a<k;a++)eta+=xi[a]*beta[a];eta=clamp(eta,-30,30);
+      let mu,dmu;if(link==='logit'){mu=1/(1+Math.exp(-eta));dmu=mu*(1-mu);}else{mu=Phi(eta);dmu=phi(eta);}
+      mu=clamp(mu,1e-10,1-1e-10);dmu=Math.max(dmu,1e-10);
+      const w=dmu*dmu/(mu*(1-mu)),z=eta+(y[i]-mu)/dmu;
+      for(let a=0;a<k;a++){b[a]+=w*xi[a]*z;for(let c=0;c<k;c++)A[a][c]+=w*xi[a]*xi[c];}}
+    const Ainv=inv(A);if(!Ainv)break;Ai=Ainv;
+    const nb=Ai.map(r=>r.reduce((s,v,j)=>s+v*b[j],0));let d=0;for(let a=0;a<k;a++)d=Math.max(d,Math.abs(nb[a]-beta[a]));beta=nb;if(d<1e-8)break;
+  }
+  if(!Ai)return null;
+  const mu=X.map(xi=>{const eta=clamp(xi.reduce((s,v,j)=>s+v*beta[j],0),-30,30);return link==='logit'?sig(eta):Phi(eta);});
+  let ll=0;for(let i=0;i<n;i++){const m=clamp(mu[i],1e-10,1-1e-10);ll+=y[i]*Math.log(m)+(1-y[i])*Math.log(1-m);}
+  const se=beta.map((_,j)=>Math.sqrt(Math.max(0,Ai[j][j])));const t=beta.map((v,j)=>se[j]>0?v/se[j]:0);
+  return {beta,se,t,p:t.map(pNorm),mu,ll,tc:1.96,n,k};
+}
+function niceTicks(a,b,n){const raw=(b-a)/n;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const f=raw/mag;const step=(f<1.5?1:f<3?2:f<7?5:10)*mag;const o=[];for(let v=Math.ceil(a/step-1e-9)*step;v<=b+1e-9;v+=step)o.push(+v.toFixed(10));return o;}
+function frame(c){
+  const X=v=>c.l+(v-c.x0)/(c.x1-c.x0)*(c.W-c.l-c.r),Y=v=>c.t+(1-(v-c.y0)/(c.y1-c.y0))*(c.H-c.t-c.b);
+  let s='';
+  (c.yt||[]).forEach(v=>{s+=`<line class="grid" x1="${c.l}" x2="${c.W-c.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="t" x="${c.l-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${(c.fy||fmtA)(v)}</text>`;});
+  (c.xt||[]).forEach(v=>{s+=`<line class="ax" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${c.H-c.b}" y2="${c.H-c.b+4}"/><text class="t" x="${X(v).toFixed(1)}" y="${c.H-c.b+17}" text-anchor="middle">${(c.fx||fmtA)(v)}</text>`;});
+  s+=`<line class="ax" x1="${c.l}" x2="${c.W-c.r}" y1="${c.H-c.b}" y2="${c.H-c.b}"/>`;
+  if(c.xl)s+=`<text class="t" x="${c.W-c.r}" y="${c.H-3}" text-anchor="end">${c.xl}</text>`;
+  if(c.yl)s+=`<text class="t" x="${c.l}" y="12">${c.yl}</text>`;
+  const id='cp'+Math.random().toString(36).slice(2,8);
+  const defs=`<defs><clipPath id="${id}"><rect x="${c.l}" y="${c.t}" width="${c.W-c.l-c.r}" height="${c.H-c.t-c.b}"/></clipPath></defs>`;
+  return {X,Y,s:defs+s,clip:inner=>`<g clip-path="url(#${id})">${inner}</g>`};
+}
+function lineSeg(F,x0,x1,f,col,w,dash){return `<line x1="${F.X(x0).toFixed(1)}" x2="${F.X(x1).toFixed(1)}" y1="${F.Y(f(x0)).toFixed(1)}" y2="${F.Y(f(x1)).toFixed(1)}" stroke="${col}" stroke-width="${w||2.5}"${dash?` stroke-dasharray="${dash}"`:''}/>`;}
+function curve(F,x0,x1,f,col,w,steps){steps=steps||120;const pts=[];for(let i=0;i<=steps;i++){const x=x0+(x1-x0)*i/steps;pts.push(F.X(x).toFixed(1)+','+F.Y(f(x)).toFixed(1));}return `<polyline fill="none" stroke="${col}" stroke-width="${w||2.5}" points="${pts.join(' ')}"/>`;}
+function coefTable(names,f,or){
+  const rows=names.map((nm,j)=>{const b=f.beta[j],se=f.se[j],lo=b-f.tc*se,hi=b+f.tc*se;
+    return `<tr><td>${nm}</td><td class="n">${fmt(b,3)}</td><td class="n">${fmt(se,3)}</td>${or?`<td class="n">${j===0?'—':fmt(Math.exp(b),2)}</td><td class="n">${j===0?'—':'['+fmt(Math.exp(lo),2)+'; '+fmt(Math.exp(hi),2)+']'}</td>`:`<td class="n">${fmt(f.t[j],2)}</td>`}<td class="n">${fmtP(f.p[j])}</td>${or?'':`<td class="n">[${fmt(lo,2)}; ${fmt(hi,2)}]</td>`}</tr>`;}).join('');
+  const head=or?'<th>Переменная</th><th>Коэф.</th><th>SE</th><th>OR</th><th>95% ДИ для OR</th><th>p-value</th>':'<th>Переменная</th><th>Коэф.</th><th>SE</th><th>t</th><th>p-value</th><th>95% ДИ</th>';
+  return `<table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+const statHtml=a=>a.map(s=>`<div class="stat"><small>${s[0]}</small><b>${s[1]}</b></div>`).join('');
+const setV=(id,t)=>{$('#'+id).textContent=t;};
+const seg=(sel,attr,cb)=>$$(sel).forEach(b=>b.addEventListener('click',()=>{const v=+b.dataset[attr];$$(sel).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cb(v);}));
+
+/* ---------- дополнительная математика ---------- */
+function normInv(p){
+  const a=[-3.969683028665376e+01,2.209460984245205e+02,-2.759285104469687e+02,1.383577518672690e+02,-3.066479806614716e+01,2.506628277459239e+00];
+  const b=[-5.447609879822406e+01,1.615858368580409e+02,-1.556989798598866e+02,6.680131188771972e+01,-1.328068155288572e+01];
+  const c=[-7.784894002430293e-03,-3.223964580411365e-01,-2.400758277161838e+00,-2.549732539343734e+00,4.374664141464968e+00,2.938163982698783e+00];
+  const d=[7.784695709041462e-03,3.224671290700398e-01,2.445134137142996e+00,3.754408661907416e+00];
+  const pl=0.02425,ph=1-pl;let q,r;
+  if(p<pl){q=Math.sqrt(-2*Math.log(p));return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  if(p>ph){q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  q=p-0.5;r=q*q;return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+}
+const betaPdf=(x,a,b)=>(x<=0||x>=1)?0:Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+(a-1)*Math.log(x)+(b-1)*Math.log(1-x));
+function betaQ(p,a,b){let lo=0,hi=1;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(ibeta(m,a,b)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+const lnB=(a,b)=>lgamma(a)+lgamma(b)-lgamma(a+b);
+function nrm(r){let u=0;while(u===0)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r());}
+function gammaS(a,r){
+  if(a<1)return gammaS(a+1,r)*Math.pow(r(),1/a);
+  const d=a-1/3,c=1/Math.sqrt(9*d);
+  for(;;){let x,v;do{x=nrm(r);v=1+c*x;}while(v<=0);v=v*v*v;const u=r();
+    if(u<1-0.0331*x*x*x*x)return d*v;if(Math.log(u)<0.5*x*x+d*(1-v+Math.log(v)))return d*v;}
+}
+function betaS(a,b,r){const x=gammaS(a,r),y=gammaS(b,r);return x/(x+y);}
+const mean=a=>a.reduce((p,q)=>p+q,0)/a.length;
+
+/* ---------- навигация и тема ---------- */
+const chapters=[['two','1 · Вероятность'],['freq','2 · Частотный'],['bayes','3 · Байес'],['beta','4 · Бета-модель'],['prior','5 · Приор'],['ab','6 · A/B'],['stop','7 · Остановка'],['shrink','8 · Shrinkage'],['curse','9 · Победитель'],['seg','10 · Сегменты'],['choose','11 · Выбор'],['tools','12 · Код'],['checklist','13 · Чек-лист']];
+const nav=$('#nav');
+chapters.forEach(([id,t])=>{const a=document.createElement('a');a.href='#'+id;a.textContent=t;a.dataset.id=id;nav.appendChild(a);});
+function onScroll(){const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;$('#bar').style.width=(max>0?clamp(h.scrollTop/max,0,1)*100:0)+'%';
+  let cur=null;chapters.forEach(([id])=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<140)cur=id;});
+  $$('a',nav).forEach(a=>a.classList.toggle('on',a.dataset.id===cur));}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+$('#theme').addEventListener('click',()=>{const root=document.documentElement;const dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);root.setAttribute('data-theme',dark?'light':'dark');});
+
+/* ---------- Модель 1 ---------- */
+(function(){
+  const P=$('#m1-p'),svg=$('#m1-chart'),N=2000;let paths=null;
+  function gen(){const p=+P.value;paths=[];for(let k=0;k<8;k++){let c=0;const arr=[];for(let i=1;i<=N;i++){if(Math.random()<p)c++;if(i>=10)arr.push([i,c/i]);}paths.push(arr);}}
+  function draw(){
+    const p=+P.value;setV('m1-p-v',pct(p,0));if(!paths)gen();
+    const ymax=clamp(p*2.6,0.1,1);
+    const C={W:720,H:300,l:50,r:16,t:22,b:38,x0:0,x1:N,y0:0,y1:ymax,xt:[0,500,1000,1500,2000],yt:niceTicks(0,ymax,4),fy:v=>Math.round(v*100)+'%',xl:'игроков в выборке',yl:'доля купивших'};
+    const F=frame(C);let up=[],lo=[];
+    for(let n=10;n<=N;n+=10){const sd=1.96*Math.sqrt(p*(1-p)/n);up.push(F.X(n).toFixed(1)+','+F.Y(p+sd).toFixed(1));lo.unshift(F.X(n).toFixed(1)+','+F.Y(Math.max(0,p-sd)).toFixed(1));}
+    let g=`<polygon points="${up.join(' ')} ${lo.join(' ')}" fill="var(--gold-soft)"/>`;
+    paths.forEach((arr,i)=>{g+=`<polyline fill="none" stroke="${i%2?'var(--a)':'var(--muted)'}" stroke-width="1.8" opacity=".85" points="${arr.map(q=>F.X(q[0]).toFixed(1)+','+F.Y(q[1]).toFixed(1)).join(' ')}"/>`;});
+    g+=`<line x1="${C.l}" x2="${C.W-C.r}" y1="${F.Y(p)}" y2="${F.Y(p)}" stroke="var(--fg)" stroke-width="2" stroke-dasharray="6 4"/>`;
+    svg.innerHTML=F.s+F.clip(g);
+    const at=n=>paths.map(a=>a[n-10][1]);const spread=a=>(Math.max(...a)-Math.min(...a))*100;
+    $('#m1-stats').innerHTML=statHtml([['Настоящая конверсия',pct(p,0)],['Разброс 8 цепочек при n = 100',fmt(spread(at(100)),1)+' п.п.'],['Разброс при n = 2000',fmt(spread(at(2000)),1)+' п.п.']]);
+    $('#m1-note').className='verdict';
+    $('#m1-note').innerHTML='В начале доля сильно гуляет, а потом цепочки сжимаются вокруг настоящего значения. Именно так частотный подход понимает вероятность: как долю при очень многих повторениях. Золотая воронка — типичный разброс на данной длине.';
+  }
+  P.addEventListener('input',()=>{gen();draw();});$('#m1-run').addEventListener('click',()=>{gen();draw();});draw();
+})();
+
+/* ---------- Модель 2 ---------- */
+(function(){
+  const nI=$('#m2-n'),pI=$('#m2-p'),svg=$('#m2-chart');let mode=1,counts=null;
+  const binom=(n,p)=>{let c=0;for(let i=0;i<n;i++)if(Math.random()<p)c++;return c;};
+  function ci(k,n,m){const ph=k/n,z=1.96;if(m===0){const se=Math.sqrt(ph*(1-ph)/n);return [ph-z*se,ph+z*se];}
+    const den=1+z*z/n,cen=(ph+z*z/(2*n))/den,half=z*Math.sqrt(ph*(1-ph)/n+z*z/(4*n*n))/den;return [cen-half,cen+half];}
+  function run(){const n=+nI.value,p=+pI.value;counts=Array.from({length:50},()=>binom(n,p));}
+  function exact(n,p,m){let cov=0;for(let k=0;k<=n;k++){const lp=lgamma(n+1)-lgamma(k+1)-lgamma(n-k+1)+k*Math.log(p)+(n-k)*Math.log(1-p);const [lo,hi]=ci(k,n,m);if(p>=lo&&p<=hi)cov+=Math.exp(lp);}return cov;}
+  function draw(){
+    const n=+nI.value,p=+pI.value;setV('m2-n-v',n);setV('m2-p-v',pct(p,0));if(!counts)run();
+    const sd=Math.sqrt(p*(1-p)/n),x0=Math.max(0,p-4.2*sd),x1=Math.min(1,p+4.2*sd);
+    const C={W:720,H:330,l:50,r:16,t:16,b:38,x0,x1,y0:0,y1:51,xt:niceTicks(x0,x1,6),yt:[],fx:v=>Math.round(v*1000)/10+'%',xl:'оценка конверсии с 95% интервалом'};
+    const F=frame(C);let g='',cov=0;
+    counts.forEach((k,i)=>{const [lo,hi]=ci(k,n,mode),ok=p>=lo&&p<=hi;if(ok)cov++;const y=F.Y(i+1),col=ok?'var(--a)':'var(--bad)';
+      g+=`<line x1="${F.X(clamp(lo,x0,x1)).toFixed(1)}" x2="${F.X(clamp(hi,x0,x1)).toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="${ok?2:3}"/><circle cx="${F.X(clamp(k/n,x0,x1)).toFixed(1)}" cy="${y.toFixed(1)}" r="2.5" fill="${col}"/>`;});
+    g+=`<line x1="${F.X(p)}" x2="${F.X(p)}" y1="${C.t}" y2="${C.H-C.b}" stroke="var(--fg)" stroke-width="2" stroke-dasharray="6 4"/>`;
+    svg.innerHTML=F.s+F.clip(g);
+    const ex=exact(n,p,mode);
+    $('#m2-stats').innerHTML=statHtml([['Накрыли настоящее значение',cov+' из 50'],['Красные (промахи)',50-cov],['Реальное покрытие метода',pct(ex,1)],['Заявленное','95%']]);
+    $('#m2-note').className='verdict '+(ex<0.93?'warn':'good');
+    $('#m2-note').innerHTML=`В среднем около 95% интервалов накрывают настоящее значение: «95%» описывает <strong>метод</strong>, а не конкретный интервал. В этой серии промахнулись ${50-cov} из 50. Для метода «${mode?'Уилсон':'Вальд'}» при n = ${n} и конверсии ${pct(p,0)} реальное покрытие равно <strong>${pct(ex,1)}</strong>${ex<0.93?': простой метод недобирает на редких событиях и малых выборках':''}.`;
+  }
+  [nI,pI].forEach(el=>el.addEventListener('input',()=>{run();draw();}));$('#m2-run').addEventListener('click',()=>{run();draw();});
+  $$('[data-m2]').forEach(b=>b.addEventListener('click',()=>{mode=+b.dataset.m2;$$('[data-m2]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw();}));
+  draw();
+})();
+
+/* ---------- Модель 3 ---------- */
+(function(){
+  const PR=$('#m3-pr'),SE=$('#m3-se'),FP=$('#m3-fp'),svg=$('#m3-chart');
+  function draw(){
+    const pr=+PR.value,se=+SE.value,fp=+FP.value;setV('m3-pr-v',fmt(pr,1)+'%');setV('m3-se-v',se+'%');setV('m3-fp-v',fmt(fp,1)+'%');
+    const N=1000,fraud=Math.round(N*pr/100),tp=Math.round(fraud*se/100),fn=fraud-tp,honest=N-fraud,fpc=Math.round(honest*fp/100),tn=honest-fpc;
+    const types=[];for(let i=0;i<tp;i++)types.push('tp');for(let i=0;i<fn;i++)types.push('fn');for(let i=0;i<fpc;i++)types.push('fp');for(let i=0;i<tn;i++)types.push('tn');
+    let g='';types.forEach((t,i)=>{const col=Math.floor(i/20),row=i%20,x=10+col*14,y=8+row*14;
+      if(t==='tp')g+=`<rect x="${x}" y="${y}" width="11" height="11" fill="var(--b)"/>`;
+      else if(t==='fn')g+=`<rect x="${x+1}" y="${y+1}" width="9" height="9" fill="none" stroke="var(--b)" stroke-width="2"/>`;
+      else if(t==='fp')g+=`<rect x="${x}" y="${y}" width="11" height="11" fill="var(--bad)"/>`;
+      else g+=`<rect x="${x}" y="${y}" width="11" height="11" fill="var(--line)"/>`;});
+    g+=`<text class="t" x="10" y="308">Каждый квадрат — один игрок из тысячи. Помечено: ${tp+fpc}, из них мошенников: ${tp}.</text>`;
+    svg.innerHTML=g;
+    const post=tp+fpc>0?tp/(tp+fpc):0;
+    $('#m3-stats').innerHTML=statHtml([['Мошенников из 1000',fraud],['Помечено всего',tp+fpc],['Из помеченных мошенники',pct(post,0)],['Пропущено мошенников',fn]]);
+    $('#m3-note').className='verdict '+(post<0.5?'warn':'good');
+    $('#m3-note').innerHTML=`Алгоритм ловит ${se}% мошенников, но среди помеченных игроков мошенниками оказываются только <strong>${pct(post,0)}</strong>. Причина в приоре: мошенники редки (${fmt(pr,1)}%), поэтому даже небольшая доля ложных срабатываний у честных игроков (${fmt(fp,1)}%) даёт больше ложных флагов (${fpc}), чем настоящих (${tp}). Подними долю мошенников и точность флага вырастет.`;
+  }
+  [PR,SE,FP].forEach(el=>el.addEventListener('input',draw));draw();
+})();
+
+/* ---------- Модель 4 ---------- */
+(function(){
+  const PM=$('#m4-pm'),PS=$('#m4-ps'),N=$('#m4-n'),K=$('#m4-k'),T=$('#m4-t'),svg=$('#m4-chart');
+  function draw(){
+    const pm=+PM.value,ps=+PS.value,n=+N.value;K.max=n;if(+K.value>n)K.value=n;const k=+K.value,t=+T.value;
+    setV('m4-pm-v',pct(pm,0));setV('m4-ps-v',ps);setV('m4-n-v',n);setV('m4-k-v',k);setV('m4-t-v',pct(t,0));
+    const a0=pm*ps,b0=(1-pm)*ps,a1=a0+k,b1=b0+n-k;
+    const xmax=clamp(Math.max(betaQ(0.999,a1,b1),betaQ(0.99,a0,b0))*1.05,0.12,1);
+    const C0={W:720,H:300,l:50,r:16,t:22,b:38,x0:0,x1:xmax};
+    const xs=Array.from({length:241},(_,i)=>0.0003+(xmax-0.0006)*i/240);
+    const post=xs.map(x=>betaPdf(x,a1,b1)),prior=xs.map(x=>betaPdf(x,a0,b0)),lik=xs.map(x=>betaPdf(x,k+1,n-k+1));
+    const ymax=Math.max(...post)*1.15;
+    const C={...C0,y0:0,y1:ymax,xt:niceTicks(0,xmax,6),yt:[],fx:v=>Math.round(v*1000)/10+'%',xl:'настоящая конверсия'};
+    const F=frame(C);
+    const pl=(arr,col,w,dash)=>`<polyline fill="none" stroke="${col}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''} points="${xs.map((x,i)=>F.X(x).toFixed(1)+','+F.Y(arr[i]).toFixed(1)).join(' ')}"/>`;
+    const area=`<polygon points="${F.X(xs[0]).toFixed(1)},${F.Y(0)} ${xs.map((x,i)=>F.X(x).toFixed(1)+','+F.Y(post[i]).toFixed(1)).join(' ')} ${F.X(xs[xs.length-1]).toFixed(1)},${F.Y(0)}" fill="var(--gold-soft)"/>`;
+    let g=area+pl(prior,'var(--a)',2.5,'7 5')+(n>0?pl(lik,'var(--muted)',2.5):'')+pl(post,'var(--b)',3.5);
+    g+=`<line x1="${F.X(t)}" x2="${F.X(t)}" y1="${C.t}" y2="${C.H-C.b}" stroke="var(--fg)" stroke-dasharray="4 4"/><text class="t" x="${F.X(t)+5}" y="${C.t+10}">порог ${pct(t,0)}</text>`;
+    svg.innerHTML=F.s+F.clip(g);
+    const mean1=a1/(a1+b1),lo=betaQ(0.025,a1,b1),hi=betaQ(0.975,a1,b1),pAbove=1-ibeta(t,a1,b1);
+    $('#m4-stats').innerHTML=statHtml([['Апостериор','Beta('+fmt(a1,1)+'; '+fmt(b1,1)+')'],['Среднее апостериора',pct(mean1,2)],['Данные k/n',n>0?pct(k/n,2):'—'],['Вес приора',pct(ps/(ps+n),0)],['95% достоверный интервал','['+pct(lo,1)+'; '+pct(hi,1)+']'],['P(конверсия > '+pct(t,0)+')',pct(pAbove,1)]]);
+    $('#m4-note').className='verdict';
+    $('#m4-note').innerHTML=n===0?'Данных нет, апостериор совпадает с приором.':`Данные говорят ${pct(k/n,1)}, приор говорит ${pct(pm,0)}. Апостериор оказывается между ними: ${pct(mean1,1)}. Приор имеет вес ${pct(ps/(ps+n),0)}, данные ${pct(n/(ps+n),0)}. Добавляй игроков, и золотая кривая сузится и уйдёт к данным. С вероятностью <strong>${pct(pAbove,0)}</strong> настоящая конверсия выше порога ${pct(t,0)}.`;
+  }
+  [PM,PS,N,K,T].forEach(el=>el.addEventListener('input',draw));draw();
+})();
+
+/* ---------- Модель 5 ---------- */
+(function(){
+  const N=$('#m5-n'),R=$('#m5-r'),svg=$('#m5-chart');
+  const pri=[['плоский',1,1,'var(--a)'],['слабый',2,18,'var(--b)'],['сильный',40,360,'var(--bad)']];
+  function draw(){
+    const n=+N.value,r=+R.value,k=Math.round(n*r);setV('m5-n-v',n);setV('m5-r-v',pct(r,0));
+    const posts=pri.map(p=>[p[0],p[1]+k,p[2]+n-k,p[3]]);
+    const lo=Math.max(0,Math.min(...posts.map(p=>betaQ(0.001,p[1],p[2])))*0.9),hi=Math.min(1,Math.max(...posts.map(p=>betaQ(0.999,p[1],p[2])))*1.05);
+    const xs=Array.from({length:241},(_,i)=>lo+(hi-lo)*(i+0.5)/241);
+    const ys=posts.map(p=>xs.map(x=>betaPdf(x,p[1],p[2])));const ymax=Math.max(...ys.map(a=>Math.max(...a)))*1.12;
+    const C={W:720,H:280,l:50,r:16,t:22,b:38,x0:lo,x1:hi,y0:0,y1:ymax,xt:niceTicks(lo,hi,6),yt:[],fx:v=>Math.round(v*1000)/10+'%',xl:'настоящая конверсия'};
+    const F=frame(C);let g='';posts.forEach((p,i)=>{g+=`<polyline fill="none" stroke="${p[3]}" stroke-width="3" points="${xs.map((x,j)=>F.X(x).toFixed(1)+','+F.Y(ys[i][j]).toFixed(1)).join(' ')}"/>`;});
+    g+=`<line x1="${F.X(k/n)}" x2="${F.X(k/n)}" y1="${C.t}" y2="${C.H-C.b}" stroke="var(--muted)" stroke-dasharray="4 4"/><text class="t" x="${F.X(k/n)+5}" y="${C.t+10}">данные ${pct(k/n,1)}</text>`;
+    svg.innerHTML=F.s+F.clip(g);
+    const rows=posts.map(p=>{const m=p[1]/(p[1]+p[2]),l=betaQ(0.025,p[1],p[2]),h=betaQ(0.975,p[1],p[2]),pa=1-ibeta(0.1,p[1],p[2]);return `<tr><td>${p[0]}</td><td class="n">${pct(m,2)}</td><td class="n">[${pct(l,1)}; ${pct(h,1)}]</td><td class="n">${fmt((h-l)*100,1)} п.п.</td><td class="n">${pct(pa,0)}</td></tr>`;}).join('');
+    $('#m5-t').innerHTML=`<table class="t"><thead><tr><th>Приор</th><th>Среднее</th><th>95% интервал</th><th>Ширина</th><th>P(> 10%)</th></tr></thead><tbody>${rows}</tbody></table>`;
+    const dm=(posts[2][1]/(posts[2][1]+posts[2][2])-posts[0][1]/(posts[0][1]+posts[0][2]))*100;
+    $('#m5-note').className='verdict '+(Math.abs(dm)>1?'warn':'good');
+    $('#m5-note').innerHTML=Math.abs(dm)>1?`Сильный приор тянет оценку на <strong>${fmt(Math.abs(dm),1)} п.п.</strong> к историческим 10% и спорит с данными. Если история не уверена в своей применимости, вывод зависит от приора: честнее показать оба результата. Увеличь n: приоры «забудутся».`:`Приоры почти не различаются: данных достаточно, чтобы вывод не зависел от выбора. Чем больше данных, тем меньше значит приор.`;
+  }
+  N.addEventListener('input',draw);R.addEventListener('input',draw);draw();
+})();
+
+/* ---------- Модель 6 ---------- */
+(function(){
+  const f={na:$('#m6-na'),ca:$('#m6-ca'),nb:$('#m6-nb'),cb:$('#m6-cb'),pr:$('#m6-pr'),tp:$('#m6-tp'),tl:$('#m6-tl')};
+  const pre=[[10000,1000,10000,1100],[10000,1000,10000,1015],[800,80,800,96]];
+  function draw(){
+    const nA=Math.max(1,+f.na.value||1),nB=Math.max(1,+f.nb.value||1),cA=clamp(+f.ca.value||0,0,nA),cB=clamp(+f.cb.value||0,0,nB),tp=+f.tp.value,tl=+f.tl.value;
+    setV('m6-tp-v',pct(tp,1));setV('m6-tl-v',fmt(tl,2)+' п.п.');
+    const pA=cA/nA,pB=cB/nB,pp=(cA+cB)/(nA+nB),se0=Math.sqrt(pp*(1-pp)*(1/nA+1/nB)),z=se0>0?(pB-pA)/se0:0,p=se0>0?pNorm(z):1;
+    const se1=Math.sqrt(pA*(1-pA)/nA+pB*(1-pB)/nB),lo=(pB-pA-1.96*se1)*100,hi=(pB-pA+1.96*se1)*100;
+    $('#m6-f').innerHTML=statHtml([['Конверсия A / B',pct(pA,2)+' / '+pct(pB,2)],['Разница',sgn((pB-pA)*100)+' п.п.'],['p-value',fmtP(p)],['95% доверительный интервал','['+fmt(lo,2)+'; '+fmt(hi,2)+'] п.п.'],['Вывод',p<0.05?'значимо':'не значимо']]);
+    let a0=1,b0=1;if(f.pr.value==='weak'){const q=clamp(pA,0.01,0.99);a0=20*q;b0=20*(1-q);}
+    const r=rng(606),M=20000,da=new Float64Array(M),db=new Float64Array(M);
+    for(let i=0;i<M;i++){da[i]=betaS(a0+cA,b0+nA-cA,r);db[i]=betaS(a0+cB,b0+nB-cB,r);}
+    let win=0,lossB=0,lossA=0;const lift=new Float64Array(M);
+    for(let i=0;i<M;i++){if(db[i]>da[i]){win++;lossA+=db[i]-da[i];}else lossB+=da[i]-db[i];lift[i]=db[i]/da[i]-1;}
+    const sorted=Float64Array.from(lift).sort();const q=pr=>sorted[Math.floor(pr*(M-1))];
+    const P=win/M,lB=lossB/M*100,lA=lossA/M*100,ml=mean(Array.from(lift));
+    $('#m6-b').innerHTML=statHtml([['P(B лучше A)',pct(P,1)],['Средний прирост',sgn(ml*100,1)+'%'],['95% достоверный интервал прироста','['+fmt(q(0.025)*100,1)+'; '+fmt(q(0.975)*100,1)+']%'],['Потери при выборе B',fmt(lB,3)+' п.п.'],['Потери при выборе A',fmt(lA,3)+' п.п.']]);
+    const x0=q(0.003),x1=q(0.997),bins=40,cnt=Array(bins).fill(0);lift.forEach(v=>{const b=Math.floor((v-x0)/(x1-x0)*bins);if(b>=0&&b<bins)cnt[b]++;});
+    const ymax=Math.max(...cnt)*1.12;
+    const C={W:720,H:230,l:50,r:16,t:16,b:38,x0:x0*100,x1:x1*100,y0:0,y1:ymax,xt:niceTicks(x0*100,x1*100,6),yt:[],fx:v=>fmtA(v)+'%',xl:'относительный прирост B к A'};
+    const F=frame(C);let g='';
+    for(let b=0;b<bins;b++){const xa=(x0+(x1-x0)*b/bins)*100,xb=(x0+(x1-x0)*(b+1)/bins)*100;g+=`<rect x="${F.X(xa).toFixed(1)}" y="${F.Y(cnt[b]).toFixed(1)}" width="${(F.X(xb)-F.X(xa)-1).toFixed(1)}" height="${(F.Y(0)-F.Y(cnt[b])).toFixed(1)}" fill="${(xa+xb)/2<0?'var(--bad)':'var(--b)'}" opacity=".85"/>`;}
+    g+=`<line x1="${F.X(0)}" x2="${F.X(0)}" y1="${C.t}" y2="${C.H-C.b}" stroke="var(--fg)" stroke-width="2"/>`;
+    $('#m6-chart').innerHTML=F.s+F.clip(g);
+    let cls,msg;
+    if(P>tp&&lB<tl){cls='good';msg=`<strong>Раскатываем B.</strong> Вероятность превосходства ${pct(P,1)} выше порога, а ожидаемые потери при выборе B (${fmt(lB,3)} п.п.) меньше допустимых.`;}
+    else if(P<1-tp&&lA<tl){cls='bad';msg=`<strong>Оставляем A.</strong> Вариант B с высокой вероятностью хуже, а потери при выборе A малы.`;}
+    else{cls='warn';msg=`<strong>Решения пока нет.</strong> Вероятность ${pct(P,1)} или потери ${fmt(lB,3)} п.п. не проходят заданные пороги. Продолжай набирать данные или признай, что разницы нет.`;}
+    msg+=` Частотный тест говорит: ${p<0.05?'значимо':'не значимо'} (p = ${fmtP(p)}). Красная часть — вероятность, что B хуже A (${pct(1-P,1)}).`;
+    $('#m6-note').className='verdict '+cls;$('#m6-note').innerHTML=msg;
+  }
+  Object.values(f).forEach(el=>el.addEventListener('input',draw));
+  $$('[data-m6]').forEach(b=>b.addEventListener('click',()=>{const v=pre[+b.dataset.m6];f.na.value=v[0];f.ca.value=v[1];f.nb.value=v[2];f.cb.value=v[3];$$('[data-m6]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw();}));
+  f.na.value=pre[0][0];f.ca.value=pre[0][1];f.nb.value=pre[0][2];f.cb.value=pre[0][3];draw();
+})();
+
+/* ---------- Модель 7 ---------- */
+(function(){
+  const T=$('#m7-t'),svg=$('#m7-chart'),NS=2000,L=20;let cmA=null,cmM=null;
+  function gen(){cmA=[];cmM=[];for(let i=0;i<NS;i++){let S=0,ma=0,mm=-Infinity;const a=new Float64Array(L),m=new Float64Array(L);for(let k=1;k<=L;k++){S+=gauss();const z=S/Math.sqrt(k);ma=Math.max(ma,Math.abs(z));mm=Math.max(mm,z);a[k-1]=ma;m[k-1]=mm;}cmA.push(a);cmM.push(m);}}
+  function draw(){
+    const thr=+T.value;setV('m7-t-v',pct(thr,1));if(!cmA)gen();const zt=normInv(thr);
+    const fa=[],fb=[];for(let k=0;k<L;k++){let a=0,b=0;for(let i=0;i<NS;i++){if(cmA[i][k]>1.96)a++;if(cmM[i][k]>zt)b++;}fa.push(a/NS);fb.push(b/NS);}
+    const ymax=Math.max(0.3,Math.max(...fa,...fb)*1.1);
+    const C={W:720,H:300,l:50,r:16,t:22,b:38,x0:1,x1:L,y0:0,y1:ymax,xt:[1,5,10,15,20],yt:niceTicks(0,ymax,5),fy:v=>Math.round(v*100)+'%',xl:'сколько раз мы заглядывали в данные',yl:'доля ложных побед в A/A-тестах'};
+    const F=frame(C);const pts=a=>a.map((v,i)=>F.X(i+1).toFixed(1)+','+F.Y(v).toFixed(1)).join(' ');
+    let g=`<line x1="${C.l}" x2="${C.W-C.r}" y1="${F.Y(0.05)}" y2="${F.Y(0.05)}" stroke="var(--a)" stroke-dasharray="5 4" opacity=".7"/><line x1="${C.l}" x2="${C.W-C.r}" y1="${F.Y(1-thr)}" y2="${F.Y(1-thr)}" stroke="var(--b)" stroke-dasharray="5 4" opacity=".7"/>`;
+    g+=`<polyline fill="none" stroke="var(--a)" stroke-width="3" points="${pts(fa)}"/><polyline fill="none" stroke="var(--b)" stroke-width="3" points="${pts(fb)}"/>`;
+    svg.innerHTML=F.s+F.clip(g);
+    $('#m7-stats').innerHTML=statHtml([['Частотное правило: 1 просмотр',pct(fa[0],1)],['Частотное правило: 20 просмотров',pct(fa[L-1],1)],['Байес (порог '+pct(thr,1)+'): 1 просмотр',pct(fb[0],1)],['Байес: 20 просмотров',pct(fb[L-1],1)]]);
+    $('#m7-note').className='verdict warn';
+    $('#m7-note').innerHTML=`При одном просмотре правила ведут себя как обещано (пунктиры). Но если останавливаться при первом пересечении порога, то за 20 просмотров доля ложных побед у байесовского правила вырастает с ${pct(fb[0],1)} до <strong>${pct(fb[L-1],1)}</strong>, у частотного с 5% до <strong>${pct(fa[L-1],1)}</strong>. Байесовское правило с порогом на вероятность не защищает от подглядывания само. Пороги калибруют симуляцией на ваших данных. (Здесь вероятность превосходства приближена как Φ(z): для больших выборок с плоским приором она почти точная.)`;
+  }
+  T.addEventListener('input',draw);$('#m7-run').addEventListener('click',()=>{gen();draw();});draw();
+})();
+
+/* ---------- Модель 8 ---------- */
+(function(){
+  const K=40,r=rng(808),a0=9,b0=141,rows=[];
+  for(let i=0;i<K;i++){const p=betaS(a0,b0,r),n=Math.round(Math.exp(Math.log(20)+r()*(Math.log(3000)-Math.log(20))));let k=0;for(let j=0;j<n;j++)if(r()<p)k++;rows.push({p,n,k});}
+  rows.sort((x,y)=>x.n-y.n);
+  const tp=rows.map(x=>x.p),ns=rows.map(x=>x.n),ks=rows.map(x=>x.k),raw=ks.map((k,i)=>k/ns[i]);
+  const p0=ks.reduce((a,b)=>a+b,0)/ns.reduce((a,b)=>a+b,0);
+  const shrunk=m=>ks.map((k,i)=>(k+m*p0)/(ns[i]+m));
+  const rmse=est=>Math.sqrt(mean(est.map((v,i)=>(v-tp[i])**2)));
+  const grid=Array.from({length:120},(_,i)=>Math.exp(Math.log(1)+(Math.log(3000)-Math.log(1))*i/119));
+  const ll=m=>{const a=m*p0,b=m*(1-p0);let s=0;for(let i=0;i<K;i++)s+=lnB(ks[i]+a,ns[i]-ks[i]+b)-lnB(a,b);return s;};
+  let mHat=grid[0],best=-Infinity;grid.forEach(m=>{const v=ll(m);if(v>best){best=v;mHat=m;}});
+  let mBest=0,eBest=Infinity;grid.forEach(m=>{const e=rmse(shrunk(m));if(e<eBest){eBest=e;mBest=m;}});
+  const M=$('#m8-m'),svg=$('#m8-chart'),TR=$('#m8-tr');
+  const ymax=Math.min(0.4,Math.max(...raw,...tp)*1.1);
+  function draw(){
+    const m=+M.value;setV('m8-m-v',m);const sh=shrunk(m);
+    const C={W:720,H:340,l:50,r:16,t:22,b:46,x0:-1,x1:K,y0:0,y1:ymax,xt:[],yt:niceTicks(0,ymax,5),fy:v=>Math.round(v*1000)/10+'%',yl:'конверсия'};
+    const F=frame(C);let g='';
+    g+=`<line x1="${C.l}" x2="${C.W-C.r}" y1="${F.Y(p0)}" y2="${F.Y(p0)}" stroke="var(--muted)" stroke-dasharray="6 4"/><text class="t" x="${C.W-C.r}" y="${F.Y(p0)-5}" text-anchor="end">общая конверсия ${pct(p0,1)}</text>`;
+    let pts='';
+    for(let i=0;i<K;i++){const x=F.X(i);g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${F.Y(raw[i]).toFixed(1)}" y2="${F.Y(sh[i]).toFixed(1)}" stroke="var(--muted)" stroke-width="1.5" opacity=".6"/>`;
+      pts+=`<circle cx="${x.toFixed(1)}" cy="${F.Y(raw[i]).toFixed(1)}" r="6" fill="var(--bad)" opacity=".9"/><circle cx="${x.toFixed(1)}" cy="${F.Y(sh[i]).toFixed(1)}" r="3.8" fill="var(--b)" stroke="var(--panel)" stroke-width="1.5"/>`;
+      if(TR.checked)pts+=`<circle cx="${x.toFixed(1)}" cy="${F.Y(tp[i]).toFixed(1)}" r="6.5" fill="none" stroke="var(--fg)" stroke-width="1.6"/>`;}
+    let s=F.s+F.clip(g+pts);
+    [0,10,20,30,39].forEach(i=>{s+=`<text class="t" x="${F.X(i).toFixed(1)}" y="${C.H-C.b+16}" text-anchor="middle">n=${fmtInt(ns[i])}</text>`;});
+    s+=`<text class="t" x="${C.W-C.r}" y="${C.H-4}" text-anchor="end">страны по возрастанию числа игроков</text>`;
+    svg.innerHTML=s;
+    const eR=rmse(raw),eS=rmse(sh),eP=rmse(ks.map(()=>p0));
+    $('#m8-stats').innerHTML=statHtml([['Ошибка сырых оценок',fmt(eR*100,2)+' п.п.'],['Ошибка сжатых (m = '+m+')',fmt(eS*100,2)+' п.п.'],['Ошибка «все равны среднему»',fmt(eP*100,2)+' п.п.'],['m по данным (эмп. Байес)',fmt(mHat,0)],['Вес своих данных, мин. группа',pct(ns[0]/(ns[0]+m),0)],['Вес своих данных, макс. группа',pct(ns[K-1]/(ns[K-1]+m),0)]]);
+    $('#m8-note').className='verdict '+(eS<eR?'good':'');
+    $('#m8-note').innerHTML=m===0?`Без сжатия самые маленькие страны дают самые дикие оценки: красные точки слева далеко от настоящих значений (кружков). Подвигай ползунок вправо или нажми «Подобрать m по данным».`:`Ошибка упала с ${fmt(eR*100,2)} до <strong>${fmt(eS*100,2)} п.п.</strong> Маленькие страны подтянулись к общему уровню, большие почти не сдвинулись. Если перегнуть и поднять m слишком высоко, все страны выровняются (ошибка ${fmt(eP*100,2)} п.п. при полном объединении), и различия между ними будут потеряны. По данным оптимальное m около <strong>${fmt(mHat,0)}</strong> (настоящее, которое мы знаем только потому, что сами генерировали, около ${fmt(mBest,0)}).`;
+  }
+  M.addEventListener('input',draw);TR.addEventListener('change',draw);
+  $('#m8-eb').addEventListener('click',()=>{M.value=clamp(Math.round(mHat/5)*5,0,800);draw();});
+  draw();
+})();
+
+/* ---------- Модель 9 ---------- */
+(function(){
+  const KI=$('#m9-k'),NI=$('#m9-n'),TI=$('#m9-t'),svg=$('#m9-chart'),base=0.1;let one=null;
+  function sim(K,n,tau){const sd=Math.sqrt(base*(1-base)/n)*100;const tr=[],ob=[];for(let i=0;i<K;i++){const t=tau*gauss();tr.push(t);ob.push(t+sd*gauss());}
+    const mu=mean(ob),s2=ob.reduce((a,v)=>a+(v-mu)**2,0)/(K-1),t2=Math.max(0,s2-sd*sd),B=t2/(t2+sd*sd),sh=ob.map(o=>mu+B*(o-mu));
+    let w=0;ob.forEach((v,i)=>{if(v>ob[w])w=i;});let bt=0;tr.forEach((v,i)=>{if(v>tr[bt])bt=i;});
+    return {tr,ob,sh,w,best:w===bt};}
+  function run(){one=sim(+KI.value,+NI.value,+TI.value);}
+  function draw(){
+    const K=+KI.value,n=+NI.value,tau=+TI.value;setV('m9-k-v',K);setV('m9-n-v',n);setV('m9-t-v',fmt(tau,1)+' п.п.');if(!one||one.tr.length!==K)run();
+    const reps=400;let bRaw=0,bSh=0,bBest=0,wTrue=0,wObs=0;
+    for(let i=0;i<reps;i++){const s=sim(K,n,tau);bRaw+=s.ob[s.w]-s.tr[s.w];bSh+=s.sh[s.w]-s.tr[s.w];if(s.best)bBest++;wTrue+=s.tr[s.w];wObs+=s.ob[s.w];}
+    const lim=Math.max(0.6,Math.max(...one.ob.map(Math.abs),...one.tr.map(Math.abs))*1.15);
+    const C={W:720,H:340,l:50,r:16,t:22,b:42,x0:-lim,x1:lim,y0:-lim,y1:lim,xt:niceTicks(-lim,lim,6),yt:niceTicks(-lim,lim,6),xl:'наблюдаемый эффект, п.п.',yl:'настоящий эффект, п.п.'};
+    const F=frame(C);let g=lineSeg(F,-lim,lim,v=>v,'var(--muted)',1.5,'5 4');
+    g+=`<line x1="${F.X(-lim)}" x2="${F.X(lim)}" y1="${F.Y(0)}" y2="${F.Y(0)}" stroke="var(--line)"/><line x1="${F.X(0)}" x2="${F.X(0)}" y1="${F.Y(-lim)}" y2="${F.Y(lim)}" stroke="var(--line)"/>`;
+    one.ob.forEach((o,i)=>{if(i!==one.w)g+=`<circle cx="${F.X(o).toFixed(1)}" cy="${F.Y(one.tr[i]).toFixed(1)}" r="4.5" fill="var(--a)" opacity=".7"/>`;});
+    const w=one.w;g+=`<line x1="${F.X(one.ob[w]).toFixed(1)}" x2="${F.X(one.sh[w]).toFixed(1)}" y1="${F.Y(one.tr[w]).toFixed(1)}" y2="${F.Y(one.tr[w]).toFixed(1)}" stroke="var(--fg)" stroke-width="2"/>`;
+    g+=`<circle cx="${F.X(one.ob[w]).toFixed(1)}" cy="${F.Y(one.tr[w]).toFixed(1)}" r="8" fill="var(--b)" stroke="var(--panel)" stroke-width="2"/><circle cx="${F.X(one.sh[w]).toFixed(1)}" cy="${F.Y(one.tr[w]).toFixed(1)}" r="8" fill="var(--good)" stroke="var(--panel)" stroke-width="2"/>`;
+    svg.innerHTML=F.s+F.clip(g);
+    $('#m9-stats').innerHTML=statHtml([['Победитель: наблюдаемый эффект',sgn(one.ob[w])+' п.п.'],['Победитель: настоящий эффект',sgn(one.tr[w])+' п.п.'],['После сжатия',sgn(one.sh[w])+' п.п.'],['Среднее завышение (400 повторов)',sgn(bRaw/reps)+' п.п.'],['Завышение после сжатия',sgn(bSh/reps)+' п.п.'],['Победитель оказался лучшим',pct(bBest/reps,0)]]);
+    $('#m9-note').className='verdict '+(bRaw/reps>0.15?'warn':'good');
+    $('#m9-note').innerHTML=`Золотая точка — победитель по наблюдению. Он стоит правее диагонали: оценка завышена, потому что при отборе максимума выбирается и положительный шум. В среднем по 400 повторам завышение равно <strong>${sgn(bRaw/reps)} п.п.</strong> (в среднем он на деле даёт ${sgn(wTrue/reps)} п.п., а выглядит как ${sgn(wObs/reps)} п.п.). После сжатия (зелёная точка) завышение падает до ${sgn(bSh/reps)} п.п. Увеличь число вариантов или уменьши выборку: проклятие усилится. Победитель бывает действительно лучшим лишь в ${pct(bBest/reps,0)} случаев.`;
+  }
+  [KI,NI,TI].forEach(el=>el.addEventListener('input',()=>{run();draw();}));$('#m9-run').addEventListener('click',()=>{run();draw();});draw();
+})();
+
+/* ---------- Модель 10 ---------- */
+(function(){
+  const names=['DE','FR','IT','ES','PL','TR','BR','MX','US','JP'],ns=[1200,2500,800,6000,1500,3500,4500,900,8000,2000];
+  const es=[1.6,-0.5,2.0,0.4,-0.7,0.9,-0.8,-2.4,0.3,-0.6],zs=normals(1010,10),theta=0.5,K=10;
+  const se=ns.map(n=>100*Math.sqrt(2*0.1*0.9/n));
+  const T=$('#m10-t'),svg=$('#m10-chart');
+  function draw(){
+    const tau=+T.value;setV('m10-t-v',fmt(tau,2)+' п.п.');
+    const d=ns.map((_,i)=>theta+tau*zs[i]+se[i]*es[i]);
+    const w=se.map(s=>1/(s*s)),sw=w.reduce((a,b)=>a+b,0),dbar=d.reduce((a,v,i)=>a+w[i]*v,0)/sw;
+    const Q=d.reduce((a,v,i)=>a+w[i]*(v-dbar)**2,0),Cc=sw-w.reduce((a,v)=>a+v*v,0)/sw,t2=Math.max(0,(Q-(K-1))/Cc);
+    const ws=se.map(s=>1/(s*s+t2)),sws=ws.reduce((a,b)=>a+b,0),mu=d.reduce((a,v,i)=>a+ws[i]*v,0)/sws,varMu=1/sws;
+    const B=se.map(s=>t2/(t2+s*s)),sh=d.map((v,i)=>mu+B[i]*(v-mu)),sd=se.map((s,i)=>Math.sqrt(B[i]*s*s+(1-B[i])**2*varMu));
+    const C={W:720,H:380,l:78,r:16,t:22,b:42,x0:-8,x1:8,y0:0,y1:K,xt:[-8,-6,-4,-2,0,2,4,6,8],yt:[],fx:v=>(v>0?'+':'')+v,xl:'эффект теста, п.п. конверсии',yl:''};
+    const F=frame(C);let g='';
+    g+=`<line x1="${F.X(0)}" x2="${F.X(0)}" y1="${C.t}" y2="${C.H-C.b}" stroke="var(--fg)" stroke-width="2"/><line x1="${F.X(mu)}" x2="${F.X(mu)}" y1="${C.t}" y2="${C.H-C.b}" stroke="var(--b)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    let rawSig=0,shSig=0,lab='';
+    for(let i=0;i<K;i++){const y=F.Y(K-i-0.5);const rl=d[i]-1.96*se[i],rh=d[i]+1.96*se[i],sl=sh[i]-1.96*sd[i],sH=sh[i]+1.96*sd[i];
+      if(rl>0||rh<0)rawSig++;if(sl>0||sH<0)shSig++;
+      g+=`<line x1="${F.X(clamp(rl,-8,8)).toFixed(1)}" x2="${F.X(clamp(rh,-8,8)).toFixed(1)}" y1="${(y-6).toFixed(1)}" y2="${(y-6).toFixed(1)}" stroke="var(--bad)" stroke-width="3"/><circle cx="${F.X(clamp(d[i],-8,8)).toFixed(1)}" cy="${(y-6).toFixed(1)}" r="4.5" fill="var(--bad)"/>`;
+      g+=`<line x1="${F.X(clamp(sl,-8,8)).toFixed(1)}" x2="${F.X(clamp(sH,-8,8)).toFixed(1)}" y1="${(y+7).toFixed(1)}" y2="${(y+7).toFixed(1)}" stroke="var(--b)" stroke-width="4"/><circle cx="${F.X(clamp(sh[i],-8,8)).toFixed(1)}" cy="${(y+7).toFixed(1)}" r="5" fill="var(--b)" stroke="var(--panel)" stroke-width="1.5"/>`;
+      lab+=`<text class="tl" x="${C.l-10}" y="${(y+1).toFixed(1)}" text-anchor="end">${names[i]}</text><text class="t" x="${C.l-10}" y="${(y+14).toFixed(1)}" text-anchor="end">n=${fmtInt(ns[i])}</text>`;}
+    svg.innerHTML=F.s+F.clip(g)+lab;
+    $('#m10-stats').innerHTML=statHtml([['«Значимых» стран: сырых',rawSig],['«Значимых» стран: после сжатия',shSig],['Оценка τ по данным',fmt(Math.sqrt(t2),2)+' п.п.'],['Настоящая τ',fmt(tau,2)+' п.п.'],['Общий эффект',sgn(mu)+' ± '+fmt(1.96*Math.sqrt(varMu),2)+' п.п.']]);
+    $('#m10-note').className='verdict '+(rawSig>shSig?'good':'');
+    $('#m10-note').innerHTML=rawSig>shSig?`Сырые интервалы показывают <strong>${rawSig}</strong> «особенных» страны, причём самые экстремальные оценки у самых маленьких групп. Данные говорят, что разброс между странами небольшой (оценка τ = ${fmt(Math.sqrt(t2),2)} п.п.), поэтому после сжатия такие находки почти исчезают: ${shSig}. Всё это шум, а не страновые различия.`:`Эффект в странах действительно различается (оценка τ = ${fmt(Math.sqrt(t2),2)} п.п.), и сжатие стало слабее: сегментные различия сохраняются. Сегментный анализ уместен, но по-прежнему сильнее всего сжимаются маленькие группы.`;
+  }
+  T.addEventListener('input',draw);draw();
+})();
+
+/* ---------- Модель 11 ---------- */
+(function(){
+  const q={q1:$('#m11-q1'),q2:$('#m11-q2'),q3:$('#m11-q3'),q4:$('#m11-q4'),q5:$('#m11-q5'),q6:$('#m11-q6')};
+  function draw(){
+    let F=0,B=0;const why=[];
+    if(q.q1.value==='big'){F+=2;why.push('данных много: оба подхода близки, частотный проще и быстрее');}else{B+=2;why.push('данных мало: приор и сжатие стабилизируют оценки');}
+    if(q.q2.value==='many'){B+=2;why.push('много групп: иерархическая модель защищает от шума и ложных находок');}else{F+=1;why.push('сравнений мало: частотный анализ без усложнений');}
+    if(q.q3.value==='yes'){B+=2;why.push('есть релевантная история: её можно честно превратить в приор');}else{F+=1;why.push('нет надёжной истории: приору не на что опереться');}
+    if(q.q4.value==='risk'){B+=2;why.push('нужны вероятность и риск ошибки: апостериор и ожидаемые потери отвечают прямо');}else{F+=2;why.push('нужен вердикт по протоколу «значимо / нет»: это родной язык частотного подхода');}
+    if(q.q5.value==='strict'){F+=3;why.push('нужен контроль доли ложных побед: частотные гарантии проще объяснить и проверить');}else{B+=1;why.push('скорость и польза важнее строгих гарантий: можно принимать решения под риском');}
+    if(q.q6.value==='yes'){B+=1;why.push('команда готова обсуждать приор');}else{F+=1;why.push('команда не готова обсуждать приор: байесовский вывод труднее защитить');}
+    const tot=F+B,diff=B-F;
+    let title,cls;
+    if(diff>=3){title='Байесовский подход (с проверкой чувствительности к приору)';cls='good';}
+    else if(diff<=-3){title='Частотный подход (при желании добавь байесовский слой для сегментов)';cls='good';}
+    else{title='Гибрид: основной вывод привычным способом, байесовский слой для сегментов и рисков';cls='warn';}
+    $('#m11-s').innerHTML=statHtml([['Баллы частотного',F],['Баллы байесовского',B]]);
+    const W=720;let s=`<rect x="10" y="12" width="${(W-20)*F/tot}" height="24" fill="var(--a)"/><rect x="10" y="44" width="${(W-20)*B/tot}" height="24" fill="var(--b)"/><text class="tl" x="16" y="29" style="fill:#fff">частотный</text><text class="tl" x="16" y="61" style="fill:#0B1F3A">байесовский</text>`;
+    $('#m11-chart').innerHTML=s;
+    $('#m11-note').className='verdict '+cls;
+    $('#m11-note').innerHTML=`<strong>${title}.</strong><ul class="plain" style="margin:8px 0 0">${why.map(w=>`<li>${w}</li>`).join('')}</ul>`;
+  }
+  Object.values(q).forEach(el=>el.addEventListener('change',draw));draw();
+})();
+
+/* ---------- Чек-лист ---------- */
+(function(){
+  const groups=[
+    ['Постановка',['Сформулировал вопрос: нужен вердикт «значимо / нет» или вероятность и риск','Оценил, много ли данных в каждой группе и сколько групп сравниваем','Решил, нужен ли строгий контроль доли ложных побед']],
+    ['Байесовский анализ',['Приор обоснован: плоский, слабый или из истории экспериментов','Сделан анализ чувствительности: вывод не меняется при разумных приорах','Решение сформулировано через пороги: вероятность и ожидаемые потери','Пороги и правило остановки откалиброваны симуляцией']],
+    ['Много групп и вариантов',['Проверено, нет ли шумных маленьких сегментов с экстремальными оценками','Применено сжатие (partial pooling) или поправка на множественные сравнения','Для победителя из многих вариантов учтено проклятие победителя: оценка сжата или проверена повторным тестом']],
+    ['Коммуникация',['Результат объяснён на языке решения: «вероятность 93%, риск потерять 0,03 п.п.»','Показаны и частотный, и байесовский результат, если команда привыкла к p-value']]
+  ];
+  let id=0,total=0;const box=$('#k-list');
+  box.innerHTML=groups.map(g=>`<h4 style="font:800 14px var(--display);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">${g[0]}</h4><ul class="chk">${g[1].map(t=>{total++;return `<li><label for="k${id}"><input type="checkbox" id="k${id++}">${t}</label></li>`;}).join('')}</ul>`).join('');
+  function upd(){const n=$$('input',box).filter(x=>x.checked).length;$('#k-prog').style.width=(n/total*100)+'%';$('#k-count').textContent=`Готово ${n} из ${total}`;}
+  box.addEventListener('change',upd);upd();
+})();
+})();
+
+</script>
+
+
+<script src="glossary.js"></script></body></html>

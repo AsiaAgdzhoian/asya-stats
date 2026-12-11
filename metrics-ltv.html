@@ -1,0 +1,902 @@
+<!doctype html><html lang="ru" data-lesson="metrics-ltv"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Продуктовые метрики, когорты и LTV</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Концепция: длинная статья в одну колонку; навигация-лента прилипает сверху; каждая глава заканчивается интерактивной моделью на панели.
+   Палитра курса: navy / gold / ice. Только геометрия, без иллюстраций. */
+:root{
+  --navy:#0B1F3A; --ice:#EAF1F8;
+  --bg:#F4F8FC; --panel:#FFFFFF; --panel-2:#EAF1F8;
+  --fg:#0B1F3A; --muted:#4F6480; --line:#D0DCEA;
+  --accent:#8A6A00; --gold:#D4AF37; --gold-soft:rgba(212,175,55,.22);
+  --a:#5878A6; --b:#C99A12;
+  --good:#1D7A59; --bad:#B33F2E; --warn:#8A6A00;
+  --code-bg:#0B1F3A; --code-fg:#DCE7F3;
+  --hero-bg:#0B1F3A; --hero-fg:#EAF1F8; --hero-muted:#9DB2CC;
+  --nav-bg:#F4F8FC;
+  --display:'Manrope','Segoe UI',system-ui,-apple-system,sans-serif;
+  --body:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+    --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+    --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+    --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+  --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+  --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+  --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--fg);font:19px/1.68 var(--body);margin:0;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--nav-bg)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.col{max-width:780px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.12;letter-spacing:-.02em;margin:0}
+p{margin:0 0 1.1em;max-width:66ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.84em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* hero */
+.hero{background:var(--hero-bg);color:var(--hero-fg);padding-block:56px 48px}
+.hero .col{display:grid;grid-template-columns:1fr;gap:28px}
+.kicker{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-size:clamp(2.2rem,6.4vw,3.8rem);font-weight:800;margin:14px 0 18px;color:#fff}
+.hero p.lead{font-size:1.18rem;color:var(--hero-muted);margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;font:500 13px var(--mono);color:var(--hero-muted)}
+.meta b{color:var(--hero-fg);font-weight:500}
+.hero svg{width:100%;max-width:420px;height:auto;justify-self:start}
+@media(min-width:820px){.hero .col{grid-template-columns:1.25fr .75fr;align-items:center}.hero svg{justify-self:end}}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--nav-bg);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none;max-width:980px;margin:0 auto}
+.nav-in::-webkit-scrollbar{display:none}
+.nav a{flex:none;font:700 13px var(--display);text-decoration:none;color:var(--muted);padding:7px 11px;border-radius:6px;white-space:nowrap}
+.nav a:hover{color:var(--fg)}
+.nav a.home{color:var(--fg);margin-right:6px;border-right:1px solid var(--line);border-radius:6px 0 0 6px}
+.nav a.on{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .nav a.on{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nav a.on{background:var(--gold);color:#07111F}}
+.bar{height:3px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+
+/* chapters */
+main{padding-block:24px 40px}
+section.ch{padding-top:64px}
+.ch-h{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.ch-n{font:500 13px var(--mono);color:var(--accent);letter-spacing:.1em;border:1px solid var(--gold);padding:4px 8px;border-radius:4px}
+.ch h2{font-size:clamp(1.8rem,4.4vw,2.5rem);font-weight:800}
+.ch h3{font-size:1.25rem;font-weight:700;margin:1.8em 0 .6em}
+.pull{margin:1.6em 0;padding:4px 0 4px 20px;border-left:4px solid var(--gold);font:italic 400 1.28rem/1.5 var(--body);max-width:56ch}
+.note{background:var(--panel-2);border-radius:8px;padding:16px 18px;margin:1.4em 0;font-size:.95rem;line-height:1.6}
+.note b{font-family:var(--display)}
+.example{border:1px solid var(--gold);border-radius:8px;padding:16px 18px;margin:1.6em 0;font-size:.98rem;background:var(--panel)}
+.example .kicker{color:var(--accent);display:block;margin-bottom:8px}
+ul.plain,ol.plain{padding-left:1.2em;margin:0 0 1.2em;max-width:66ch}
+ul.plain li,ol.plain li{margin-bottom:.45em}
+table.t{border-collapse:collapse;width:100%;font-size:.92rem;margin:0}
+table.t th,table.t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:700 12px var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.t td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tw{overflow-x:auto;margin:1.4em 0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.tw table{min-width:520px}
+
+/* lab panel */
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:2.2em 0 1em;overflow:hidden}
+.lab-h{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--navy);color:var(--ice);font:700 14px var(--display)}
+.lab-h i{width:10px;height:10px;background:var(--gold);display:block;transform:rotate(45deg);flex:none}
+:root[data-theme="dark"] .lab-h{background:var(--panel-2)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lab-h{background:var(--panel-2)}}
+.lab-b{padding:18px;font-family:var(--display);font-size:15px;line-height:1.5}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px;margin-bottom:16px}
+.ctrls label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;color:var(--muted);min-width:0}
+.ctrls label span.v{color:var(--fg);font-family:var(--mono);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=number],input[type=text],select,textarea{font:500 15px var(--display);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:62px;line-height:1.4}
+.btn{font:700 14px var(--display);background:var(--gold);color:#0B1F3A;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:700 13px var(--display);background:transparent;color:var(--muted);border:0;padding:8px 13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}}
+.chart{width:100%;height:auto;display:block}
+.chart .t{fill:var(--muted);font:11px var(--mono)}
+.chart .tl{fill:var(--fg);font:700 12px var(--display)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ax{stroke:var(--muted);stroke-width:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.stat small{display:block;font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.stat b{font:500 20px var(--mono);overflow-wrap:anywhere}
+.verdict{border-left:4px solid var(--gold);background:var(--bg);padding:12px 14px;border-radius:0 8px 8px 0;font-size:15px;line-height:1.55;margin-top:12px}
+.verdict.good{border-color:var(--good)}.verdict.bad{border-color:var(--bad)}.verdict.warn{border-color:var(--warn)}
+.verdict strong{font-weight:800}
+.pill{display:inline-block;font:700 11px var(--display);letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.pill.good{color:var(--good);border-color:var(--good)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+
+/* sorter */
+.mrow{display:grid;grid-template-columns:1fr 190px;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.mrow .nm{font-weight:700}
+.mrow .why{grid-column:1/-1;font-size:13.5px;color:var(--muted);display:none}
+.mrow.show .why{display:block}
+.mrow.ok select{border-color:var(--good)}.mrow.no select{border-color:var(--bad)}
+.mrow .tag{font:700 12px var(--display)}
+.mrow.ok .tag{color:var(--good)}.mrow.no .tag{color:var(--bad)}
+@media(max-width:560px){.mrow{grid-template-columns:1fr}}
+
+/* checklist */
+.chk{list-style:none;padding:0;margin:0}
+.chk li{margin:0}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;font-family:var(--body);font-size:1rem;line-height:1.5}
+.chk input{margin-top:5px;accent-color:var(--gold);width:17px;height:17px;flex:none}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:1.4em 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.95rem;line-height:1.55;min-width:0}
+.card h4{font:800 15px var(--display);margin:0 0 6px}
+pre{background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:16px;overflow-x:auto;font:400 13px/1.6 var(--mono);margin:1.2em 0;max-width:100%}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;font:700 16px var(--display)}
+details p{margin:8px 0 0;font-size:.95rem}
+.formula{font-family:var(--mono);font-size:.86em;background:var(--panel-2);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:1.2em 0;line-height:1.7}
+footer{border-top:1px solid var(--line);padding-block:32px 60px;color:var(--muted);font-size:.9rem}
+.theme{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;font:700 12px var(--display);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:8px 13px;cursor:pointer}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.prog i{transition:none}}
+
+.tog{display:inline-flex;gap:7px;align-items:center;font:700 13px var(--display);color:var(--muted);cursor:pointer}
+.tog input{accent-color:var(--gold);width:16px;height:16px}
+.wrapseg{flex-wrap:wrap}
+.hint{font:15px/1.55 var(--body);color:var(--muted);margin:0 0 12px;max-width:none}
+mark{background:var(--gold-soft);color:inherit;padding:0 3px;border-radius:3px}
+.nospeech .spk{display:none}
+.mini{font:700 12px var(--display);background:transparent;color:var(--accent);border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer;flex:none}
+.phr{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.phr .en{font:17px/1.45 var(--body);min-width:0}
+.qc{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding:0;background:var(--bg)}
+.qc summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.qc summary::-webkit-details-marker{display:none}
+.qc .qt{flex:1 1 100%;font:700 17px/1.35 var(--display);color:var(--fg)}
+.qc[open]{background:var(--panel)}
+.qc[open] summary{border-bottom:1px solid var(--line)}
+.qb{padding:6px 14px 16px}
+.qb h5,.simbox h5{font:800 12px var(--display);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:16px 0 6px}
+.qb ol.plain{font:15px/1.5 var(--body);margin-bottom:0}
+.pill.who{color:var(--accent);border-color:var(--gold)}
+.ansbox{font:17px/1.6 var(--body);background:var(--panel-2);border-radius:8px;padding:12px 14px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px var(--mono);border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--panel)}
+.simbox{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.simtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.timer{margin-left:auto;font:500 26px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.timer.ok{color:var(--good)}.timer.over{color:var(--bad)}
+.simq{font:800 clamp(1.3rem,3.6vw,1.8rem)/1.25 var(--display);margin:6px 0 14px;text-wrap:balance}
+.hidden-q{font:500 16px var(--display);color:var(--muted)}
+.btn[aria-pressed=true]{background:var(--navy);color:var(--ice);border-color:var(--navy)}
+.starrow{display:grid;grid-template-columns:110px 1fr;gap:12px;margin-bottom:8px;align-items:stretch}
+.starl{border-left:4px solid var(--gold);padding-left:10px}
+.starl b{font:800 26px var(--display);display:block}.starl small{font:500 12px/1.3 var(--display);color:var(--muted)}
+@media(max-width:560px){.starrow{grid-template-columns:1fr}}
+.fc{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;width:100%;min-height:190px;border:2px solid var(--gold);border-radius:12px;background:var(--bg);color:var(--fg);cursor:pointer;padding:20px;text-align:center}
+.fcw{font:800 clamp(1.4rem,4vw,2rem)/1.2 var(--display)}.fcs{font:500 13px var(--mono);color:var(--muted)}.fce{font:italic 17px/1.5 var(--body)}
+.opts{display:grid;gap:8px}
+.opt{font:500 17px/1.4 var(--body);text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer}
+.opt.right{border-color:var(--good);box-shadow:inset 4px 0 0 var(--good)}
+.opt.wrong{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+.opt.dim{opacity:.7}
+.numgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.numc{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;min-height:74px}
+.numc.open{border-color:var(--gold)}
+.nw{font:500 17px var(--mono)}.ns{font:italic 16px/1.4 var(--body);color:var(--accent)}
+details.all{margin-top:14px;border:0}
+table.t.wrap td{white-space:normal;vertical-align:top}
+table.t.wrap small{font-family:var(--mono);color:var(--muted)}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font:700 12px var(--display);color:var(--muted);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:6px}
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.split2{grid-template-columns:1fr}}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+</style>
+<header class="hero gut">
+  <div class="col">
+    <div>
+      <span class="kicker">Для Аси · продуктовая аналитика</span>
+      <h1>Продуктовые метрики, когорты и LTV</h1>
+      <p class="lead">В двух уроках статистики мы научились проверять, изменилась ли метрика. Здесь — какие метрики вообще стоит считать и как они связаны: дерево метрик, воронка, активность, когорты и удержание, LTV и юнит-экономика. И главный вопрос собеседования: «метрика упала — что будешь делать?»</p>
+      <div class="meta"><span><b>≈ 55 мин</b> чтения</span><span><b>8</b> моделей</span><span><b>10</b> вопросов с собеседований</span><span>сквозной пример: <b>доставка продуктов</b></span></div>
+    </div>
+    <svg viewBox="0 0 420 260" role="img" aria-label="Когортная таблица удержания">
+      <g font-family="IBM Plex Mono,monospace" font-size="11" fill="#9DB2CC"><text x="20" y="50">янв</text><text x="20" y="84">фев</text><text x="20" y="118">мар</text><text x="20" y="152">апр</text><text x="20" y="186">май</text><text x="20" y="220">июн</text></g>
+      <g fill="#D4AF37"><rect x="64" y="36" width="54" height="26" opacity="1"/><rect x="122" y="36" width="54" height="26" opacity=".62"/><rect x="180" y="36" width="54" height="26" opacity=".46"/><rect x="238" y="36" width="54" height="26" opacity=".4"/><rect x="296" y="36" width="54" height="26" opacity=".36"/><rect x="354" y="36" width="54" height="26" opacity=".34"/>
+        <rect x="64" y="70" width="54" height="26"/><rect x="122" y="70" width="54" height="26" opacity=".6"/><rect x="180" y="70" width="54" height="26" opacity=".44"/><rect x="238" y="70" width="54" height="26" opacity=".38"/><rect x="296" y="70" width="54" height="26" opacity=".35"/>
+        <rect x="64" y="104" width="54" height="26"/><rect x="122" y="104" width="54" height="26" opacity=".66"/><rect x="180" y="104" width="54" height="26" opacity=".5"/><rect x="238" y="104" width="54" height="26" opacity=".44"/>
+        <rect x="64" y="138" width="54" height="26"/><rect x="122" y="138" width="54" height="26" opacity=".7"/><rect x="180" y="138" width="54" height="26" opacity=".55"/>
+        <rect x="64" y="172" width="54" height="26"/><rect x="122" y="172" width="54" height="26" opacity=".72"/>
+        <rect x="64" y="206" width="54" height="26"/></g>
+      <path d="M90,49 C150,62 250,70 380,72" stroke="#5878A6" stroke-width="3" fill="none"/>
+    </svg>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Разделы">
+  <div class="gut"><div class="nav-in" id="nav"><a class="home" href="index.html">← Карта курса</a></div></div>
+  <div class="bar"><i id="bar"></i></div>
+</nav>
+
+<main class="gut">
+<div class="col">
+
+<section class="ch" id="recap" style="padding-top:36px">
+  <div class="ch-h"><span class="ch-n">Раздел 1</span><h2>Где мы и зачем этот урок</h2></div>
+  <p>В уроках <a href="stats-basics.html"  rel="noopener">«Статистика аналитика: основы»</a> и <a href="stats-tests.html"  rel="noopener">«Статистические тесты: какой выбрать»</a> мы разобрали, как понять, что метрика изменилась не случайно. Но тест отвечает только на вопрос «изменилось ли». Он не говорит, <b>какую</b> метрику смотреть, почему она изменилась и что это значит для бизнеса.</p>
+  <p>Этот урок про сами метрики. На собеседовании продуктового аналитика это обычно самый большой блок, и вопросы в нём почти всегда открытые:</p>
+  <ul class="plain">
+    <li>Какая главная метрика у нашего продукта и почему?</li>
+    <li>Удержание за месяц выросло. Это хорошо?</li>
+    <li>Как посчитать LTV, если продукту всего полгода?</li>
+    <li>Конверсия в заказ упала на 8%. Что будешь делать?</li>
+  </ul>
+  <p>Сквозной пример — приложение доставки продуктов. У него есть регистрации, заказы, повторные покупки, маркетинг с платными каналами. Почти любую метрику Озона, Самоката или Сбермаркета можно разобрать на нём.</p>
+  <div class="cards">
+    <div class="card"><h4>Из уроков статистики</h4>Тип метрики определяет тест. Удержание — бинарная метрика, средний чек — скошенная, LTV — сумма по времени с тяжёлым хвостом.</div>
+    <div class="card"><h4>Что новое здесь</h4>Как метрики раскладываются друг на друга, как читать когортную таблицу, как прогнозировать LTV и как искать причину падения.</div>
+    <div class="card"><h4>Чего здесь нет</h4>SQL и временные ряды. Им будут посвящены отдельные уроки, а здесь только готовые формулы и код в шпаргалке.</div>
+  </div>
+</section>
+
+<section class="ch" id="tree">
+  <div class="ch-h"><span class="ch-n">Раздел 2</span><h2>Дерево метрик</h2></div>
+  <p>Любую большую метрику можно разложить на произведение или сумму меньших. Такое разложение называют <b>деревом метрик</b>. Наверху — то, что важно бизнесу (выручка, заказы). Внизу — то, на что может повлиять конкретная команда (конверсия экрана оплаты, скорость доставки).</p>
+  <div class="formula">Выручка = MAU × доля покупающих × заказов на покупателя × средний чек</div>
+  <p>Зачем это нужно аналитику:</p>
+  <ul class="plain">
+    <li><b>Диагностика.</b> Выручка упала на 6%. Дерево показывает, какой множитель изменился: стало меньше пользователей или они стали реже покупать.</li>
+    <li><b>Приоритизация.</b> Команде онбординга нет смысла смотреть на выручку целиком, её метрика — доля покупающих среди новых.</li>
+    <li><b>Проверка гипотез.</b> Если фича должна поднять частоту заказов, а выросла выручка за счёт чека, то сработало что-то другое.</li>
+  </ul>
+  <p>У произведения есть удобное свойство: относительные изменения множителей почти складываются. Если пользователей стало на 5% больше, а чек упал на 3%, выручка вырастет примерно на 2%. Точнее считать через логарифмы: вклад каждого множителя равен ln(новое / старое), и вклады складываются в точности.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 1. Откуда взялось изменение выручки</div>
+    <div class="lab-b">
+      <p style="margin:0 0 14px;font-family:var(--body)">Прошлый месяц: 200 000 MAU, 30% покупают, 2,5 заказа на покупателя, средний чек 1 800 ₽. Измени каждый множитель и посмотри, как это складывается в выручку.</p>
+      <div class="row"><span style="font-weight:700;color:var(--muted)">Сценарии:</span><div class="seg wrapseg" role="group" aria-label="Сценарии" id="m1-seg"></div></div>
+      <div class="ctrls">
+        <label>MAU <span class="v" id="m1-a-v"></span><input type="range" id="m1-a" min="-20" max="20" step="1" value="0"></label>
+        <label>Доля покупающих <span class="v" id="m1-b-v"></span><input type="range" id="m1-b" min="-20" max="20" step="1" value="0"></label>
+        <label>Заказов на покупателя <span class="v" id="m1-c-v"></span><input type="range" id="m1-c" min="-20" max="20" step="1" value="0"></label>
+        <label>Средний чек <span class="v" id="m1-d-v"></span><input type="range" id="m1-d" min="-20" max="20" step="1" value="0"></label>
+      </div>
+      <svg class="chart" id="m1-tree" viewBox="0 0 720 200" role="img" aria-label="Дерево метрик"></svg>
+      <svg class="chart" id="m1-chart" viewBox="0 0 720 210" role="img" aria-label="Вклад множителей"></svg>
+      <div class="verdict" id="m1-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Дерево не единственное.</b> Выручку можно разложить и по-другому: новые + вернувшиеся пользователи, или по категориям товаров, или по городам. Хорошее дерево — то, где каждая ветка соответствует чьей-то зоне ответственности и её можно измерить отдельно.</div>
+</section>
+
+<section class="ch" id="types">
+  <div class="ch-h"><span class="ch-n">Раздел 3</span><h2>North Star, драйверы и защитные метрики</h2></div>
+  <p>Метрики в дереве играют разные роли. Это различие постоянно всплывает и в работе, и на собеседовании, особенно при выборе метрик для A/B-теста.</p>
+  <div class="cards">
+    <div class="card"><h4>North Star</h4>Одна метрика, которая отражает ценность для пользователя и связана с деньгами в долгую. Для доставки — например, число заказов, доставленных вовремя, в неделю. Она меняется медленно, и одна команда двигает её редко.</div>
+    <div class="card"><h4>Драйверы (input metrics)</h4>Метрики пониже в дереве, на которые команда влияет напрямую: конверсия в первый заказ, частота заказов, доля доставок вовремя. Именно они обычно становятся целевыми в A/B-тестах.</div>
+    <div class="card"><h4>Защитные (guardrail)</h4>Метрики, которые не должны ухудшиться: отмены, обращения в поддержку, время загрузки, маржа. Тест может поднять конверсию скидкой и при этом «съесть» маржу.</div>
+    <div class="card"><h4>Метрики тщеславия (vanity)</h4>Растут почти всегда и мало что говорят: число скачиваний за всё время, регистрации без активации, просмотры страниц. Хорошо смотрятся на слайде, но решений по ним не принимают.</div>
+  </div>
+  <p>Хорошая продуктовая метрика: <b>чувствительна</b> (меняется, когда меняется продукт), <b>понятна</b> (её можно объяснить за одну фразу), <b>связана с ценностью</b> (рост метрики означает, что пользователям лучше) и <b>не легко накручивается</b> (её нельзя поднять, ухудшив продукт).</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 2. Разложи метрики по ролям</div>
+    <div class="lab-b">
+      <p style="margin:0 0 6px;font-family:var(--body)">Для приложения доставки продуктов. Для каждой метрики выбери самую подходящую роль.</p>
+      <div id="m2-list"></div>
+      <div class="row" style="margin-top:14px"><button type="button" class="btn" id="m2-check">Проверить</button><button type="button" class="btn ghost" id="m2-reset">Сбросить</button><span id="m2-score" style="font-weight:700"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="funnel">
+  <div class="ch-h"><span class="ch-n">Раздел 4</span><h2>Воронка</h2></div>
+  <p><b>Воронка</b> — это последовательность шагов к целевому действию: открыл приложение → посмотрел каталог → добавил в корзину → начал оформление → оплатил. На каждом шаге часть пользователей уходит.</p>
+  <p>Различай два вида конверсии:</p>
+  <ul class="plain">
+    <li><b>Пошаговая</b> — доля дошедших до шага среди тех, кто был на предыдущем. Показывает, где именно ломается путь.</li>
+    <li><b>Сквозная</b> — доля дошедших до конца среди всех, кто вошёл. Это произведение всех пошаговых конверсий.</li>
+  </ul>
+  <p>Из-за произведения одинаковое улучшение даёт разный результат на разных шагах. Рост шага с 20% до 25% — это +25% к сквозной конверсии, а рост с 80% до 85% — только +6%. Поэтому самый узкий шаг обычно и самый ценный рычаг. Но узкий шаг часто и труднее всего расширить, так что выбор — это всегда сравнение прироста с затратами на улучшение.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 3. Где выгоднее улучшать воронку</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Открыл → каталог <span class="v" id="m3-0-v"></span><input type="range" id="m3-0" min="0.3" max="0.98" step="0.01" value="0.72"></label>
+        <label>Каталог → корзина <span class="v" id="m3-1-v"></span><input type="range" id="m3-1" min="0.1" max="0.9" step="0.01" value="0.38"></label>
+        <label>Корзина → оформление <span class="v" id="m3-2-v"></span><input type="range" id="m3-2" min="0.2" max="0.98" step="0.01" value="0.61"></label>
+        <label>Оформление → оплата <span class="v" id="m3-3-v"></span><input type="range" id="m3-3" min="0.3" max="0.99" step="0.01" value="0.84"></label>
+      </div>
+      <svg class="chart" id="m3-chart" viewBox="0 0 720 260" role="img" aria-label="Воронка"></svg>
+      <svg class="chart" id="m3-gain" viewBox="0 0 720 170" role="img" aria-label="Прирост заказов"></svg>
+      <div class="stats" id="m3-stats"></div>
+      <div class="verdict" id="m3-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Как строить воронку на данных.</b> Сначала реши, в каком окне считать: за сессию, за день или за 7 дней от первого шага. Потом — строгая воронка (шаги строго по порядку) или нестрогая (просто «было событие»). Разные решения дают разные цифры, и это частая причина расхождений между дашбордами.</div>
+</section>
+
+<section class="ch" id="active">
+  <div class="ch-h"><span class="ch-n">Раздел 5</span><h2>Активность: DAU, MAU и «липкость»</h2></div>
+  <p><b>DAU</b> (daily active users) — число уникальных активных пользователей за день, <b>WAU</b> — за неделю, <b>MAU</b> — за 30 дней. Что считать активностью, решает команда: открытие приложения, просмотр каталога или заказ. От этого выбора цифры меняются в разы.</p>
+  <p>Отношение <b>DAU/MAU</b> называют <b>stickiness</b> («липкость»): какую долю месячной аудитории мы видим в среднем каждый день. 20% значит, что типичный активный пользователь заходит примерно 6 дней в месяц. Для мессенджеров нормально 50%+, для доставки продуктов 10–20%, для путешествий 2–5%.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 4. Одинаковый MAU, разная липкость</div>
+    <div class="lab-b">
+      <p style="margin:0 0 14px;font-family:var(--body)">Аудитория из трёх типов пользователей. Каждая строка — пользователь, каждая клетка — день месяца, закрашено, если он был активен. Показаны 40 из 1 000.</p>
+      <div class="ctrls">
+        <label>«Ежедневные» (≈ 20 дней в месяц) <span class="v" id="m4-a-v"></span><input type="range" id="m4-a" min="0" max="0.6" step="0.05" value="0.1"></label>
+        <label>«Еженедельные» (≈ 5 дней) <span class="v" id="m4-b-v"></span><input type="range" id="m4-b" min="0" max="0.9" step="0.05" value="0.4"></label>
+      </div>
+      <svg class="chart" id="m4-chart" viewBox="0 0 720 312" role="img" aria-label="Активность по дням"></svg>
+      <div class="stats" id="m4-stats"></div>
+      <div class="verdict" id="m4-note"></div>
+    </div>
+  </div>
+  <p>Отсюда главный вывод: <b>MAU сам по себе мало что говорит</b>. Два продукта с одинаковым MAU могут отличаться по DAU в несколько раз. Поэтому смотрят на распределение пользователей по числу активных дней (L28-гистограмму, как в Facebook) или на долю «ядра», активного больше N дней.</p>
+</section>
+
+<section class="ch" id="cohorts">
+  <div class="ch-h"><span class="ch-n">Раздел 6</span><h2>Когорты и удержание</h2></div>
+  <p><b>Когорта</b> — группа пользователей, объединённых общим событием в одном периоде. Чаще всего это месяц или неделя регистрации (или первого заказа). <b>Удержание</b> (retention) месяца N — доля когорты, которая была активна через N месяцев после начала.</p>
+  <p>Почему нельзя просто смотреть на общий MAU? Он смешивает старых и новых пользователей. Если маркетинг приводит много новых, MAU растёт, даже когда каждый пользователь уходит всё быстрее. Когорты разделяют эти эффекты.</p>
+  <p><b>Как читать когортную таблицу.</b> Строка — когорта, столбец — возраст когорты (месяц жизни), клетка — удержание. По <b>строке</b> видно, как уходит одна когорта. По <b>столбцу</b> — как меняется удержание новых когорт: стал ли продукт лучше. По <b>диагонали</b> — один и тот же календарный месяц для всех когорт: так видны сезонность, сбои и праздники.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 5. Три истории в одной когортной таблице</div>
+    <div class="lab-b">
+      <div class="row"><span style="font-weight:700;color:var(--muted)">Что произошло:</span><div class="seg wrapseg" role="group" aria-label="Сценарий" id="m5-seg"></div></div>
+      <div class="row"><span style="font-weight:700;color:var(--muted)">Вид:</span><div class="seg" role="group" aria-label="Вид" id="m5-view"></div></div>
+      <div class="tw" id="m5-table"></div>
+      <svg class="chart" id="m5-chart" viewBox="0 0 720 260" role="img" aria-label="Кривые удержания когорт" style="display:none"></svg>
+      <div class="verdict" id="m5-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Классическое и «скользящее» удержание.</b> Классическое (N-day retention) — был ли пользователь активен именно в день или месяц N. Скользящее (rolling, unbounded) — был ли активен в N или позже. Скользящее всегда выше и не может расти со временем. Перед сравнением цифр с другой командой уточни, какое удержание она считает.</div>
+</section>
+
+<section class="ch" id="curve">
+  <div class="ch-h"><span class="ch-n">Раздел 7</span><h2>Форма кривой удержания</h2></div>
+  <p>Если усреднить строки когортной таблицы, получится <b>кривая удержания</b>. У неё почти всегда одна и та же форма: резкое падение в первые дни, затем замедление. Важно, что происходит дальше:</p>
+  <ul class="plain">
+    <li><b>Кривая выходит на плато.</b> Часть пользователей нашла в продукте ценность и остаётся. Плато — один из признаков product-market fit.</li>
+    <li><b>Кривая продолжает падать к нулю.</b> Продукт «протекает»: рано или поздно уходят все. Рост держится только на привлечении новых.</li>
+    <li><b>Кривая загибается вверх</b> («улыбка»). Ушедшие возвращаются: так бывает при сильных уведомлениях, сезонности или сетевых эффектах.</li>
+  </ul>
+  <p>Площадь под кривой — это ожидаемое число активных периодов одного пользователя. Именно она связывает удержание с деньгами: LTV ≈ доход за активный период × площадь под кривой.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 6. Собери кривую удержания</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Удержание дня 1 <span class="v" id="m6-r1-v"></span><input type="range" id="m6-r1" min="0.15" max="0.7" step="0.01" value="0.4"></label>
+        <label>Скорость затухания <span class="v" id="m6-k-v"></span><input type="range" id="m6-k" min="0.02" max="0.3" step="0.01" value="0.08"></label>
+        <label>Плато (ядро) <span class="v" id="m6-p-v"></span><input type="range" id="m6-p" min="0" max="0.3" step="0.01" value="0.12"></label>
+      </div>
+      <label class="tog"><input type="checkbox" id="m6-cmp" checked> показать базовую кривую для сравнения</label>
+      <svg class="chart" id="m6-chart" viewBox="0 0 720 280" role="img" aria-label="Кривая удержания"></svg>
+      <div class="stats" id="m6-stats"></div>
+      <div class="verdict" id="m6-note"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="ltv">
+  <div class="ch-h"><span class="ch-n">Раздел 8</span><h2>LTV и юнит-экономика</h2></div>
+  <p><b>LTV</b> (lifetime value, CLV) — сколько денег приносит один пользователь за всё время жизни в продукте. Считать лучше <b>маржу</b>, а не выручку: доставка с выручкой 1 800 ₽ может приносить компании 250 ₽ после себестоимости товара, курьера и упаковки.</p>
+  <p>Есть три способа посчитать LTV, от простого к правильному:</p>
+  <div class="cards">
+    <div class="card"><h4>1. Формула через отток</h4>LTV = ARPU × маржа / отток. Работает, только если каждый месяц уходит одна и та же доля пользователей. Для продуктов с плато сильно ошибается.</div>
+    <div class="card"><h4>2. Сумма по кривой удержания</h4>LTV = Σ удержание(t) × ARPU активного(t) × маржа. Берём кривую из когортной таблицы и складываем доход по месяцам.</div>
+    <div class="card"><h4>3. Прогноз для молодых когорт</h4>Фактических данных за 24 месяца нет. Продлеваем кривую моделью (степенной, экспоненциальной с плато, BG/NBD) и проверяем прогноз на старых когортах.</div>
+  </div>
+  <p><b>Юнит-экономика</b> сравнивает LTV со стоимостью привлечения пользователя (<b>CAC</b>, customer acquisition cost). Ключевые вопросы: больше ли LTV, чем CAC (обычно хотят LTV/CAC ≥ 3), и через сколько месяцев накопленная маржа окупит CAC (<b>срок окупаемости</b>, payback period).</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 7. LTV, CAC и срок окупаемости</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Удержание месяца 1 <span class="v" id="m7-r-v"></span><input type="range" id="m7-r" min="0.15" max="0.7" step="0.01" value="0.42"></label>
+        <label>Плато удержания <span class="v" id="m7-p-v"></span><input type="range" id="m7-p" min="0" max="0.35" step="0.01" value="0.18"></label>
+        <label>Маржа с активного пользователя в месяц <span class="v" id="m7-m-v"></span><input type="range" id="m7-m" min="100" max="1200" step="20" value="520"></label>
+        <label>CAC (стоимость привлечения) <span class="v" id="m7-c-v"></span><input type="range" id="m7-c" min="200" max="5000" step="100" value="1500"></label>
+      </div>
+      <label class="tog"><input type="checkbox" id="m7-disc"> дисконтировать (15% в год)</label>
+      <svg class="chart" id="m7-chart" viewBox="0 0 720 280" role="img" aria-label="Накопленная маржа"></svg>
+      <div class="stats" id="m7-stats"></div>
+      <div class="verdict" id="m7-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Где LTV обманывает.</b> Средний LTV по всем пользователям скрывает огромный разброс: «киты» дают львиную долю маржи (вспомни логнормальные чеки из уроков статистики). Поэтому LTV считают по каналам привлечения и сравнивают с CAC этого же канала. Средний LTV 4 000 ₽ при CAC 1 500 ₽ ещё не значит, что окупается каждый канал.</div>
+</section>
+
+<section class="ch" id="drop">
+  <div class="ch-h"><span class="ch-n">Раздел 9</span><h2>Метрика упала: что делать</h2></div>
+  <p>Самый частый практический вопрос и на работе, и на собеседовании. Сильный ответ — не список гипотез, а <b>порядок проверки</b>:</p>
+  <ol class="plain">
+    <li><b>Это вообще правда?</b> Проверить данные: сломалось логирование, поменялось определение метрики, задержка загрузки, релиз трекинга. Больше половины «падений» оказываются здесь.</li>
+    <li><b>Насколько это необычно?</b> Сравнить с той же неделей прошлого года и с обычными колебаниями. Праздник, погода, сезонность.</li>
+    <li><b>Внешнее или внутреннее?</b> Релизы, эксперименты, изменения цен, конкуренты, сбои у партнёров (платёжный шлюз, карты).</li>
+    <li><b>Где именно?</b> Разрезать по платформе, версии приложения, стране, каналу, новым и старым пользователям. Пройти по дереву метрик вниз.</li>
+    <li><b>Микс или показатель?</b> Метрика может упасть, даже если ни в одном сегменте ничего не изменилось: просто изменилась доля сегментов.</li>
+  </ol>
+  <p>Последний пункт особенно коварен. Общая конверсия — это средневзвешенное конверсий сегментов. Её изменение раскладывается на две части: <b>эффект микса</b> (изменились доли сегментов) и <b>эффект показателя</b> (изменились конверсии внутри сегментов).</p>
+  <div class="formula">Δ конверсии = Σ (w₁ − w₀) · c₀ [эффект микса] + Σ w₁ · (c₁ − c₀) [эффект показателя]</div>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 8. Конверсия в заказ упала: найди причину</div>
+    <div class="lab-b">
+      <div class="row"><span style="font-weight:700;color:var(--muted)">Ситуация:</span><div class="seg wrapseg" role="group" aria-label="Ситуация" id="m8-seg"></div></div>
+      <div class="row"><span style="font-weight:700;color:var(--muted)">Разрез:</span><div class="seg" role="group" aria-label="Разрез" id="m8-cut"></div></div>
+      <div class="tw" id="m8-table"></div>
+      <svg class="chart" id="m8-chart" viewBox="0 0 720 230" role="img" aria-label="Разложение изменения конверсии"></svg>
+      <div class="verdict" id="m8-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Это парадокс Симпсона в миниатюре.</b> В крайнем случае конверсия может вырасти в каждом сегменте и при этом упасть в целом, если трафик сместился в сегмент с низкой конверсией. Поэтому общую цифру никогда не интерпретируют без разреза по основным сегментам.</div>
+</section>
+
+<section class="ch" id="cheat">
+  <div class="ch-h"><span class="ch-n">Раздел 10</span><h2>Шпаргалка и код</h2></div>
+  <div class="tw"><table class="t wrap"><thead><tr><th>Метрика</th><th>Формула</th><th>На что обратить внимание</th></tr></thead><tbody>
+    <tr><td>DAU / WAU / MAU</td><td>Уникальные активные за день / 7 / 30 дней</td><td>Определение «активности»; MAU — скользящее окно или календарный месяц</td></tr>
+    <tr><td>Stickiness</td><td>Средний DAU / MAU</td><td>Сравнивать только внутри одной категории продуктов</td></tr>
+    <tr><td>Конверсия воронки</td><td>Дошли до шага / вошли в воронку</td><td>Окно воронки, строгий или нестрогий порядок шагов</td></tr>
+    <tr><td>Удержание N</td><td>Активны в период N / размер когорты</td><td>Классическое или скользящее; день N или неделя N</td></tr>
+    <tr><td>Отток (churn)</td><td>Ушли за период / были в начале периода</td><td>Для подписок понятно, для доставки нужно определить «ушёл» (например, 60 дней без заказа)</td></tr>
+    <tr><td>ARPU / ARPPU</td><td>Выручка / все пользователи; выручка / платящие</td><td>ARPPU растёт, если «отвалились» маленькие покупатели</td></tr>
+    <tr><td>LTV</td><td>Σ удержание(t) · маржа(t) · дисконт(t)</td><td>Маржа, а не выручка; по каналам; горизонт 12–24 месяца</td></tr>
+    <tr><td>CAC</td><td>Затраты на привлечение / новые пользователи</td><td>Считать по каналам; органика размывает средний CAC</td></tr>
+    <tr><td>Срок окупаемости</td><td>Первый месяц, где накопленная маржа ≥ CAC</td><td>Важнее LTV/CAC, когда мало денег на маркетинг</td></tr>
+  </tbody></table></div>
+  <pre>-- когортная таблица удержания (ClickHouse / PostgreSQL)
+WITH first AS (
+  SELECT user_id, date_trunc('month', min(order_ts)) AS cohort
+  FROM orders GROUP BY user_id
+), activity AS (
+  SELECT DISTINCT o.user_id, f.cohort,
+         date_diff('month', f.cohort, date_trunc('month', o.order_ts)) AS age
+  FROM orders o JOIN first f USING (user_id)
+)
+SELECT cohort, age,
+       count(*) / max(count(*)) OVER (PARTITION BY cohort) AS retention
+FROM activity GROUP BY cohort, age ORDER BY cohort, age;</pre>
+  <pre>import pandas as pd, numpy as np
+
+# LTV по кривой удержания и сроку окупаемости
+retention = cohort_table.mean(axis=0)                # средняя кривая по когортам
+margin = 520                                         # маржа с активного в месяц
+disc = (1 + 0.15) ** (-np.arange(len(retention)) / 12)
+cum_ltv = (retention * margin * disc).cumsum()
+payback_month = int(np.argmax(cum_ltv >= cac))        # 0, если не окупается
+
+# разложение изменения конверсии на микс и показатель
+w0, w1 = df.users_0 / df.users_0.sum(), df.users_1 / df.users_1.sum()
+mix_effect  = ((w1 - w0) * df.conv_0).sum()
+rate_effect = (w1 * (df.conv_1 - df.conv_0)).sum()</pre>
+</section>
+
+<section class="ch" id="interview">
+  <div class="ch-h"><span class="ch-n">Раздел 11</span><h2>Вопросы с собеседований</h2></div>
+  <div class="prog"><i id="iq-prog"></i></div>
+  <div id="iq-count" style="font-weight:700;margin-bottom:10px"></div>
+  <div id="iq-list"></div>
+  <h3>Словарь</h3>
+  <div class="tw" id="gl-table"></div>
+</section>
+
+<section class="ch" id="next">
+  <div class="ch-h"><span class="ch-n">Раздел 12</span><h2>Что дальше</h2></div>
+  <p>Теперь у нас есть и инструменты проверки (уроки статистики), и понимание того, что проверять. Следующие шаги связывают их вместе.</p>
+  <div class="cards">
+    <div class="card"><h4>LTV подробно</h4><a href="ltv-unit-economics.html"  rel="noopener">«LTV и юнит-экономика подробно»</a>: маржа на юнит, почему формула через отток врёт, прогноз LTV молодых когорт и предельный CAC. Большой пример — вклады в банке.</div>
+    <div class="card"><h4>A/B-тест</h4><a href="ab-test.html"  rel="noopener">«A/B-тест от идеи до решения»</a>: выбор целевой и защитных метрик для теста — это ровно роли из раздела 3. Удержание и LTV там становятся метриками, которые долго ждать.</div>
+    <div class="card"><h4>A/B на практике</h4>Как оценить эффект на удержание и LTV, не дожидаясь полугода: прокси-метрики, суррогаты, долгосрочные holdout-группы.</div>
+    <div class="card"><h4>Кейс-интервью</h4>Разбор падения метрики из раздела 9 — самый частый кейс. В отдельном уроке потренируем его целиком, по-русски и по-английски.</div>
+  </div>
+  <div class="example"><span class="kicker">Мостик к временным рядам</span>
+    В модели 5 сезонный провал виден по диагонали когортной таблицы. Чтобы отделить сезонность и тренд от настоящего изменения в продукте, нужны методы временных рядов. Они же лежат в основе Causal Impact из урока <a href="quasi-experiments.html"  rel="noopener">«Когда A/B-тест не работает»</a>.
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer class="gut"><div class="col">Материал подготовлен для Аси. Все модели работают прямо в браузере, данные в них учебные (сгенерированы). Предыдущий урок: «Статистические тесты: какой выбрать». Следующий по маршруту: «LTV и юнит-экономика подробно», затем «A/B-тест от идеи до решения». <a href="index.html">Вернуться к карте курса</a>.</div></footer>
+
+<button type="button" class="theme" id="theme" aria-label="Переключить тему">Тема</button>
+
+<script>
+
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const fmt=(x,d=2)=>Number(x).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtInt=x=>Math.round(x).toLocaleString('ru-RU');
+const pct=(x,d=1)=>fmt(x*100,d)+'%';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fmtA=v=>String(+Number(v).toFixed(2)).replace('.',',');
+const sgn=(x,d=2)=>(x>=0?'+':'−')+fmt(Math.abs(x),d);
+const fmtP=p=>p<0.0001?'< 0,0001':fmt(p,4);
+
+/* ---------- математика ---------- */
+function erfc(x){const z=Math.abs(x),t=1/(1+0.5*z);
+  const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));
+  return x>=0?r:2-r;}
+const Phi=x=>0.5*erfc(-x/Math.SQRT2);
+const phi=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+const pNorm=z=>erfc(Math.abs(z)/Math.SQRT2);
+const sig=x=>1/(1+Math.exp(-clamp(x,-40,40)));
+function rng(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function uniforms(seed,n){const r=rng(seed);return Array.from({length:n},()=>r());}
+function normals(seed,n){const r=rng(seed);const o=[];for(let i=0;i<n;i++){let u=0;while(u===0)u=r();const v=r();o.push(Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v));}return o;}
+function gauss(){let u=0;while(u===0)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random());}
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(a,b,x){const FP=1e-300;const qab=a+b,qap=a+1,qam=a-1;let c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;
+  for(let m=1;m<=200;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-12)break;}
+  return h;}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+const pT=(t,df)=>ibeta(df/(df+t*t),df/2,0.5);
+const tcCache={};
+function tCrit(df){if(df>2000)return 1.96;if(tcCache[df])return tcCache[df];let lo=0,hi=60;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(pT(m,df)>0.05)lo=m;else hi=m;}return tcCache[df]=(lo+hi)/2;}
+function inv(A){const n=A.length;const M=A.map((r,i)=>[...r,...Array.from({length:n},(_,j)=>i===j?1:0)]);
+  for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];const d=M[i][i];if(Math.abs(d)<1e-12)return null;
+    for(let j=0;j<2*n;j++)M[i][j]/=d;for(let r=0;r<n;r++){if(r!==i){const f=M[r][i];if(f!==0)for(let j=0;j<2*n;j++)M[r][j]-=f*M[i][j];}}}
+  return M.map(r=>r.slice(n));}
+function ols(X,y){
+  const n=X.length,k=X[0].length;const A=Array.from({length:k},()=>Array(k).fill(0)),b=Array(k).fill(0);
+  for(let i=0;i<n;i++){const xi=X[i];for(let a=0;a<k;a++){b[a]+=xi[a]*y[i];for(let c=0;c<k;c++)A[a][c]+=xi[a]*xi[c];}}
+  const Ai=inv(A);if(!Ai)return null;
+  const beta=Ai.map(r=>r.reduce((s,v,j)=>s+v*b[j],0));
+  const fitted=X.map(xi=>xi.reduce((s,v,j)=>s+v*beta[j],0));
+  const resid=y.map((v,i)=>v-fitted[i]);const sse=resid.reduce((s,e)=>s+e*e,0);
+  const my=y.reduce((s,v)=>s+v,0)/n,sst=y.reduce((s,v)=>s+(v-my)**2,0);
+  const df=n-k,s2=sse/Math.max(1,df);
+  const se=beta.map((_,j)=>Math.sqrt(Math.max(0,s2*Ai[j][j])));
+  const t=beta.map((v,j)=>se[j]>0?v/se[j]:0);const p=t.map(v=>df>0?pT(v,df):1);
+  const h=X.map(xi=>{let s=0;for(let a=0;a<k;a++)for(let c=0;c<k;c++)s+=xi[a]*Ai[a][c]*xi[c];return s;});
+  const r2=sst>0?1-sse/sst:0,adj=1-(1-r2)*(n-1)/Math.max(1,df);
+  return {beta,se,t,p,fitted,resid,sse,sst,df,s2,r2,adj,h,n,k,Ai,tc:df>0?tCrit(df):1.96};
+}
+function glm(X,y,link){
+  const n=X.length,k=X[0].length;let beta=Array(k).fill(0),Ai=null;
+  for(let it=0;it<50;it++){
+    const A=Array.from({length:k},()=>Array(k).fill(0)),b=Array(k).fill(0);
+    for(let i=0;i<n;i++){const xi=X[i];let eta=0;for(let a=0;a<k;a++)eta+=xi[a]*beta[a];eta=clamp(eta,-30,30);
+      let mu,dmu;if(link==='logit'){mu=1/(1+Math.exp(-eta));dmu=mu*(1-mu);}else{mu=Phi(eta);dmu=phi(eta);}
+      mu=clamp(mu,1e-10,1-1e-10);dmu=Math.max(dmu,1e-10);
+      const w=dmu*dmu/(mu*(1-mu)),z=eta+(y[i]-mu)/dmu;
+      for(let a=0;a<k;a++){b[a]+=w*xi[a]*z;for(let c=0;c<k;c++)A[a][c]+=w*xi[a]*xi[c];}}
+    const Ainv=inv(A);if(!Ainv)break;Ai=Ainv;
+    const nb=Ai.map(r=>r.reduce((s,v,j)=>s+v*b[j],0));let d=0;for(let a=0;a<k;a++)d=Math.max(d,Math.abs(nb[a]-beta[a]));beta=nb;if(d<1e-8)break;
+  }
+  if(!Ai)return null;
+  const mu=X.map(xi=>{const eta=clamp(xi.reduce((s,v,j)=>s+v*beta[j],0),-30,30);return link==='logit'?sig(eta):Phi(eta);});
+  let ll=0;for(let i=0;i<n;i++){const m=clamp(mu[i],1e-10,1-1e-10);ll+=y[i]*Math.log(m)+(1-y[i])*Math.log(1-m);}
+  const se=beta.map((_,j)=>Math.sqrt(Math.max(0,Ai[j][j])));const t=beta.map((v,j)=>se[j]>0?v/se[j]:0);
+  return {beta,se,t,p:t.map(pNorm),mu,ll,tc:1.96,n,k};
+}
+function niceTicks(a,b,n){const raw=(b-a)/n;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const f=raw/mag;const step=(f<1.5?1:f<3?2:f<7?5:10)*mag;const o=[];for(let v=Math.ceil(a/step-1e-9)*step;v<=b+1e-9;v+=step)o.push(+v.toFixed(10));return o;}
+function frame(c){
+  const X=v=>c.l+(v-c.x0)/(c.x1-c.x0)*(c.W-c.l-c.r),Y=v=>c.t+(1-(v-c.y0)/(c.y1-c.y0))*(c.H-c.t-c.b);
+  let s='';
+  (c.yt||[]).forEach(v=>{s+=`<line class="grid" x1="${c.l}" x2="${c.W-c.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="t" x="${c.l-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${(c.fy||fmtA)(v)}</text>`;});
+  (c.xt||[]).forEach(v=>{s+=`<line class="ax" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${c.H-c.b}" y2="${c.H-c.b+4}"/><text class="t" x="${X(v).toFixed(1)}" y="${c.H-c.b+17}" text-anchor="middle">${(c.fx||fmtA)(v)}</text>`;});
+  s+=`<line class="ax" x1="${c.l}" x2="${c.W-c.r}" y1="${c.H-c.b}" y2="${c.H-c.b}"/>`;
+  if(c.xl)s+=`<text class="t" x="${c.W-c.r}" y="${c.H-3}" text-anchor="end">${c.xl}</text>`;
+  if(c.yl)s+=`<text class="t" x="${c.l}" y="12">${c.yl}</text>`;
+  const id='cp'+Math.random().toString(36).slice(2,8);
+  const defs=`<defs><clipPath id="${id}"><rect x="${c.l}" y="${c.t}" width="${c.W-c.l-c.r}" height="${c.H-c.t-c.b}"/></clipPath></defs>`;
+  return {X,Y,s:defs+s,clip:inner=>`<g clip-path="url(#${id})">${inner}</g>`};
+}
+function lineSeg(F,x0,x1,f,col,w,dash){return `<line x1="${F.X(x0).toFixed(1)}" x2="${F.X(x1).toFixed(1)}" y1="${F.Y(f(x0)).toFixed(1)}" y2="${F.Y(f(x1)).toFixed(1)}" stroke="${col}" stroke-width="${w||2.5}"${dash?` stroke-dasharray="${dash}"`:''}/>`;}
+function curve(F,x0,x1,f,col,w,steps){steps=steps||120;const pts=[];for(let i=0;i<=steps;i++){const x=x0+(x1-x0)*i/steps;pts.push(F.X(x).toFixed(1)+','+F.Y(f(x)).toFixed(1));}return `<polyline fill="none" stroke="${col}" stroke-width="${w||2.5}" points="${pts.join(' ')}"/>`;}
+function coefTable(names,f,or){
+  const rows=names.map((nm,j)=>{const b=f.beta[j],se=f.se[j],lo=b-f.tc*se,hi=b+f.tc*se;
+    return `<tr><td>${nm}</td><td class="n">${fmt(b,3)}</td><td class="n">${fmt(se,3)}</td>${or?`<td class="n">${j===0?'—':fmt(Math.exp(b),2)}</td><td class="n">${j===0?'—':'['+fmt(Math.exp(lo),2)+'; '+fmt(Math.exp(hi),2)+']'}</td>`:`<td class="n">${fmt(f.t[j],2)}</td>`}<td class="n">${fmtP(f.p[j])}</td>${or?'':`<td class="n">[${fmt(lo,2)}; ${fmt(hi,2)}]</td>`}</tr>`;}).join('');
+  const head=or?'<th>Переменная</th><th>Коэф.</th><th>SE</th><th>OR</th><th>95% ДИ для OR</th><th>p-value</th>':'<th>Переменная</th><th>Коэф.</th><th>SE</th><th>t</th><th>p-value</th><th>95% ДИ</th>';
+  return `<table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+const statHtml=a=>a.map(s=>`<div class="stat"><small>${s[0]}</small><b>${s[1]}</b></div>`).join('');
+const setV=(id,t)=>{$('#'+id).textContent=t;};
+const seg=(sel,attr,cb)=>$$(sel).forEach(b=>b.addEventListener('click',()=>{const v=+b.dataset[attr];$$(sel).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cb(v);}));
+
+
+/* ---------- общие ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sum=a=>a.reduce((p,q)=>p+q,0);
+const KEY='product-metrics-v1';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){store={};}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}};
+function segInit(box,items,cb,active){box.innerHTML=items.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===(active||0)}">${t}</button>`).join('');
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',box).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cb(+b.dataset.i);});}
+const rub=v=>fmtInt(v)+' ₽';
+const mln=v=>fmt(v/1e6,1)+' млн ₽';
+const pp=(x,d=1)=>(x>=0?'+':'−')+fmt(Math.abs(x)*100,d)+' п.п.';
+const sp=(x,d=1)=>(x>=0?'+':'−')+fmt(Math.abs(x)*100,d)+'%';
+const vl=(F,x,C,col,dash,w)=>`<line x1="${F.X(x).toFixed(1)}" x2="${F.X(x).toFixed(1)}" y1="${C.t}" y2="${C.H-C.b}" stroke="${col}" stroke-width="${w||2}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const MON=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт'];
+
+/* ---------- навигация ---------- */
+const chapters=[['recap','1 · Где мы'],['tree','2 · Дерево метрик'],['types','3 · Роли метрик'],['funnel','4 · Воронка'],['active','5 · DAU и MAU'],['cohorts','6 · Когорты'],['curve','7 · Кривая удержания'],['ltv','8 · LTV'],['drop','9 · Падение метрики'],['cheat','10 · Шпаргалка'],['interview','11 · Собеседование'],['next','12 · Что дальше']];
+const nav=$('#nav');chapters.forEach(([id,t])=>{const a=document.createElement('a');a.href='#'+id;a.textContent=t;a.dataset.id=id;nav.appendChild(a);});
+function onScroll(){const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;$('#bar').style.width=(max>0?clamp(h.scrollTop/max,0,1)*100:0)+'%';
+  let cur=null;chapters.forEach(([id])=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<140)cur=id;});$$('a',nav).forEach(a=>a.classList.toggle('on',a.dataset.id===cur));}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+$('#theme').addEventListener('click',()=>{const root=document.documentElement;const dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);root.setAttribute('data-theme',dark?'light':'dark');});
+
+/* ---------- Модель 1: дерево ---------- */
+(function(){
+  const ks=['a','b','c','d'],S={};ks.forEach(k=>S[k]=$('#m1-'+k));
+  const base=[200000,0.30,2.5,1800],nm=['MAU','Доля покупающих','Заказов на покупателя','Средний чек'];
+  const fv=[v=>fmtInt(v),v=>pct(v,1),v=>fmt(v,2),v=>rub(v)];
+  const pre=[[0,0,0,0],[12,-6,-4,-2],[0,-5,-3,9],[0,-9,0,0]];
+  function set(i){ks.forEach((k,j)=>S[k].value=pre[i][j]);draw();}
+  function draw(){
+    const x=ks.map(k=>+S[k].value/100);ks.forEach((k,j)=>setV('m1-'+k+'-v',(x[j]>=0?'+':'−')+Math.abs(Math.round(x[j]*100))+'%'));
+    const now=base.map((v,j)=>v*(1+x[j])),R0=base.reduce((p,q)=>p*q,1),R1=now.reduce((p,q)=>p*q,1),tot=R1/R0-1;
+    const L=x.map(v=>Math.log(1+v)),SL=sum(L);const contr=L.map(l=>Math.abs(SL)>1e-9?tot*l/SL:l);
+    // дерево
+    const col=v=>v>0.0005?'var(--good)':v<-0.0005?'var(--bad)':'var(--muted)';
+    let g=`<rect x="250" y="8" width="220" height="56" rx="6" fill="var(--panel-2)" stroke="var(--gold)" stroke-width="2"/><text class="tl" x="360" y="30" text-anchor="middle">Выручка за месяц</text><text x="360" y="52" text-anchor="middle" style="font:700 15px var(--mono);fill:var(--fg)">${mln(R1)} <tspan style="fill:${col(tot)}">${sp(tot)}</tspan></text>`;
+    const bw=164,gap=(720-4*bw)/3;
+    for(let j=0;j<4;j++){const X0=j*(bw+gap),cx=X0+bw/2;g+=`<path d="M360,64 C360,96 ${cx},96 ${cx},126" stroke="var(--line)" stroke-width="2" fill="none"/>`;
+      g+=`<rect x="${X0}" y="126" width="${bw}" height="62" rx="6" fill="var(--panel-2)" stroke="${col(x[j])}" stroke-width="${Math.abs(x[j])>0.0005?2:1}"/><text class="t" x="${cx}" y="146" text-anchor="middle">${nm[j]}</text><text x="${cx}" y="168" text-anchor="middle" style="font:600 14px var(--mono);fill:var(--fg)">${fv[j](now[j])}</text><text x="${cx}" y="183" text-anchor="middle" style="font:500 12px var(--mono);fill:${col(x[j])}">${sp(x[j],0)}</text>`;
+      if(j<3)g+=`<text x="${X0+bw+gap/2}" y="162" text-anchor="middle" style="font:700 16px var(--display);fill:var(--muted)">×</text>`;}
+    $('#m1-tree').innerHTML=g;
+    // вклады
+    const rows=nm.map((n,j)=>[n,contr[j]]).concat([['Выручка, итого',tot]]);
+    const lim=Math.max(0.05,...rows.map(r=>Math.abs(r[1])))*1.15;
+    const C={W:720,H:210,l:190,r:70,t:10,b:30,x0:-lim,x1:lim,y0:0,y1:5,xt:niceTicks(-lim,lim,6),yt:[],fx:v=>Math.round(v*100)+'%',xl:'вклад в изменение выручки'};
+    const F=frame(C);let h=vl(F,0,C,'var(--fg)','',1.5);
+    rows.forEach(([n,v],i)=>{const y=F.Y(4.5-i),x0=F.X(Math.min(0,v)),w=Math.abs(F.X(v)-F.X(0));const last=i===4;
+      h+=`<text class="tl" x="${C.l-10}" y="${y+4}" text-anchor="end"${last?' style="font-weight:800"':''}>${n}</text><rect x="${x0.toFixed(1)}" y="${y-11}" width="${w.toFixed(1)}" height="22" fill="${last?'var(--a)':v>=0?'var(--good)':'var(--bad)'}" fill-opacity="${last?1:0.85}"/><text class="t" x="${(v>=0?F.X(v)+6:F.X(v)-6).toFixed(1)}" y="${y+4}" text-anchor="${v>=0?'start':'end'}">${sp(v)}</text>`;});
+    $('#m1-chart').innerHTML=F.s+h;
+    const nz=x.filter(v=>Math.abs(v)>0.0005).length;let msg,cls='';
+    if(!nz){msg='Пока ничего не изменилось: выручка 270 млн ₽. Двигай ползунки или выбери сценарий.';}
+    else{const k=contr.map(Math.abs).indexOf(Math.max(...contr.map(Math.abs)));const naive=sum(x);
+      msg=`Выручка ${sp(tot)}. Больше всего на изменение повлиял множитель «${nm[k]}» (${sp(contr[k])}). Простая сумма изменений множителей дала бы ${sp(naive)}: при небольших сдвигах это близко к правде, при больших — расходится, поэтому вклады считают через логарифмы.`;
+      if(nz>1&&Math.abs(tot)<0.02)msg+=' <strong>Обрати внимание:</strong> итог почти не изменился, но внутри дерева разнонаправленные сдвиги. Глядя только на выручку, этого не увидеть.';
+      cls=tot>=0?'good':'bad';}
+    $('#m1-note').className='verdict '+cls;$('#m1-note').innerHTML=msg;
+  }
+  segInit($('#m1-seg'),['Без изменений','Маркетинг привёл новичков','Подняли минимальный заказ','Сбой оплаты'],set);
+  ks.forEach(k=>S[k].addEventListener('input',draw));draw();
+})();
+
+/* ---------- Модель 2: роли ---------- */
+(function(){
+  const roles={ns:'North Star',inp:'Драйвер',gr:'Защитная',van:'Тщеславия'},order=['ns','inp','gr','van'];
+  const items=[
+    ['Число заказов, доставленных вовремя, за неделю','ns','Отражает ценность для клиента (получил продукты вовремя) и связана с выручкой. Растёт, только если продукт реально используют.'],
+    ['Конверсия новых пользователей в первый заказ','inp','Конкретная метрика, на которую влияет команда онбординга. Двигает North Star через число покупателей.'],
+    ['Доля отменённых заказов','gr','Её не оптимизируют напрямую, но следят, чтобы новые фичи её не ухудшили.'],
+    ['Скачивания приложения за всё время','van','Накопительная метрика: растёт всегда и ничего не говорит о том, пользуются ли приложением.'],
+    ['Частота заказов у активных покупателей','inp','Ветка дерева метрик, на которую влияют программа лояльности, подборки, push-уведомления.'],
+    ['Обращения в поддержку на 1 000 заказов','gr','Типичная защитная метрика: рост конверсии ценой хаоса в доставке будет виден здесь.'],
+    ['Число зарегистрированных аккаунтов','van','Регистрация без заказа не приносит ни ценности, ни денег. Полезнее доля зарегистрированных, сделавших заказ.'],
+    ['Маржа на заказ в тесте скидок','gr','Скидка почти наверняка поднимет конверсию. Вопрос, не съест ли она маржу, поэтому маржа здесь — защитная метрика.'],
+    ['Доля пользователей, сделавших повторный заказ за 30 дней','inp','Ранний сигнал удержания. Его используют как прокси, потому что LTV ждать слишком долго.']
+  ];
+  $('#m2-list').innerHTML=items.map((it,i)=>`<div class="mrow" id="m2r${i}"><div class="nm">${it[0]}</div><select id="m2s${i}" aria-label="Роль ${i+1}"><option value="e">— выбери —</option>${order.map(k=>`<option value="${k}">${roles[k]}</option>`).join('')}</select><div class="why" id="m2w${i}"></div></div>`).join('');
+  $('#m2-check').addEventListener('click',()=>{let ok=0;items.forEach((it,i)=>{const v=$('#m2s'+i).value,row=$('#m2r'+i),g=v===it[1];if(g)ok++;row.classList.remove('ok','no');row.classList.add('show',g?'ok':'no');$('#m2w'+i).innerHTML=`<span class="tag">${g?'Верно':'Неверно'}. Ответ: ${roles[it[1]]}.</span> ${it[2]}`;});$('#m2-score').textContent=`Верно ${ok} из ${items.length}`;});
+  $('#m2-reset').addEventListener('click',()=>{items.forEach((_,i)=>{$('#m2s'+i).value='e';$('#m2r'+i).classList.remove('ok','no','show');});$('#m2-score').textContent='';});
+})();
+
+/* ---------- Модель 3: воронка ---------- */
+(function(){
+  const S=[0,1,2,3].map(i=>$('#m3-'+i)),sh=['Открыл → каталог','Каталог → корзина','Корзина → оформление','Оформление → оплата'],N=100000,lab=['Открыли приложение','Каталог','Корзина','Оформление','Оплата'];
+  function draw(){
+    const c=S.map(s=>+s.value);c.forEach((v,i)=>setV('m3-'+i+'-v',pct(v,0)));
+    const n=[N];c.forEach(v=>n.push(n[n.length-1]*v));const fin=n[4];
+    const C={W:720,H:260,l:150,r:150,t:8,b:8,x0:0,x1:1,y0:0,y1:5,xt:[],yt:[]};const F=frame(C);let g='';
+    const mid=(C.l+C.W-C.r)/2,full=C.W-C.l-C.r;
+    n.forEach((v,i)=>{const w=full*v/N,y=10+i*50;g+=`<rect x="${(mid-w/2).toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="38" fill="${i===4?'var(--gold)':'var(--a)'}" fill-opacity="${i===4?1:0.85-i*0.08}"/><text class="tl" x="${C.l-12}" y="${y+24}" text-anchor="end">${lab[i]}</text><text class="t" x="${C.W-C.r+12}" y="${y+17}">${fmtInt(v)}</text>`;
+      if(i>0)g+=`<text class="t" x="${C.W-C.r+12}" y="${y+32}" style="fill:var(--muted)">${pct(c[i-1],0)} шага · −${fmtInt(n[i-1]-v)}</text>`;});
+    $('#m3-chart').innerHTML=g;
+    const gain=c.map((v,i)=>{const nv=Math.min(0.99,v+0.05);return fin*(nv/v-1);});
+    const gm=Math.max(...gain)*1.2;const C2={W:720,H:170,l:200,r:70,t:22,b:30,x0:0,x1:gm,y0:0,y1:4,xt:niceTicks(0,gm,5),yt:[],fx:v=>fmtInt(v),xl:'дополнительных оплат'};
+    const G=frame(C2);let h=`<text class="tl" x="0" y="14">Если улучшить шаг на 5 п.п.:</text>`;const best=gain.indexOf(Math.max(...gain));
+    gain.forEach((v,i)=>{const y=G.Y(3.5-i);h+=`<text class="tl" x="${C2.l-10}" y="${y+4}" text-anchor="end">${sh[i]}</text><rect x="${G.X(0)}" y="${y-10}" width="${(G.X(v)-G.X(0)).toFixed(1)}" height="20" fill="${i===best?'var(--gold)':'var(--a)'}"/><text class="t" x="${(G.X(v)+6).toFixed(1)}" y="${y+4}">+${fmtInt(v)}</text>`;});
+    $('#m3-gain').innerHTML=G.s+h;
+    const loss=c.map((v,i)=>n[i]-n[i+1]),bl=loss.indexOf(Math.max(...loss)),low=c.indexOf(Math.min(...c));
+    $('#m3-stats').innerHTML=statHtml([['Сквозная конверсия',pct(fin/N,1)],['Оплат из 100 000',fmtInt(fin)],['Больше всего уходит',lab[bl]+' → '+lab[bl+1].toLowerCase()],['Лучший рычаг (+5 п.п.)','+'+fmtInt(gain[best])+' оплат']]);
+    let msg=`Сквозная конверсия ${pct(fin/N,1)} — произведение четырёх шагов. Самый узкий шаг «${lab[low]} → ${lab[low+1].toLowerCase()}» (${pct(c[low],0)}), и одинаковое улучшение на 5 п.п. даёт там больше всего: +${fmtInt(gain[best])} оплат (${sp(gain[best]/fin,0)}).`;
+    if(bl!==low)msg+=` Заметь: больше всего людей в абсолютных числах теряется на другом шаге («${lab[bl]} → ${lab[bl+1].toLowerCase()}»), потому что там их ещё много. Смотреть нужно и на проценты, и на абсолютные потери.`;
+    else msg+=' На этом же шаге теряется больше всего людей в абсолютных числах: это явный кандидат для исследования и A/B-тестов.';
+    $('#m3-note').className='verdict';$('#m3-note').innerHTML=msg;
+  }
+  S.forEach(s=>s.addEventListener('input',draw));draw();
+})();
+
+/* ---------- Модель 4: липкость ---------- */
+(function(){
+  const A=$('#m4-a'),B=$('#m4-b'),U=1000,D=30,us=uniforms(401,U),act=uniforms(402,U*D);
+  function draw(){
+    let a=+A.value,b=+B.value;if(a+b>1){b=1-a;B.value=b;}const c=1-a-b;
+    setV('m4-a-v',pct(a,0));setV('m4-b-v',pct(b,0)+' · «случайные» '+pct(c,0));
+    const type=us.map(u=>u<a?0:u<a+b?1:2),pr=[20/30,5/30,1.6/30];
+    const M=type.map((t,i)=>{const row=[];for(let d=0;d<D;d++)row.push(act[i*D+d]<pr[t]?1:0);return row;});
+    const dau=[];for(let d=0;d<D;d++)dau.push(sum(M.map(r=>r[d])));const act1=M.map(r=>sum(r)>0),mau=act1.filter(Boolean).length,md=sum(dau)/D;
+    const show=[];for(let t=0;t<3;t++){const idx=type.map((x,i)=>[x,i]).filter(z=>z[0]===t&&act1[z[1]]).map(z=>z[1]);const k=Math.round(40*[a,b,c][t]);show.push(...idx.slice(0,k));}
+    while(show.length<40){const i=show.length;show.push(i);} show.length=40;
+    const L=110,cw=(720-L-10)/D,rh=5.2,top=6;let g='';
+    show.forEach((i,r)=>{const t=type[i];for(let d=0;d<D;d++)if(M[i][d])g+=`<rect x="${(L+d*cw).toFixed(1)}" y="${(top+r*rh).toFixed(1)}" width="${(cw-1.2).toFixed(1)}" height="${(rh-1).toFixed(1)}" fill="${['var(--gold)','var(--a)','var(--muted)'][t]}"/>`;});
+    const kk=[Math.round(40*a),Math.round(40*b)];[['ежедневные',0,kk[0]],['еженедельные',kk[0],kk[1]],['случайные',kk[0]+kk[1],40-kk[0]-kk[1]]].forEach(([n,s,k])=>{if(k>=2)g+=`<text class="t" x="${L-8}" y="${(top+(s+k/2)*rh+4).toFixed(1)}" text-anchor="end">${n}</text>`;});
+    const by=top+40*rh+16,mx=Math.max(...dau,1);g+=`<text class="tl" x="0" y="${by+40}">DAU по дням</text>`;
+    dau.forEach((v,d)=>{const h=50*v/mx;g+=`<rect x="${(L+d*cw).toFixed(1)}" y="${(by+60-h).toFixed(1)}" width="${(cw-1.2).toFixed(1)}" height="${h.toFixed(1)}" fill="var(--b)"/>`;});
+    g+=`<text class="t" x="${L}" y="${by+76}">день 1</text><text class="t" x="${720-10}" y="${by+76}" text-anchor="end">день 30</text>`;
+    $('#m4-chart').innerHTML=g;
+    const st=md/mau;$('#m4-stats').innerHTML=statHtml([['MAU',fmtInt(mau)],['Средний DAU',fmtInt(md)],['DAU / MAU',pct(st,1)],['Активных дней на пользователя',fmt(sum(dau)/mau,1)]]);
+    let msg=`MAU ${fmtInt(mau)} почти не зависит от состава аудитории: почти каждый пользователь хоть раз за месяц заходит. А DAU и липкость (${pct(st,0)}) определяются ядром тех, кто приходит часто.`;
+    msg+=a>=0.3?' Это профиль продукта с сильной привычкой: такие пользователи дают большую часть заказов и выручки.':a<=0.05?' Без «ежедневного» ядра продукт живёт за счёт случайных визитов: каждую покупку приходится «добывать» заново, обычно через маркетинг.':' Сдвинь долю «ежедневных»: MAU почти не изменится, а DAU вырастет в разы.';
+    $('#m4-note').className='verdict';$('#m4-note').innerHTML=msg;
+  }
+  A.addEventListener('input',draw);B.addEventListener('input',draw);draw();
+})();
+
+/* ---------- Модель 5: когорты ---------- */
+(function(){
+  let sc=0,view=0;const K=8,nz=normals(501,K*K);
+  function build(){
+    const T=[],size=[];
+    for(let i=0;i<K;i++){let r1=0.42,p=0.2,sz=10000+i*400;
+      if(sc===0&&i>=4){r1+=0.09;p+=0.04;}
+      if(sc===2&&i>=5){r1-=0.1;p-=0.07;sz*=1.8;}
+      const row=[1];for(let a=1;a<K-i;a++){let v=p+(r1-p)*Math.exp(-0.45*(a-1));if(sc===1&&i+a===6)v*=0.78;v*=1+0.025*nz[i*K+a];row.push(clamp(v,0,1));}
+      T.push(row);size.push(Math.round(sz));}
+    return {T,size};
+  }
+  function draw(){
+    const {T,size}=build();
+    if(view===0){
+      const cell=(v,i,a)=>{const hl=(sc===0&&i>=4&&a===1)||(sc===1&&i+a===6&&a>0)||(sc===2&&i>=5&&a===1);return `<td class="n" style="background:rgba(212,175,55,${(a===0?0.08:0.1+0.8*v/0.6).toFixed(2)});${hl?'outline:2px solid var(--fg);outline-offset:-2px;':''}">${pct(v,0)}</td>`;};
+      $('#m5-table').innerHTML=`<table class="t"><thead><tr><th>Когорта</th><th>Размер</th>${Array.from({length:K},(_,a)=>`<th>M${a}</th>`).join('')}</tr></thead><tbody>${T.map((row,i)=>`<tr><td><b>${MON[i]}</b></td><td class="n">${fmtInt(size[i])}</td>${Array.from({length:K},(_,a)=>a<row.length?cell(row[a],i,a):'<td></td>').join('')}</tr>`).join('')}</tbody></table>`;
+      $('#m5-table').style.display='';$('#m5-chart').style.display='none';
+    }else{
+      const C={W:720,H:260,l:46,r:70,t:12,b:34,x0:0,x1:K-1,y0:0,y1:1,xt:[0,1,2,3,4,5,6,7],yt:[0,0.25,0.5,0.75,1],fx:v=>'M'+v,fy:v=>Math.round(v*100)+'%',xl:'возраст когорты, мес.'};
+      const F=frame(C);let g='';
+      T.forEach((row,i)=>{const pts=row.map((v,a)=>F.X(a).toFixed(1)+','+F.Y(v).toFixed(1)).join(' ');const late=(sc===0&&i>=4)||(sc===2&&i>=5);const c=late?'var(--gold)':'var(--a)';
+        g+=`<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="${late?2.6:1.8}" stroke-opacity="${0.45+0.07*i}"/>`;const L=row.length-1;if(L>0)g+=`<text class="t" x="${(F.X(L)+5).toFixed(1)}" y="${(F.Y(row[L])+4).toFixed(1)}">${MON[i]}</text>`;});
+      $('#m5-chart').innerHTML=F.s+g;$('#m5-table').style.display='none';$('#m5-chart').style.display='';
+    }
+    const msg=[
+      '<strong>Смотри по столбцу M1.</b></strong> Начиная с майской когорты, удержание первого месяца выросло примерно на 9 п.п., и новые когорты держатся выше на всех возрастах. Это эффект продукта: улучшение онбординга работает для всех, кто пришёл после него. В общем MAU такое улучшение видно только через несколько месяцев.',
+      '<strong>Смотри по диагонали.</b></strong> Обведённые клетки — один и тот же календарный месяц, июль, для когорт разного возраста. Провал у всех одновременно — признак внешнего события (сезон отпусков, сбой, конкурент), а не изменений в продукте. Следующий месяц возвращается к норме.',
+      '<strong>Смотри на размер и столбец M1.</b></strong> С июня маркетинг удвоил привлечение через платный канал: когорты почти в два раза больше, но удержание у них заметно хуже. MAU в этот момент растёт, и может показаться, что всё хорошо. Когорты показывают, что качество новых пользователей упало, а LTV канала надо сравнить с его CAC.',
+      'Все когорты ведут себя одинаково: каждая строка — та же кривая с небольшим шумом. Так выглядит стабильный продукт. Переключи сценарии, чтобы увидеть, как разные события выглядят в таблице.'][sc].replace(/<\/b><\/strong>/g,'</strong>');
+    $('#m5-note').className='verdict '+(sc===0?'good':sc===2?'warn':'');$('#m5-note').innerHTML=msg;
+  }
+  segInit($('#m5-seg'),['Улучшили онбординг в мае','Провал в июле','Платный канал с июня','Всё стабильно'],i=>{sc=i;draw();});
+  segInit($('#m5-view'),['Таблица','Кривые'],i=>{view=i;draw();});draw();
+})();
+
+/* ---------- Модель 6: кривая удержания ---------- */
+(function(){
+  const R=$('#m6-r1'),K=$('#m6-k'),P=$('#m6-p'),CMP=$('#m6-cmp'),T=60;
+  const f=(t,r1,k,p)=>t===0?1:p+(r1-p)*Math.exp(-k*(t-1));
+  function draw(){
+    let r1=+R.value,k=+K.value,p=+P.value;if(p>r1-0.02){p=Math.max(0,r1-0.02);P.value=p;}
+    setV('m6-r1-v',pct(r1,0));setV('m6-k-v',fmt(k,2));setV('m6-p-v',pct(p,0));
+    const C={W:720,H:280,l:46,r:16,t:12,b:36,x0:0,x1:T,y0:0,y1:1,xt:[0,7,14,30,45,60],yt:[0,0.25,0.5,0.75,1],fx:v=>'D'+v,fy:v=>Math.round(v*100)+'%',xl:'день после регистрации'};
+    const F=frame(C);let g='';
+    const pts=[];for(let t=0;t<=T;t++)pts.push([t,f(t,r1,k,p)]);
+    g+=`<polygon points="${F.X(0)},${F.Y(0)} ${pts.map(q=>F.X(q[0]).toFixed(1)+','+F.Y(q[1]).toFixed(1)).join(' ')} ${F.X(T)},${F.Y(0)}" fill="var(--b)" fill-opacity=".18"/>`;
+    if(CMP.checked){const bp=[];for(let t=0;t<=T;t++)bp.push(F.X(t).toFixed(1)+','+F.Y(f(t,0.4,0.08,0.12)).toFixed(1));g+=`<polyline points="${bp.join(' ')}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>`;}
+    g+=`<polyline points="${pts.map(q=>F.X(q[0]).toFixed(1)+','+F.Y(q[1]).toFixed(1)).join(' ')}" fill="none" stroke="var(--b)" stroke-width="3"/>`;
+    if(p>0)g+=`<line x1="${F.X(0)}" x2="${F.X(T)}" y1="${F.Y(p)}" y2="${F.Y(p)}" stroke="var(--a)" stroke-dasharray="3 4" stroke-width="1.5"/><text class="t" x="${F.X(T)-4}" y="${F.Y(p)-6}" text-anchor="end" style="fill:var(--a)">плато ${pct(p,0)}</text>`;
+    [7,30].forEach(t=>{const v=f(t,r1,k,p);g+=`<circle cx="${F.X(t)}" cy="${F.Y(v)}" r="5" fill="var(--b)" stroke="var(--panel)" stroke-width="2"/><text class="t" x="${F.X(t)+8}" y="${F.Y(v)-8}">D${t}: ${pct(v,0)}</text>`;});
+    $('#m6-chart').innerHTML=F.s+F.clip(g);
+    const area=sum(pts.map(q=>q[1])),base=sum(Array.from({length:T+1},(_,t)=>f(t,0.4,0.08,0.12)));
+    $('#m6-stats').innerHTML=statHtml([['D7',pct(f(7,r1,k,p),1)],['D30',pct(f(30,r1,k,p),1)],['D60',pct(f(60,r1,k,p),1)],['Активных дней за 60 дней',fmt(area,1)+(CMP.checked?` (база ${fmt(base,1)})`:'')]]);
+    let cls,msg;
+    if(p<0.02){cls='bad';msg='<strong>Плато нет: продукт «протекает».</strong> Через пару месяцев от когорты почти никого не остаётся, и рост держится только на привлечении новых пользователей. Улучшать такой продукт начинают с ценности для ядра, а не с маркетинга.';}
+    else{cls=p>=0.15?'good':'';msg=`Кривая выходит на плато ${pct(p,0)}: столько пользователей остаются надолго. `;
+      msg+=(area>base*1.1)?`Площадь под кривой выросла до ${fmt(area,1)} активных дней на пользователя против ${fmt(base,1)} в базе: при той же марже с активного дня LTV вырос на ${sp(area/base-1,0)}.`:(area<base*0.9)?`Площадь под кривой ${fmt(area,1)} активных дней против ${fmt(base,1)} в базе: LTV при той же марже ниже на ${fmt((1-area/base)*100,0)}%.`:'Сравни, что сильнее увеличивает площадь под кривой: удержание первого дня, медленное затухание или плато. На длинном горизонте почти всегда побеждает плато.';}
+    $('#m6-note').className='verdict '+cls;$('#m6-note').innerHTML=msg;
+  }
+  [R,K,P].forEach(e=>e.addEventListener('input',draw));CMP.addEventListener('change',draw);draw();
+})();
+
+/* ---------- Модель 7: LTV ---------- */
+(function(){
+  const R=$('#m7-r'),P=$('#m7-p'),Mg=$('#m7-m'),Cc=$('#m7-c'),DS=$('#m7-disc'),H=24;
+  function draw(){
+    let r=+R.value,p=+P.value;if(p>r-0.02){p=Math.max(0,r-0.02);P.value=p;}const m=+Mg.value,cac=+Cc.value;
+    setV('m7-r-v',pct(r,0));setV('m7-p-v',pct(p,0));setV('m7-m-v',rub(m));setV('m7-c-v',rub(cac));
+    const ret=t=>t===0?1:p+(r-p)*Math.exp(-0.35*(t-1)),disc=t=>DS.checked?Math.pow(1.15,-t/12):1;
+    const cum=[];let s=0;for(let t=0;t<=H;t++){s+=ret(t)*m*disc(t);cum.push(s);}
+    const pay=cum.findIndex(v=>v>=cac),naive=m/(1-r);
+    const ym=Math.max(cum[H],cac)*1.12;const C={W:720,H:280,l:64,r:20,t:14,b:36,x0:0,x1:H,y0:0,y1:ym,xt:[0,3,6,9,12,15,18,21,24],yt:niceTicks(0,ym,5),fx:v=>v,fy:v=>fmtInt(v),xl:'месяц жизни пользователя'};
+    const F=frame(C);let g='';
+    cum.forEach((v,t)=>{const w=(F.X(1)-F.X(0))*0.7;g+=`<rect x="${(F.X(t)-w/2).toFixed(1)}" y="${F.Y(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(F.Y(0)-F.Y(v)).toFixed(1)}" fill="${pay>=0&&t>=pay?'var(--good)':'var(--a)'}" fill-opacity=".8"/>`;});
+    g+=`<line x1="${F.X(0)}" x2="${F.X(H)}" y1="${F.Y(cac)}" y2="${F.Y(cac)}" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="6 4"/><text class="tl" x="${F.X(0)+6}" y="${F.Y(cac)-7}" style="fill:var(--bad)">CAC ${rub(cac)}</text>`;
+    if(naive<ym)g+=`<line x1="${F.X(0)}" x2="${F.X(H)}" y1="${F.Y(naive)}" y2="${F.Y(naive)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="2 4"/><text class="t" x="${F.X(0)+6}" y="${F.Y(naive)+(Math.abs(naive-cac)<ym*0.08&&naive<cac?16:-6)}" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px;fill:var(--fg)">формула m / (1 − r₁)</text>`;
+    $('#m7-chart').innerHTML=F.s+F.clip(g);
+    $('#m7-stats').innerHTML=statHtml([['LTV за 12 мес.',rub(cum[12])],['LTV за 24 мес.',rub(cum[H])],['LTV₂₄ / CAC',fmt(cum[H]/cac,1)],['Окупаемость',pay>=0?(pay===0?'в первый месяц':pay+' мес.'):'дольше 24 мес.'],['Формула через отток',rub(naive)]]);
+    const ratio=cum[H]/cac;let cls,msg;
+    if(pay<0){cls='bad';msg=`<strong>Канал не окупается за два года.</strong> Накопленная маржа ${rub(cum[H])} меньше CAC ${rub(cac)}. Каждый новый пользователь из этого канала увеличивает убыток.`;}
+    else if(ratio<3){cls='warn';msg=`Окупаемость за ${pay===0?'первый месяц':pay+' мес.'}, LTV/CAC = ${fmt(ratio,1)}. Формально окупается, но запас небольшой: ошибка в прогнозе удержания или рост CAC легко сделают канал убыточным. Обычный ориентир — LTV/CAC от 3.`;}
+    else{cls='good';msg=`LTV/CAC = ${fmt(ratio,1)}, окупаемость за ${pay===0?'первый месяц':pay+' мес.'} Канал можно масштабировать, пока растущий CAC не съест запас.`;}
+    msg+=` Простая формула через отток (${rub(naive)}) ${p>0.05?'сильно занижает LTV: она предполагает, что каждый месяц уходят те же '+pct(1-r,0)+' оставшихся, и не видит плато.':'здесь близка к правде, потому что плато почти нет.'}`;
+    $('#m7-note').className='verdict '+cls;$('#m7-note').innerHTML=msg;
+  }
+  [R,P,Mg,Cc].forEach(e=>e.addEventListener('input',draw));DS.addEventListener('change',draw);draw();
+})();
+
+/* ---------- Модель 8: падение метрики ---------- */
+(function(){
+  let sc=0,cut=0;
+  const PL=['iOS','Android','Web'],CH=['Органика','Платный','Реферальный'],pw=[0.4,0.45,0.15],pm=[1.15,1,0.7],cw0=[0.55,0.3,0.15],cb=[0.12,0.06,0.1];
+  function data(){
+    const cw1=sc===0?cw0:[0.42,0.45,0.13],N0=500000,N1=sc===0?500000:560000;
+    const cells=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++){const c0=pm[i]*cb[j];let c1=c0;if(sc===0&&i===1)c1=c0*0.7;if(sc===2)c1=c0*1.05;cells.push({i,j,u0:N0*pw[i]*cw0[j],u1:N1*pw[i]*cw1[j],c0,c1});}
+    const names=cut===0?PL:CH,key=cut===0?'i':'j';
+    const seg=names.map((n,k)=>{const cs=cells.filter(c=>c[key]===k);const u0=sum(cs.map(c=>c.u0)),u1=sum(cs.map(c=>c.u1));return {n,u0,u1,c0:sum(cs.map(c=>c.u0*c.c0))/u0,c1:sum(cs.map(c=>c.u1*c.c1))/u1};});
+    const U0=sum(seg.map(s=>s.u0)),U1=sum(seg.map(s=>s.u1));seg.forEach(s=>{s.w0=s.u0/U0;s.w1=s.u1/U1;s.mix=(s.w1-s.w0)*s.c0;s.rate=s.w1*(s.c1-s.c0);});
+    const C0=sum(seg.map(s=>s.w0*s.c0)),C1=sum(seg.map(s=>s.w1*s.c1));return {seg,C0,C1};
+  }
+  function draw(){
+    const {seg,C0,C1}=data();
+    $('#m8-table').innerHTML=`<table class="t"><thead><tr><th>${cut===0?'Платформа':'Канал'}</th><th>Доля трафика</th><th>Конверсия</th><th>Эффект микса</th><th>Эффект показателя</th></tr></thead><tbody>${seg.map(s=>`<tr><td><b>${s.n}</b></td><td class="n">${pct(s.w0,0)} → ${pct(s.w1,0)}</td><td class="n">${pct(s.c0,1)} → ${pct(s.c1,1)}</td><td class="n">${pp(s.mix,2)}</td><td class="n">${pp(s.rate,2)}</td></tr>`).join('')}<tr><td><b>Всего</b></td><td class="n">100%</td><td class="n"><b>${pct(C0,2)} → ${pct(C1,2)}</b></td><td class="n"><b>${pp(sum(seg.map(s=>s.mix)),2)}</b></td><td class="n"><b>${pp(sum(seg.map(s=>s.rate)),2)}</b></td></tr></tbody></table>`;
+    const rows=[];seg.forEach(s=>{rows.push([s.n+': микс',s.mix,'var(--a)']);rows.push([s.n+': показатель',s.rate,'var(--b)']);});rows.push(['Итого',C1-C0,'var(--fg)']);
+    const lim=Math.max(0.003,...rows.map(r=>Math.abs(r[1])))*1.2;const C={W:720,H:230,l:190,r:70,t:8,b:30,x0:-lim,x1:lim,y0:0,y1:rows.length,xt:niceTicks(-lim,lim,6),yt:[],fx:v=>fmtA(v*100),xl:'п.п. изменения конверсии'};
+    const F=frame(C);let g=vl(F,0,C,'var(--fg)','',1.2);const bh=(C.H-C.t-C.b)/rows.length;
+    rows.forEach(([n,v,c],k)=>{const y=C.t+bh*(k+0.5);g+=`<text class="t" x="${C.l-8}" y="${y+4}" text-anchor="end">${n}</text><rect x="${F.X(Math.min(0,v)).toFixed(1)}" y="${(y-bh*0.35).toFixed(1)}" width="${Math.abs(F.X(v)-F.X(0)).toFixed(1)}" height="${(bh*0.7).toFixed(1)}" fill="${c}"/><text class="t" x="${(v>=0?F.X(v)+5:F.X(0)+5).toFixed(1)}" y="${y+4}">${pp(v,2)}</text>`;});
+    $('#m8-chart').innerHTML=F.s+g;
+    const head=`Конверсия упала с ${pct(C0,2)} до ${pct(C1,2)} (${sp(C1/C0-1,0)}). `;let msg,cls='warn';
+    const M=[[`<strong>В разрезе по платформам причина видна сразу:</strong> почти всё падение — эффект показателя у Android, у iOS и Web конверсия не изменилась. Это локальная проблема: релиз, сбой оплаты, баг. Следующий шаг — разрез Android по версиям приложения.`,`По каналам картина размытая: конверсия немного упала везде. Похоже на общую проблему, хотя на самом деле сломался один сегмент. Плохо выбранный разрез скрывает причину, поэтому стоит пройти несколько разрезов.`],
+      [`По платформам видно, что конверсия упала понемногу везде. Можно решить, что продукт стал хуже на всех платформах, но это не так. Переключи разрез на канал.`,`<strong>Внутри каналов конверсия не изменилась</strong>, весь эффект — микс: доля платного трафика выросла с 30% до 45%, а он конвертируется вдвое хуже органики. Продукт не сломался, изменился состав пользователей. Вопрос к маркетингу, а не к продукту.`],
+      [`По платформам видно, что конверсия выросла в каждом сегменте, а в целом упала. Это и есть парадокс Симпсона. Переключи разрез на канал, чтобы понять, откуда он.`,`<strong>Конверсия выросла в каждом канале на 5%, а общая упала.</strong> Отрицательный эффект микса (сдвиг к платному трафику) перевесил улучшение внутри сегментов. Если отчитываться общей цифрой, можно «закрыть» работающую фичу.`]];
+    msg=head+M[sc][cut];if(sc===0&&cut===0)cls='bad';
+    $('#m8-note').className='verdict '+cls;$('#m8-note').innerHTML=msg;
+  }
+  segInit($('#m8-seg'),['Сломался Android','Сменился трафик','Выросло везде, упало в целом'],i=>{sc=i;draw();});
+  segInit($('#m8-cut'),['По платформам','По каналам'],i=>{cut=i;draw();});draw();
+})();
+
+/* ---------- Вопросы и словарь ---------- */
+(function(){
+  const Q=[
+    ['Какую North Star метрику ты бы выбрала для сервиса доставки продуктов?','Метрику, которая отражает ценность для клиента и связана с деньгами: например, число заказов, доставленных вовремя и без ошибок, в неделю. Объяснить, почему не выручка (можно поднять ценами, ухудшив продукт) и не MAU (не говорит о покупках). Назвать драйверы и защитные метрики.','For a grocery delivery app I would choose the number of orders delivered on time per week, because it reflects customer value and drives revenue.'],
+    ['Выручка упала на 6%. Как найдёшь причину?','Сначала проверить данные и сезонность. Затем разложить выручку по дереву: пользователи × доля покупающих × частота × чек, и найти множитель, который изменился. Потом разрезать его по платформам, каналам, регионам, новым и старым. Отделить эффект микса от эффекта показателя.','First I would check data quality and seasonality, then decompose revenue into its drivers and drill down into the segment where the change happened.'],
+    ['Что такое когортный анализ и зачем он нужен?','Группировка пользователей по периоду первого действия и наблюдение за ними во времени. Отделяет качество продукта от роста аудитории: общий MAU может расти за счёт новых пользователей, даже если каждая когорта уходит быстрее.','Cohort analysis groups users by when they started and tracks them over time, so you can separate product quality from audience growth.'],
+    ['Как читать когортную таблицу?','Строка — как уходит одна когорта. Столбец — меняется ли удержание новых когорт, то есть стал ли продукт лучше. Диагональ — один календарный месяц для всех когорт: сезонность и внешние события.','Rows show how one cohort decays, columns show whether newer cohorts retain better, and diagonals show calendar effects like seasonality.'],
+    ['Что означает плато на кривой удержания?','Часть пользователей нашла ценность и остаётся надолго. Это признак product-market fit. Без плато продукт «протекает», и рост держится только на привлечении.','A flattening retention curve means a core group of users keeps coming back, which is a strong sign of product-market fit.'],
+    ['Как посчитать LTV, если продукту полгода?','Посчитать маржу по месяцам на имеющихся когортах, усреднить кривую удержания, продлить её моделью (экспонента с плато, степенная функция) до 12–24 месяцев и проверить прогноз на самых старых когортах. Считать по каналам и с дисконтированием.','I would fit a retention curve on the existing cohorts, extrapolate it to twelve or twenty-four months, and multiply by the monthly margin per active user.'],
+    ['Почему формула LTV = ARPU / churn часто ошибается?','Она предполагает постоянную долю ухода каждый месяц. В реальности отток в первые месяцы высокий, а потом падает почти до нуля для ядра. Формула занижает LTV продуктов с плато и плохо работает для молодых когорт.','The simple formula assumes a constant churn rate, but real churn is high at first and then flattens, so the formula underestimates LTV.'],
+    ['Что такое юнит-экономика и что ты смотришь в первую очередь?','Сравнение дохода с одного пользователя или заказа с затратами на него. Главное: LTV по марже против CAC по каналам, отношение LTV/CAC (ориентир от 3) и срок окупаемости.','Unit economics compares the value of a customer with the cost of acquiring and serving them. I look at LTV to CAC by channel and the payback period.'],
+    ['Что такое DAU/MAU и какое значение хорошее?','Доля месячной аудитории, активная в среднем день: «липкость» продукта. Хорошее значение зависит от категории: мессенджеры 50%+, доставка 10–20%, путешествия единицы процентов. Сравнивать нужно внутри категории и с собой в прошлом.','DAU over MAU shows how sticky the product is. A good value depends on the category, so I compare it with similar products and with our own history.'],
+    ['Конверсия упала, хотя ни в одном сегменте ничего не изменилось. Как такое возможно?','Изменился микс: выросла доля сегмента с низкой конверсией, например платного трафика. Изменение раскладывается на эффект микса и эффект показателя. В крайнем случае это парадокс Симпсона: рост в каждом сегменте и падение в целом.','This is a mix effect: the share of a low-converting segment grew, so the overall rate fell even though every segment stayed the same.']
+  ];
+  store.iq=store.iq||{};const list=$('#iq-list');
+  list.innerHTML=Q.map((q,i)=>`<details class="qc"><summary>${store.iq[i]?'<span class="pill good">разобран</span>':''}<span class="qt">${q[0]}</span></summary><div class="qb"><p style="font:16px/1.6 var(--body);margin:8px 0">${q[1]}</p><h5>In English</h5><div class="ansbox">${esc(q[2])}</div><label class="tog" style="margin-top:12px"><input type="checkbox" data-iq="${i}" ${store.iq[i]?'checked':''}> могу ответить своими словами</label></div></details>`).join('');
+  function upd(){const n=Q.filter((_,i)=>store.iq[i]).length;$('#iq-prog').style.width=(n/Q.length*100)+'%';$('#iq-count').textContent=`Разобрано: ${n} из ${Q.length}`;}
+  list.addEventListener('change',e=>{const k=e.target.dataset.iq;if(k===undefined)return;store.iq[k]=e.target.checked;save();upd();});upd();
+  const G=[['metric tree','дерево метрик','Разложение главной метрики на множители и слагаемые'],['North Star metric','метрика North Star','Главная метрика ценности продукта'],['input metric / driver','драйвер','Метрика, на которую команда влияет напрямую'],['guardrail metric','защитная метрика','Не должна ухудшиться при изменениях'],['vanity metric','метрика тщеславия','Красиво растёт, но не помогает решениям'],['funnel','воронка','Последовательность шагов к целевому действию'],['step / overall conversion','пошаговая / сквозная конверсия','Относительно предыдущего шага / от входа'],['DAU / WAU / MAU','активные за день / неделю / месяц','Уникальные пользователи за период'],['stickiness','липкость','DAU / MAU'],['cohort','когорта','Группа пользователей с общим стартом'],['retention','удержание','Доля когорты, активная через N периодов'],['churn','отток','Доля ушедших за период'],['rolling retention','скользящее удержание','Активен в день N или позже'],['product-market fit','соответствие продукта рынку','Продукт нужен устойчивой группе пользователей'],['ARPU / ARPPU','выручка на пользователя / на платящего','Средний доход с пользователя'],['LTV / CLV','пожизненная ценность клиента','Маржа с пользователя за всё время'],['CAC','стоимость привлечения','Затраты на маркетинг / новые клиенты'],['payback period','срок окупаемости','Когда накопленная маржа покроет CAC'],['unit economics','юнит-экономика','Доходы и затраты на одного клиента или заказ'],['mix effect / rate effect','эффект микса / показателя','Изменение долей сегментов / метрики внутри них'],["Simpson's paradox",'парадокс Симпсона','Тренд в сегментах противоположен общему']];
+  $('#gl-table').innerHTML=`<table class="t wrap"><thead><tr><th>English</th><th>По-русски</th><th>Что значит</th></tr></thead><tbody>${G.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td><td>${g[2]}</td></tr>`).join('')}</tbody></table>`;
+})();
+})();
+
+</script>
+
+
+<script src="glossary.js"></script></body></html>

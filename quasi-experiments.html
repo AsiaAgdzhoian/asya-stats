@@ -1,0 +1,968 @@
+<!doctype html><html lang="ru" data-lesson="quasi-experiments"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Когда A/B-тест не работает</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Концепция: длинная статья в одну колонку; навигация-лента прилипает сверху; каждая глава заканчивается интерактивной моделью на панели.
+   Палитра курса: navy / gold / ice. Только геометрия, без иллюстраций. */
+:root{
+  --navy:#0B1F3A; --ice:#EAF1F8;
+  --bg:#F4F8FC; --panel:#FFFFFF; --panel-2:#EAF1F8;
+  --fg:#0B1F3A; --muted:#4F6480; --line:#D0DCEA;
+  --accent:#8A6A00; --gold:#D4AF37; --gold-soft:rgba(212,175,55,.22);
+  --a:#5878A6; --b:#C99A12;
+  --good:#1D7A59; --bad:#B33F2E; --warn:#8A6A00;
+  --code-bg:#0B1F3A; --code-fg:#DCE7F3;
+  --hero-bg:#0B1F3A; --hero-fg:#EAF1F8; --hero-muted:#9DB2CC;
+  --nav-bg:#F4F8FC;
+  --display:'Manrope','Segoe UI',system-ui,-apple-system,sans-serif;
+  --body:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+    --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+    --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+    --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+  --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+  --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+  --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--fg);font:19px/1.68 var(--body);margin:0;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--nav-bg)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.col{max-width:780px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.12;letter-spacing:-.02em;margin:0}
+p{margin:0 0 1.1em;max-width:66ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.84em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* hero */
+.hero{background:var(--hero-bg);color:var(--hero-fg);padding-block:56px 48px}
+.hero .col{display:grid;grid-template-columns:1fr;gap:28px}
+.kicker{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-size:clamp(2.2rem,6.4vw,3.8rem);font-weight:800;margin:14px 0 18px;color:#fff}
+.hero p.lead{font-size:1.18rem;color:var(--hero-muted);margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;font:500 13px var(--mono);color:var(--hero-muted)}
+.meta b{color:var(--hero-fg);font-weight:500}
+.hero svg{width:100%;max-width:420px;height:auto;justify-self:start}
+@media(min-width:820px){.hero .col{grid-template-columns:1.25fr .75fr;align-items:center}.hero svg{justify-self:end}}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--nav-bg);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none;max-width:980px;margin:0 auto}
+.nav-in::-webkit-scrollbar{display:none}
+.nav a{flex:none;font:700 13px var(--display);text-decoration:none;color:var(--muted);padding:7px 11px;border-radius:6px;white-space:nowrap}
+.nav a:hover{color:var(--fg)}
+.nav a.home{color:var(--fg);margin-right:6px;border-right:1px solid var(--line);border-radius:6px 0 0 6px}
+.nav a.on{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .nav a.on{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nav a.on{background:var(--gold);color:#07111F}}
+.bar{height:3px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+
+/* chapters */
+main{padding-block:24px 40px}
+section.ch{padding-top:64px}
+.ch-h{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.ch-n{font:500 13px var(--mono);color:var(--accent);letter-spacing:.1em;border:1px solid var(--gold);padding:4px 8px;border-radius:4px}
+.ch h2{font-size:clamp(1.8rem,4.4vw,2.5rem);font-weight:800}
+.ch h3{font-size:1.25rem;font-weight:700;margin:1.8em 0 .6em}
+.pull{margin:1.6em 0;padding:4px 0 4px 20px;border-left:4px solid var(--gold);font:italic 400 1.28rem/1.5 var(--body);max-width:56ch}
+.note{background:var(--panel-2);border-radius:8px;padding:16px 18px;margin:1.4em 0;font-size:.95rem;line-height:1.6}
+.note b{font-family:var(--display)}
+.example{border:1px solid var(--gold);border-radius:8px;padding:16px 18px;margin:1.6em 0;font-size:.98rem;background:var(--panel)}
+.example .kicker{color:var(--accent);display:block;margin-bottom:8px}
+ul.plain,ol.plain{padding-left:1.2em;margin:0 0 1.2em;max-width:66ch}
+ul.plain li,ol.plain li{margin-bottom:.45em}
+table.t{border-collapse:collapse;width:100%;font-size:.92rem;margin:0}
+table.t th,table.t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:700 12px var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.t td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tw{overflow-x:auto;margin:1.4em 0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.tw table{min-width:520px}
+
+/* lab panel */
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:2.2em 0 1em;overflow:hidden}
+.lab-h{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--navy);color:var(--ice);font:700 14px var(--display)}
+.lab-h i{width:10px;height:10px;background:var(--gold);display:block;transform:rotate(45deg);flex:none}
+:root[data-theme="dark"] .lab-h{background:var(--panel-2)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lab-h{background:var(--panel-2)}}
+.lab-b{padding:18px;font-family:var(--display);font-size:15px;line-height:1.5}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px;margin-bottom:16px}
+.ctrls label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;color:var(--muted);min-width:0}
+.ctrls label span.v{color:var(--fg);font-family:var(--mono);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=number],input[type=text],select,textarea{font:500 15px var(--display);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:62px;line-height:1.4}
+.btn{font:700 14px var(--display);background:var(--gold);color:#0B1F3A;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:700 13px var(--display);background:transparent;color:var(--muted);border:0;padding:8px 13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}}
+.chart{width:100%;height:auto;display:block}
+.chart .t{fill:var(--muted);font:11px var(--mono)}
+.chart .tl{fill:var(--fg);font:700 12px var(--display)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ax{stroke:var(--muted);stroke-width:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.stat small{display:block;font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.stat b{font:500 20px var(--mono);overflow-wrap:anywhere}
+.verdict{border-left:4px solid var(--gold);background:var(--bg);padding:12px 14px;border-radius:0 8px 8px 0;font-size:15px;line-height:1.55;margin-top:12px}
+.verdict.good{border-color:var(--good)}.verdict.bad{border-color:var(--bad)}.verdict.warn{border-color:var(--warn)}
+.verdict strong{font-weight:800}
+.pill{display:inline-block;font:700 11px var(--display);letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.pill.good{color:var(--good);border-color:var(--good)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+
+/* sorter */
+.mrow{display:grid;grid-template-columns:1fr 190px;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.mrow .nm{font-weight:700}
+.mrow .why{grid-column:1/-1;font-size:13.5px;color:var(--muted);display:none}
+.mrow.show .why{display:block}
+.mrow.ok select{border-color:var(--good)}.mrow.no select{border-color:var(--bad)}
+.mrow .tag{font:700 12px var(--display)}
+.mrow.ok .tag{color:var(--good)}.mrow.no .tag{color:var(--bad)}
+@media(max-width:560px){.mrow{grid-template-columns:1fr}}
+
+/* checklist */
+.chk{list-style:none;padding:0;margin:0}
+.chk li{margin:0}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;font-family:var(--body);font-size:1rem;line-height:1.5}
+.chk input{margin-top:5px;accent-color:var(--gold);width:17px;height:17px;flex:none}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:1.4em 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.95rem;line-height:1.55;min-width:0}
+.card h4{font:800 15px var(--display);margin:0 0 6px}
+pre{background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:16px;overflow-x:auto;font:400 13px/1.6 var(--mono);margin:1.2em 0;max-width:100%}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;font:700 16px var(--display)}
+details p{margin:8px 0 0;font-size:.95rem}
+.formula{font-family:var(--mono);font-size:.86em;background:var(--panel-2);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:1.2em 0;line-height:1.7}
+footer{border-top:1px solid var(--line);padding-block:32px 60px;color:var(--muted);font-size:.9rem}
+.theme{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;font:700 12px var(--display);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:8px 13px;cursor:pointer}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.prog i{transition:none}}
+
+.tog{display:inline-flex;gap:7px;align-items:center;font:700 13px var(--display);color:var(--muted);cursor:pointer}
+.tog input{accent-color:var(--gold);width:16px;height:16px}
+.wrapseg{flex-wrap:wrap}
+.hint{font:15px/1.55 var(--body);color:var(--muted);margin:0 0 12px;max-width:none}
+mark{background:var(--gold-soft);color:inherit;padding:0 3px;border-radius:3px}
+.nospeech .spk{display:none}
+.mini{font:700 12px var(--display);background:transparent;color:var(--accent);border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer;flex:none}
+.phr{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.phr .en{font:17px/1.45 var(--body);min-width:0}
+.qc{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding:0;background:var(--bg)}
+.qc summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.qc summary::-webkit-details-marker{display:none}
+.qc .qt{flex:1 1 100%;font:700 17px/1.35 var(--display);color:var(--fg)}
+.qc[open]{background:var(--panel)}
+.qc[open] summary{border-bottom:1px solid var(--line)}
+.qb{padding:6px 14px 16px}
+.qb h5,.simbox h5{font:800 12px var(--display);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:16px 0 6px}
+.qb ol.plain{font:15px/1.5 var(--body);margin-bottom:0}
+.pill.who{color:var(--accent);border-color:var(--gold)}
+.ansbox{font:17px/1.6 var(--body);background:var(--panel-2);border-radius:8px;padding:12px 14px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px var(--mono);border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--panel)}
+.simbox{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.simtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.timer{margin-left:auto;font:500 26px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.timer.ok{color:var(--good)}.timer.over{color:var(--bad)}
+.simq{font:800 clamp(1.3rem,3.6vw,1.8rem)/1.25 var(--display);margin:6px 0 14px;text-wrap:balance}
+.hidden-q{font:500 16px var(--display);color:var(--muted)}
+.btn[aria-pressed=true]{background:var(--navy);color:var(--ice);border-color:var(--navy)}
+.starrow{display:grid;grid-template-columns:110px 1fr;gap:12px;margin-bottom:8px;align-items:stretch}
+.starl{border-left:4px solid var(--gold);padding-left:10px}
+.starl b{font:800 26px var(--display);display:block}.starl small{font:500 12px/1.3 var(--display);color:var(--muted)}
+@media(max-width:560px){.starrow{grid-template-columns:1fr}}
+.fc{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;width:100%;min-height:190px;border:2px solid var(--gold);border-radius:12px;background:var(--bg);color:var(--fg);cursor:pointer;padding:20px;text-align:center}
+.fcw{font:800 clamp(1.4rem,4vw,2rem)/1.2 var(--display)}.fcs{font:500 13px var(--mono);color:var(--muted)}.fce{font:italic 17px/1.5 var(--body)}
+.opts{display:grid;gap:8px}
+.opt{font:500 17px/1.4 var(--body);text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer}
+.opt.right{border-color:var(--good);box-shadow:inset 4px 0 0 var(--good)}
+.opt.wrong{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+.opt.dim{opacity:.7}
+.numgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.numc{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;min-height:74px}
+.numc.open{border-color:var(--gold)}
+.nw{font:500 17px var(--mono)}.ns{font:italic 16px/1.4 var(--body);color:var(--accent)}
+details.all{margin-top:14px;border:0}
+table.t.wrap td{white-space:normal;vertical-align:top}
+table.t.wrap small{font-family:var(--mono);color:var(--muted)}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font:700 12px var(--display);color:var(--muted);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:6px}
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.split2{grid-template-columns:1fr}}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+</style>
+<header class="hero gut">
+  <div class="col">
+    <div>
+      <span class="kicker">Для Аси · продуктовая аналитика</span>
+      <h1>Когда A/B-тест не работает</h1>
+      <p class="lead">Квази-эксперименты и продвинутые дизайны тестов: DiD, синтетический контроль, Causal Impact, разрывный дизайн, switchback, CUPED, дельта-метод и бандиты. Когда что применять, как это выглядит на данных и где ловушки. Тринадцать разделов и девять интерактивных моделей.</p>
+      <div class="meta"><span><b>≈ 55 мин</b> чтения</span><span><b>9</b> моделей</span><span><b>12</b> вопросов с собеседований</span><span>сквозной пример: <b>сервис доставки в нескольких городах</b></span></div>
+    </div>
+    <svg viewBox="0 0 420 260" role="img" aria-label="Тестовая и контрольная линии до и после запуска">
+      <line x1="30" y1="230" x2="400" y2="230" stroke="#9DB2CC" stroke-width="1.5"/>
+      <line x1="230" y1="20" x2="230" y2="230" stroke="#9DB2CC" stroke-width="1.5" stroke-dasharray="5 5"/>
+      <polyline points="40,190 80,182 120,176 160,166 200,160 230,152 270,146 310,138 350,132 390,124" fill="none" stroke="#5878A6" stroke-width="4"/>
+      <polyline points="40,150 80,142 120,136 160,126 200,120 230,112" fill="none" stroke="#D4AF37" stroke-width="4"/>
+      <polyline points="230,112 270,80 310,70 350,62 390,52" fill="none" stroke="#D4AF37" stroke-width="4"/>
+      <polyline points="230,112 270,106 310,98 350,92 390,84" fill="none" stroke="#EAF1F8" stroke-width="2.5" stroke-dasharray="6 5"/>
+      <line x1="390" y1="84" x2="390" y2="52" stroke="#EAF1F8" stroke-width="2"/><text x="382" y="72" text-anchor="end" fill="#EAF1F8" font-family="IBM Plex Mono,monospace" font-size="12">эффект</text>
+      <text x="236" y="34" fill="#9DB2CC" font-family="IBM Plex Mono,monospace" font-size="12">запуск</text>
+    </svg>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Разделы">
+  <div class="gut"><div class="nav-in" id="nav"><a class="home" href="index.html">← Карта курса</a></div></div>
+  <div class="bar"><i id="bar"></i></div>
+</nav>
+
+<main class="gut">
+<div class="col">
+
+<section class="ch" id="why" style="padding-top:36px">
+  <div class="ch-h"><span class="ch-n">Раздел 1</span><h2>Когда классический A/B-тест не подходит</h2></div>
+  <p>Обычный A/B-тест случайно делит пользователей на группы и сравнивает их. Это лучший способ измерить эффект, но он требует трёх условий: пользователей можно разделить случайно, группы не влияют друг на друга и данных достаточно, чтобы увидеть эффект. В реальном продукте эти условия часто нарушаются.</p>
+  <div class="tw"><table class="t wrap"><thead><tr><th>Ситуация</th><th>Почему A/B не работает</th><th>Что делать</th></tr></thead><tbody>
+    <tr><td>Новую зону доставки запустили сразу на весь город</td><td>Рандомизации не было, есть только одна «тестовая» единица</td><td>DiD, синтетический контроль, Causal Impact</td></tr>
+    <tr><td>Новый алгоритм распределения курьеров</td><td>Тестовые и контрольные заказы делят одних курьеров: группы влияют друг на друга</td><td>Switchback, кластерная рандомизация</td></tr>
+    <tr><td>Телевизионная реклама или наружка в регионе</td><td>Нельзя показать рекламу только половине пользователей</td><td>Гео-эксперимент, синтетический контроль</td></tr>
+    <tr><td>Статус «золотой клиент» от 10 000 ₽ трат</td><td>Назначение по порогу, а не случайно</td><td>Разрывный дизайн (RDD)</td></tr>
+    <tr><td>Эффект маленький, а метрика шумная</td><td>Тест нужно держать месяцами</td><td>CUPED, стратификация</td></tr>
+    <tr><td>Метрика — отношение (CTR, средний чек)</td><td>Обычная формула ошибки занижает разброс</td><td>Дельта-метод, бутстрап</td></tr>
+    <tr><td>Короткая промоакция с несколькими баннерами</td><td>Пока тест идёт, половина трафика видит худший вариант</td><td>Многорукие бандиты</td></tr>
+  </tbody></table></div>
+  <p>Методы, которые работают без настоящей случайности, называют <b>квази-экспериментами</b>. Они не волшебные: каждый опирается на допущение, которое нельзя полностью проверить. Задача аналитика — выбрать метод, честно назвать его допущение и проверить его, насколько возможно.</p>
+  <div class="example"><span class="kicker">Сквозной пример</span>
+    Сервис доставки работает в нескольких городах. Он запускает новые функции то в одном городе, то во всём регионе, меняет алгоритм курьеров и программу лояльности. Каждый раздел разбирает одно такое решение.
+  </div>
+</section>
+
+<section class="ch" id="did">
+  <div class="ch-h"><span class="ch-n">Раздел 2</span><h2>Разность разностей (DiD)</h2></div>
+  <p>Сервис запустил экспресс-доставку в Казани, а в Самаре нет. Сравнить Казань «до и после» нельзя: заказы могли вырасти из-за сезона или праздников. Сравнить Казань и Самару после запуска тоже нельзя: города и без того разные.</p>
+  <p><b>Difference-in-differences</b> объединяет оба сравнения. Считаем, насколько изменилась метрика в Казани, и вычитаем, насколько она изменилась в Самаре за то же время. Изменение в контрольном городе показывает, что было бы с Казанью без запуска.</p>
+  <div class="formula">DiD = (Казань после − Казань до) − (Самара после − Самара до)</div>
+  <p>Главное допущение — <b>параллельные тренды</b>: без запуска метрики городов менялись бы одинаково. Уровни могут отличаться, а динамика должна совпадать. Проверяют это на периоде до запуска: линии должны идти параллельно.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 1. Экспресс-доставка в Казани</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Настоящий эффект запуска, заказов в день <span class="v" id="m1-e-v"></span><input type="range" id="m1-e" min="0" max="40" step="1" value="20"></label>
+        <label>Общий всплеск после запуска (праздники) <span class="v" id="m1-s-v"></span><input type="range" id="m1-s" min="0" max="60" step="1" value="30"></label>
+        <label>Разница в трендах городов (нарушение допущения) <span class="v" id="m1-t-v"></span><input type="range" id="m1-t" min="-4" max="4" step="0.5" value="0"></label>
+      </div>
+      <div class="legend"><span><i style="background:var(--b)"></i>Казань (запуск)</span><span><i style="background:var(--a)"></i>Самара (контроль)</span><span><i style="background:transparent;border:2px dashed var(--fg)"></i>Казань без запуска по оценке DiD</span></div>
+      <svg class="chart" id="m1-chart" viewBox="0 0 720 300" role="img" aria-label="Заказы по неделям в двух городах"></svg>
+      <div class="stats" id="m1-stats"></div>
+      <div class="verdict" id="m1-note"></div>
+    </div>
+  </div>
+  <p>На практике DiD считают регрессией: <span class="mono">заказы ~ город + неделя + запуск × после</span>. Коэффициент при взаимодействии и есть эффект, а стандартные ошибки кластеризуют по городам. Если запуск идёт волнами в разные города (staggered rollout), строят <b>event study</b>: эффект по каждой неделе до и после запуска. Недели до запуска должны быть около нуля, это проверка параллельности.</p>
+</section>
+
+<section class="ch" id="synth">
+  <div class="ch-h"><span class="ch-n">Раздел 3</span><h2>Синтетический контроль</h2></div>
+  <p>Что, если ни один город не похож на Казань настолько, чтобы тренды были параллельны? Синтетический контроль строит «искусственную Казань» как <b>взвешенную смесь</b> других городов. Веса подбирают так, чтобы смесь как можно точнее повторяла Казань до запуска. После запуска расхождение между Казанью и её синтетической копией считается эффектом.</p>
+  <p>Веса неотрицательные и в сумме дают единицу, поэтому синтетический город честно составлен из реальных и не уходит за пределы их значений. Значимость проверяют <b>плацебо-тестами</b>: по очереди притворяемся, что запуск был в каждом из контрольных городов, и смотрим, насколько необычен эффект в Казани на их фоне.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 2. Синтетическая Казань из восьми городов</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Настоящий эффект, % заказов <span class="v" id="m2-e-v"></span><input type="range" id="m2-e" min="0" max="20" step="1" value="8"></label>
+        <label>Шум в данных <span class="v" id="m2-n-v"></span><input type="range" id="m2-n" min="0.5" max="4" step="0.5" value="1.5"></label>
+      </div>
+      <div class="row"><div class="seg wrapseg" role="group" aria-label="Режим" id="m2-seg"></div></div>
+      <svg class="chart" id="m2-chart" viewBox="0 0 720 300" role="img" aria-label="Казань и её контроль"></svg>
+      <svg class="chart" id="m2-w" viewBox="0 0 720 200" role="img" aria-label="Веса городов"></svg>
+      <div class="stats" id="m2-stats"></div>
+      <div class="verdict" id="m2-note"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="ci">
+  <div class="ch-h"><span class="ch-n">Раздел 4</span><h2>Causal Impact: прогноз «что было бы»</h2></div>
+  <p>Causal Impact — метод и библиотека от Google. Идея близка к синтетическому контролю: по периоду до запуска строим модель, которая предсказывает нашу метрику по контрольным рядам (заказы в других регионах, поисковый интерес, погода). После запуска модель продолжает предсказывать, что было бы без изменения. Разница между фактом и прогнозом — эффект, а неопределённость прогноза даёт интервал.</p>
+  <p>Оригинальный метод использует байесовскую структурную модель временного ряда (BSTS), которая учитывает тренд и сезонность. В модели ниже упрощённая версия на линейной регрессии, но логика и картинка те же, что в отчёте библиотеки: факт против прогноза, поточечный эффект и накопленный эффект.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 3. Эффект рекламной кампании в регионе</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Настоящий эффект кампании <span class="v" id="m3-e-v"></span><input type="range" id="m3-e" min="0" max="20" step="1" value="6"></label>
+        <label>Насколько контрольный ряд похож на метрику <span class="v" id="m3-c-v"></span><input type="range" id="m3-c" min="0.2" max="1" step="0.05" value="0.85"></label>
+        <label>Шум метрики <span class="v" id="m3-n-v"></span><input type="range" id="m3-n" min="1" max="10" step="0.5" value="3"></label>
+      </div>
+      <svg class="chart" id="m3-a" viewBox="0 0 720 240" role="img" aria-label="Факт и прогноз без кампании"></svg>
+      <svg class="chart" id="m3-b" viewBox="0 0 720 170" role="img" aria-label="Поточечный эффект"></svg>
+      <svg class="chart" id="m3-cum" viewBox="0 0 720 170" role="img" aria-label="Накопленный эффект"></svg>
+      <div class="stats" id="m3-stats"></div>
+      <div class="verdict" id="m3-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Главные риски.</b> Контрольные ряды сами не должны быть затронуты запуском (если реклама видна и в соседнем регионе, контроль испорчен). Связь между рядами должна сохраняться после запуска. И период до запуска должен быть достаточно длинным, чтобы модель выучила сезонность.</div>
+</section>
+
+<section class="ch" id="rdd">
+  <div class="ch-h"><span class="ch-n">Раздел 5</span><h2>Разрывный дизайн (RDD)</h2></div>
+  <p>Банк или сервис часто назначает что-то по порогу: кэшбэк от 10 000 ₽ трат в квартал, кредитный лимит от скорингового балла, бесплатная доставка от суммы заказа. Клиенты, потратившие 9 900 ₽ и 10 100 ₽, почти одинаковые, но одни получили статус, а другие нет. Сравнение людей <b>прямо у порога</b> работает почти как случайный эксперимент.</p>
+  <p>Эффект — это скачок (разрыв) линии в точке порога. С каждой стороны строят локальную регрессию в окне шириной h. Узкое окно даёт меньше смещения, но больше шума, широкое — наоборот.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 4. Золотой статус и траты в следующем квартале</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Настоящий эффект статуса, ₽ <span class="v" id="m4-e-v"></span><input type="range" id="m4-e" min="0" max="3000" step="100" value="1500"></label>
+        <label>Ширина окна h, ₽ <span class="v" id="m4-h-v"></span><input type="range" id="m4-h" min="500" max="6000" step="250" value="2500"></label>
+      </div>
+      <div class="row"><label class="tog"><input type="checkbox" id="m4-man"> клиенты «добирают» траты до порога (манипуляция)</label></div>
+      <svg class="chart" id="m4-chart" viewBox="0 0 720 300" role="img" aria-label="Траты до и после порога"></svg>
+      <svg class="chart" id="m4-hist" viewBox="0 0 720 150" role="img" aria-label="Распределение клиентов около порога"></svg>
+      <div class="stats" id="m4-stats"></div>
+      <div class="verdict" id="m4-note"></div>
+    </div>
+  </div>
+  <p>Проверки: распределение клиентов у порога должно быть гладким (тест Маккрари). Если у порога «горб», клиенты подстраиваются, и сравнение уже не честное. Характеристики клиентов, которые не могли измениться из-за статуса (возраст, город), тоже не должны прыгать на пороге. Важно помнить, что RDD оценивает эффект только для клиентов около порога, а не для всех.</p>
+</section>
+
+<section class="ch" id="switch">
+  <div class="ch-h"><span class="ch-n">Раздел 6</span><h2>Switchback: когда группы мешают друг другу</h2></div>
+  <p>Сервис тестирует новый алгоритм назначения курьеров. Если половина заказов идёт по новому алгоритму, а половина по старому, они делят одних курьеров. Новый алгоритм может «забирать» лучших курьеров у контроля: тестовая группа выигрывает частично за счёт контрольной. Оценка завышена, а при раскатке на всех такого выигрыша не будет. Это нарушение допущения о независимости групп (<b>SUTVA</b>), его называют интерференцией или сетевым эффектом.</p>
+  <p><b>Switchback-тест</b> переключает весь регион целиком: час работает новый алгоритм, следующий час старый, и так в случайном порядке. Единица эксперимента — пара «регион × временной слот». Внутри слота все заказы в одинаковых условиях, поэтому конкуренции между группами нет. Платим двумя вещами: единиц эксперимента меньше (шире интервал), и действие прошлого слота может «перетекать» в следующий (carryover).</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 5. Алгоритм курьеров: A/B по заказам против switchback</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Интерференция: сколько тест «отнимает» у контроля, мин <span class="v" id="m5-i-v"></span><input type="range" id="m5-i" min="0" max="2" step="0.1" value="0.8"></label>
+        <label>Длина слота, мин <span class="v" id="m5-l-v"></span><input type="range" id="m5-l" min="20" max="240" step="10" value="60"></label>
+        <label>Перетекание эффекта (carryover), мин <span class="v" id="m5-c-v"></span><input type="range" id="m5-c" min="0" max="40" step="5" value="20"></label>
+        <label>Дней теста <span class="v" id="m5-d-v"></span><input type="range" id="m5-d" min="3" max="28" step="1" value="14"></label>
+      </div>
+      <div class="row"><label class="tog"><input type="checkbox" id="m5-burn"> отбрасывать начало каждого слота (burn-in)</label></div>
+      <svg class="chart" id="m5-grid" viewBox="0 0 720 150" role="img" aria-label="Расписание переключений"></svg>
+      <svg class="chart" id="m5-chart" viewBox="0 0 720 210" role="img" aria-label="Оценки эффекта"></svg>
+      <div class="stats" id="m5-stats"></div>
+      <div class="verdict" id="m5-note"></div>
+    </div>
+  </div>
+  <p>Похожая идея — <b>кластерная рандомизация</b>: делить не пользователей, а целые кластеры (города, районы, группы друзей), внутри которых люди влияют друг на друга. Ошибку тогда считают по кластерам, а не по пользователям.</p>
+</section>
+
+<section class="ch" id="cuped">
+  <div class="ch-h"><span class="ch-n">Раздел 7</span><h2>CUPED: тот же тест, меньше шума</h2></div>
+  <p>Большая часть разброса метрики объясняется тем, какие люди попали в группы: кто-то и до теста заказывал каждый день, кто-то раз в месяц. Это поведение известно заранее. <b>CUPED</b> (Controlled-experiment Using Pre-Experiment Data, Microsoft) вычитает из метрики ту часть, которую можно предсказать по данным до теста. Эффект остаётся тем же, а шум уменьшается.</p>
+  <div class="formula">Y<sub>cuped</sub> = Y − θ · (X − среднее X),   θ = cov(Y, X) / var(X)<br>X — та же метрика пользователя за период до теста</div>
+  <p>Дисперсия падает в 1 / (1 − ρ²) раз, где ρ — корреляция метрики с её значением до теста. При ρ = 0,7 это примерно вдвое меньше нужной выборки. Ковариата обязательно из периода <b>до</b> эксперимента: всё, на что тест мог повлиять, использовать нельзя.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 6. 2 000 одинаковых тестов: обычная оценка и CUPED</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Корреляция с метрикой до теста ρ <span class="v" id="m6-r-v"></span><input type="range" id="m6-r" min="0" max="0.95" step="0.05" value="0.7"></label>
+        <label>Пользователей в группе <span class="v" id="m6-n-v"></span><input type="range" id="m6-n" min="500" max="20000" step="500" value="4000"></label>
+        <label>Настоящий эффект, в стандартных отклонениях <span class="v" id="m6-e-v"></span><input type="range" id="m6-e" min="0" max="0.15" step="0.01" value="0.05"></label>
+      </div>
+      <div class="row"><button type="button" class="btn ghost" id="m6-run">Новая серия тестов</button></div>
+      <div class="legend"><span><i style="background:var(--a)"></i>обычная разница средних</span><span><i style="background:var(--b)"></i>CUPED</span></div>
+      <svg class="chart" id="m6-chart" viewBox="0 0 720 260" role="img" aria-label="Распределения оценок эффекта"></svg>
+      <div class="stats" id="m6-stats"></div>
+      <div class="verdict" id="m6-note"></div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h4>CUPAC</h4>Вместо прошлого значения метрики используют прогноз ML-модели по многим признакам до теста. Корреляция выше, значит, шума ещё меньше.</div>
+    <div class="card"><h4>Стратификация</h4>Делим пользователей на слои (новые / старые, города) и рандомизируем внутри каждого. Группы получаются сбалансированными по важным признакам.</div>
+    <div class="card"><h4>Регрессия с ковариатами</h4>Y ~ T + X даёт почти тот же результат, что CUPED. Это хорошая формулировка для собеседования: «CUPED по сути линейная поправка на ковариату».</div>
+  </div>
+</section>
+
+<section class="ch" id="ratio">
+  <div class="ch-h"><span class="ch-n">Раздел 8</span><h2>Метрики-отношения и дельта-метод</h2></div>
+  <p>Мы делим на группы пользователей, а метрика считается по событиям: CTR = клики / показы, средний чек = выручка / заказы. Если посчитать ошибку так, будто все показы независимы, мы её занизим: показы одного пользователя похожи между собой, у активных пользователей их сотни. В результате даже A/A-тест часто будет «значимым».</p>
+  <p>Правильные варианты: <b>дельта-метод</b> (формула ошибки для отношения двух средних по пользователям), <b>бутстрап по пользователям</b> (пересэмплируем пользователей, а не показы) или <b>линеаризация</b> (сводим метрику к значению на пользователя). Все три учитывают, что единица рандомизации — пользователь.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 7. A/A-тест для CTR: наивная формула против дельта-метода</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Насколько пользователи разные по CTR <span class="v" id="m7-h-v"></span><input type="range" id="m7-h" min="0" max="1" step="0.1" value="0.6"></label>
+        <label>Пользователей в группе <span class="v" id="m7-n-v"></span><input type="range" id="m7-n" min="200" max="2000" step="100" value="800"></label>
+      </div>
+      <div class="row"><button type="button" class="btn" id="m7-run">Запустить 300 A/A-тестов</button></div>
+      <svg class="chart" id="m7-chart" viewBox="0 0 720 170" role="img" aria-label="Доля ложных срабатываний"></svg>
+      <div class="stats" id="m7-stats"></div>
+      <div class="verdict" id="m7-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Тяжёлые хвосты.</b> С метриками выручки похожая беда: несколько «китов» раздувают дисперсию. Помогают винзоризация (обрезка экстремальных значений по 99-му перцентилю), логарифм, бутстрап и непараметрические тесты (Манна–Уитни). Важно заранее решить, что именно вы сравниваете: среднее или типичного пользователя.</div>
+</section>
+
+<section class="ch" id="bandit">
+  <div class="ch-h"><span class="ch-n">Раздел 9</span><h2>Многорукие бандиты</h2></div>
+  <p>В A/B-тесте трафик делится поровну до конца, даже когда один вариант уже явно хуже. Это цена точного ответа. <b>Многорукий бандит</b> (multi-armed bandit) по ходу дела перераспределяет трафик в пользу лучших вариантов, балансируя между исследованием (explore) и использованием (exploit). Популярный алгоритм — <b>Thompson sampling</b>: для каждого посетителя берём случайное значение из апостериорного распределения конверсии каждого варианта и показываем лучший.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 8. Три баннера промоакции: A/B против бандита</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Конверсия лучшего баннера <span class="v" id="m8-b-v"></span><input type="range" id="m8-b" min="0.04" max="0.08" step="0.002" value="0.055"></label>
+        <label>Посетителей за время акции <span class="v" id="m8-n-v"></span><input type="range" id="m8-n" min="2000" max="30000" step="1000" value="15000"></label>
+      </div>
+      <p class="hint">Два других баннера конвертируют 4,0% и 4,8%.</p>
+      <div class="row"><button type="button" class="btn" id="m8-run">Новая акция</button></div>
+      <div class="legend"><span><i style="background:var(--muted)"></i>баннер 1 (4,0%)</span><span><i style="background:var(--a)"></i>баннер 2 (4,8%)</span><span><i style="background:var(--b)"></i>баннер 3 (лучший)</span></div>
+      <svg class="chart" id="m8-chart" viewBox="0 0 720 240" role="img" aria-label="Доля трафика по баннерам во времени"></svg>
+      <div class="stats" id="m8-stats"></div>
+      <div class="verdict" id="m8-note"></div>
+    </div>
+  </div>
+  <p>Бандиты хороши там, где важно заработать во время теста, а не получить точную оценку: короткие промоакции, баннеры, заголовки, рекомендации. Для решений о продукте на годы вперёд, где нужен честный размер эффекта и проверка сторожевых метрик, лучше классический тест.</p>
+</section>
+
+<section class="ch" id="more">
+  <div class="ch-h"><span class="ch-n">Раздел 10</span><h2>Ещё нестандартные приёмы</h2></div>
+  <div class="cards">
+    <div class="card"><h4>Гео-эксперименты</h4>Случайно делят не пользователей, а регионы (рекламные зоны). Анализ через DiD или синтетический контроль. Стандарт для оценки офлайн- и медийной рекламы.</div>
+    <div class="card"><h4>Долгосрочный holdout</h4>Небольшая группа (1–5%) месяцами не получает новые функции. Показывает накопленный эффект всех релизов и долгосрочные последствия, которые не видны в двухнедельном тесте.</div>
+    <div class="card"><h4>Эффект новизны и привыкания</h4>Сравнивают эффект у новых и старых пользователей и смотрят на динамику эффекта по неделям. Затухающий эффект — признак новизны.</div>
+    <div class="card"><h4>Последовательное тестирование</h4>mSPRT, групповые последовательные границы и alpha spending позволяют смотреть на результат по ходу теста без роста ложных побед.</div>
+    <div class="card"><h4>Interleaving</h4>Для поиска и рекомендаций: в одной выдаче смешивают результаты двух алгоритмов и смотрят, на чьи кликают чаще. Нужно в 10–100 раз меньше трафика, чем в A/B.</div>
+    <div class="card"><h4>Instrumental variables</h4>Если есть случайный фактор, влияющий на воздействие (например, в тесте приглашение получили случайно, а воспользовались не все), он позволяет оценить эффект для тех, кто воспользовался (complier effect).</div>
+    <div class="card"><h4>Propensity score matching</h4>Подбирает для каждого пользователя с воздействием похожего без него по набору признаков. Работает только для измеренных различий, поэтому это самый слабый из квази-методов.</div>
+    <div class="card"><h4>Staggered rollout</h4>Функцию включают волнами в разных регионах. Это даёт много «запусков» для DiD и event study, но нужны современные оценки (Callaway–Sant'Anna), а не простая регрессия с двумя фиксированными эффектами.</div>
+  </div>
+</section>
+
+<section class="ch" id="nav-methods">
+  <div class="ch-h"><span class="ch-n">Раздел 11</span><h2>Навигатор: какой метод выбрать</h2></div>
+  <p>Опиши ситуацию, и навигатор предложит основной метод, запасной вариант и главное допущение, которое нужно проверить. Хороший способ потренировать ответ на кейс-вопрос с собеседования.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 9. Навигатор методов</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Можно ли случайно назначить воздействие?<select id="q1"><option value="users">Да, на уровне пользователей</option><option value="clusters">Только целые регионы или временные слоты</option><option value="none">Нет, изменение уже запущено или назначено не случайно</option></select></label>
+        <label>Влияют ли группы друг на друга (общие курьеры, цены, соцсеть)?<select id="q2"><option value="no">Нет</option><option value="yes">Да</option></select></label>
+        <label>Сколько затронутых единиц?<select id="q3"><option value="many">Много пользователей</option><option value="few">Несколько регионов</option><option value="one">Один город или вся страна</option></select></label>
+        <label>Назначение по порогу (сумма, балл, возраст)?<select id="q4"><option value="no">Нет</option><option value="yes">Да</option></select></label>
+        <label>Есть контрольные ряды до запуска?<select id="q5"><option value="yes">Да, похожие регионы или метрики</option><option value="no">Нет</option></select></label>
+        <label>Главная цель<select id="q6"><option value="measure">Точно измерить эффект</option><option value="earn">Быстро выбрать лучший вариант и не терять конверсию</option><option value="noise">Тест есть, но эффект маленький и шумный</option></select></label>
+      </div>
+      <div id="m9-out"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="interview">
+  <div class="ch-h"><span class="ch-n">Раздел 12</span><h2>Вопросы с собеседований</h2></div>
+  <p>Каждый ответ коротко по-русски и одна готовая фраза по-английски.</p>
+  <div class="prog"><i id="iq-prog"></i></div>
+  <div id="iq-count" style="font-weight:700;margin-bottom:10px"></div>
+  <div id="iq-list"></div>
+  <h3>Как это выглядит в коде</h3>
+  <pre>import numpy as np, pandas as pd
+import statsmodels.formula.api as smf
+
+# --- DiD: эффект = коэффициент при treated:post, ошибки кластеризуем по городам
+did = smf.ols("orders ~ treated * post + C(week)", data=df_cities).fit(
+          cov_type="cluster", cov_kwds={"groups": df_cities["city"]})
+print(did.params["treated:post"], did.bse["treated:post"])
+
+# --- CUPED
+theta = np.cov(df.y, df.y_pre)[0, 1] / np.var(df.y_pre, ddof=1)
+df["y_cuped"] = df.y - theta * (df.y_pre - df.y_pre.mean())
+res = smf.ols("y_cuped ~ treatment", data=df).fit()
+
+# --- дельта-метод для CTR = клики / показы (по пользователям одной группы)
+def ratio_var(clicks, views):
+    n, mc, mv = len(clicks), clicks.mean(), views.mean()
+    vc, vv, cv = clicks.var(ddof=1), views.var(ddof=1), np.cov(clicks, views)[0, 1]
+    return (vc / mv**2 - 2 * mc * cv / mv**3 + mc**2 * vv / mv**4) / n
+
+# --- Causal Impact (пакет tfcausalimpact): y и контрольные ряды в одном DataFrame
+# from causalimpact import CausalImpact
+# ci = CausalImpact(data, pre_period=["2026-01-01", "2026-03-31"], post_period=["2026-04-01", "2026-05-15"])
+# print(ci.summary())</pre>
+</section>
+
+<section class="ch" id="checklist">
+  <div class="ch-h"><span class="ch-n">Раздел 13</span><h2>Словарь и чек-лист</h2></div>
+  <div class="tw" id="gl-table"></div>
+  <div class="lab">
+    <div class="lab-h"><i></i>Чек-лист квази-эксперимента</div>
+    <div class="lab-b">
+      <div class="prog"><i id="k-prog"></i></div>
+      <div id="k-count" style="font-weight:700;margin-bottom:8px"></div>
+      <div id="k-list"></div>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer class="gut"><div class="col">Материал подготовлен для Аси. Все модели работают прямо в браузере, данные в них учебные (сгенерированы). Отметки о прогрессе хранятся только в этом браузере. <a href="index.html">Вернуться к карте курса</a>.</div></footer>
+
+<button type="button" class="theme" id="theme" aria-label="Переключить тему">Тема</button>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const fmt=(x,d=2)=>Number(x).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtInt=x=>Math.round(x).toLocaleString('ru-RU');
+const pct=(x,d=1)=>fmt(x*100,d)+'%';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fmtA=v=>String(+Number(v).toFixed(2)).replace('.',',');
+const sgn=(x,d=2)=>(x>=0?'+':'−')+fmt(Math.abs(x),d);
+const fmtP=p=>p<0.0001?'< 0,0001':fmt(p,4);
+
+/* ---------- математика ---------- */
+function erfc(x){const z=Math.abs(x),t=1/(1+0.5*z);
+  const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));
+  return x>=0?r:2-r;}
+const Phi=x=>0.5*erfc(-x/Math.SQRT2);
+const phi=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+const pNorm=z=>erfc(Math.abs(z)/Math.SQRT2);
+const sig=x=>1/(1+Math.exp(-clamp(x,-40,40)));
+function rng(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function uniforms(seed,n){const r=rng(seed);return Array.from({length:n},()=>r());}
+function normals(seed,n){const r=rng(seed);const o=[];for(let i=0;i<n;i++){let u=0;while(u===0)u=r();const v=r();o.push(Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v));}return o;}
+function gauss(){let u=0;while(u===0)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random());}
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(a,b,x){const FP=1e-300;const qab=a+b,qap=a+1,qam=a-1;let c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;
+  for(let m=1;m<=200;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-12)break;}
+  return h;}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+const pT=(t,df)=>ibeta(df/(df+t*t),df/2,0.5);
+const tcCache={};
+function tCrit(df){if(df>2000)return 1.96;if(tcCache[df])return tcCache[df];let lo=0,hi=60;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(pT(m,df)>0.05)lo=m;else hi=m;}return tcCache[df]=(lo+hi)/2;}
+function inv(A){const n=A.length;const M=A.map((r,i)=>[...r,...Array.from({length:n},(_,j)=>i===j?1:0)]);
+  for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];const d=M[i][i];if(Math.abs(d)<1e-12)return null;
+    for(let j=0;j<2*n;j++)M[i][j]/=d;for(let r=0;r<n;r++){if(r!==i){const f=M[r][i];if(f!==0)for(let j=0;j<2*n;j++)M[r][j]-=f*M[i][j];}}}
+  return M.map(r=>r.slice(n));}
+function ols(X,y){
+  const n=X.length,k=X[0].length;const A=Array.from({length:k},()=>Array(k).fill(0)),b=Array(k).fill(0);
+  for(let i=0;i<n;i++){const xi=X[i];for(let a=0;a<k;a++){b[a]+=xi[a]*y[i];for(let c=0;c<k;c++)A[a][c]+=xi[a]*xi[c];}}
+  const Ai=inv(A);if(!Ai)return null;
+  const beta=Ai.map(r=>r.reduce((s,v,j)=>s+v*b[j],0));
+  const fitted=X.map(xi=>xi.reduce((s,v,j)=>s+v*beta[j],0));
+  const resid=y.map((v,i)=>v-fitted[i]);const sse=resid.reduce((s,e)=>s+e*e,0);
+  const my=y.reduce((s,v)=>s+v,0)/n,sst=y.reduce((s,v)=>s+(v-my)**2,0);
+  const df=n-k,s2=sse/Math.max(1,df);
+  const se=beta.map((_,j)=>Math.sqrt(Math.max(0,s2*Ai[j][j])));
+  const t=beta.map((v,j)=>se[j]>0?v/se[j]:0);const p=t.map(v=>df>0?pT(v,df):1);
+  const h=X.map(xi=>{let s=0;for(let a=0;a<k;a++)for(let c=0;c<k;c++)s+=xi[a]*Ai[a][c]*xi[c];return s;});
+  const r2=sst>0?1-sse/sst:0,adj=1-(1-r2)*(n-1)/Math.max(1,df);
+  return {beta,se,t,p,fitted,resid,sse,sst,df,s2,r2,adj,h,n,k,Ai,tc:df>0?tCrit(df):1.96};
+}
+function glm(X,y,link){
+  const n=X.length,k=X[0].length;let beta=Array(k).fill(0),Ai=null;
+  for(let it=0;it<50;it++){
+    const A=Array.from({length:k},()=>Array(k).fill(0)),b=Array(k).fill(0);
+    for(let i=0;i<n;i++){const xi=X[i];let eta=0;for(let a=0;a<k;a++)eta+=xi[a]*beta[a];eta=clamp(eta,-30,30);
+      let mu,dmu;if(link==='logit'){mu=1/(1+Math.exp(-eta));dmu=mu*(1-mu);}else{mu=Phi(eta);dmu=phi(eta);}
+      mu=clamp(mu,1e-10,1-1e-10);dmu=Math.max(dmu,1e-10);
+      const w=dmu*dmu/(mu*(1-mu)),z=eta+(y[i]-mu)/dmu;
+      for(let a=0;a<k;a++){b[a]+=w*xi[a]*z;for(let c=0;c<k;c++)A[a][c]+=w*xi[a]*xi[c];}}
+    const Ainv=inv(A);if(!Ainv)break;Ai=Ainv;
+    const nb=Ai.map(r=>r.reduce((s,v,j)=>s+v*b[j],0));let d=0;for(let a=0;a<k;a++)d=Math.max(d,Math.abs(nb[a]-beta[a]));beta=nb;if(d<1e-8)break;
+  }
+  if(!Ai)return null;
+  const mu=X.map(xi=>{const eta=clamp(xi.reduce((s,v,j)=>s+v*beta[j],0),-30,30);return link==='logit'?sig(eta):Phi(eta);});
+  let ll=0;for(let i=0;i<n;i++){const m=clamp(mu[i],1e-10,1-1e-10);ll+=y[i]*Math.log(m)+(1-y[i])*Math.log(1-m);}
+  const se=beta.map((_,j)=>Math.sqrt(Math.max(0,Ai[j][j])));const t=beta.map((v,j)=>se[j]>0?v/se[j]:0);
+  return {beta,se,t,p:t.map(pNorm),mu,ll,tc:1.96,n,k};
+}
+function niceTicks(a,b,n){const raw=(b-a)/n;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const f=raw/mag;const step=(f<1.5?1:f<3?2:f<7?5:10)*mag;const o=[];for(let v=Math.ceil(a/step-1e-9)*step;v<=b+1e-9;v+=step)o.push(+v.toFixed(10));return o;}
+function frame(c){
+  const X=v=>c.l+(v-c.x0)/(c.x1-c.x0)*(c.W-c.l-c.r),Y=v=>c.t+(1-(v-c.y0)/(c.y1-c.y0))*(c.H-c.t-c.b);
+  let s='';
+  (c.yt||[]).forEach(v=>{s+=`<line class="grid" x1="${c.l}" x2="${c.W-c.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="t" x="${c.l-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${(c.fy||fmtA)(v)}</text>`;});
+  (c.xt||[]).forEach(v=>{s+=`<line class="ax" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${c.H-c.b}" y2="${c.H-c.b+4}"/><text class="t" x="${X(v).toFixed(1)}" y="${c.H-c.b+17}" text-anchor="middle">${(c.fx||fmtA)(v)}</text>`;});
+  s+=`<line class="ax" x1="${c.l}" x2="${c.W-c.r}" y1="${c.H-c.b}" y2="${c.H-c.b}"/>`;
+  if(c.xl)s+=`<text class="t" x="${c.W-c.r}" y="${c.H-3}" text-anchor="end">${c.xl}</text>`;
+  if(c.yl)s+=`<text class="t" x="${c.l}" y="12">${c.yl}</text>`;
+  const id='cp'+Math.random().toString(36).slice(2,8);
+  const defs=`<defs><clipPath id="${id}"><rect x="${c.l}" y="${c.t}" width="${c.W-c.l-c.r}" height="${c.H-c.t-c.b}"/></clipPath></defs>`;
+  return {X,Y,s:defs+s,clip:inner=>`<g clip-path="url(#${id})">${inner}</g>`};
+}
+function lineSeg(F,x0,x1,f,col,w,dash){return `<line x1="${F.X(x0).toFixed(1)}" x2="${F.X(x1).toFixed(1)}" y1="${F.Y(f(x0)).toFixed(1)}" y2="${F.Y(f(x1)).toFixed(1)}" stroke="${col}" stroke-width="${w||2.5}"${dash?` stroke-dasharray="${dash}"`:''}/>`;}
+function curve(F,x0,x1,f,col,w,steps){steps=steps||120;const pts=[];for(let i=0;i<=steps;i++){const x=x0+(x1-x0)*i/steps;pts.push(F.X(x).toFixed(1)+','+F.Y(f(x)).toFixed(1));}return `<polyline fill="none" stroke="${col}" stroke-width="${w||2.5}" points="${pts.join(' ')}"/>`;}
+function coefTable(names,f,or){
+  const rows=names.map((nm,j)=>{const b=f.beta[j],se=f.se[j],lo=b-f.tc*se,hi=b+f.tc*se;
+    return `<tr><td>${nm}</td><td class="n">${fmt(b,3)}</td><td class="n">${fmt(se,3)}</td>${or?`<td class="n">${j===0?'—':fmt(Math.exp(b),2)}</td><td class="n">${j===0?'—':'['+fmt(Math.exp(lo),2)+'; '+fmt(Math.exp(hi),2)+']'}</td>`:`<td class="n">${fmt(f.t[j],2)}</td>`}<td class="n">${fmtP(f.p[j])}</td>${or?'':`<td class="n">[${fmt(lo,2)}; ${fmt(hi,2)}]</td>`}</tr>`;}).join('');
+  const head=or?'<th>Переменная</th><th>Коэф.</th><th>SE</th><th>OR</th><th>95% ДИ для OR</th><th>p-value</th>':'<th>Переменная</th><th>Коэф.</th><th>SE</th><th>t</th><th>p-value</th><th>95% ДИ</th>';
+  return `<table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+const statHtml=a=>a.map(s=>`<div class="stat"><small>${s[0]}</small><b>${s[1]}</b></div>`).join('');
+const setV=(id,t)=>{$('#'+id).textContent=t;};
+const seg=(sel,attr,cb)=>$$(sel).forEach(b=>b.addEventListener('click',()=>{const v=+b.dataset[attr];$$(sel).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cb(v);}));
+
+/* ---------- общие ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mean=a=>a.reduce((p,q)=>p+q,0)/a.length;
+const sum=a=>a.reduce((p,q)=>p+q,0);
+const KEY='quasi-v1';let store={};
+try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){store={};}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}};
+function segInit(box,items,cb,active){box.innerHTML=items.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===(active||0)}">${t}</button>`).join('');
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',box).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cb(+b.dataset.i);});}
+function nrm(r){let u=0;while(u===0)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r());}
+function gammaS(a,r){if(a<1)return gammaS(a+1,r)*Math.pow(r(),1/a);const d=a-1/3,c=1/Math.sqrt(9*d);
+  for(;;){let x,v;do{x=nrm(r);v=1+c*x;}while(v<=0);v=v*v*v;const u=r();if(u<1-0.0331*x*x*x*x)return d*v;if(Math.log(u)<0.5*x*x+d*(1-v+Math.log(v)))return d*v;}}
+const betaS=(a,b,r)=>{const x=gammaS(a,r),y=gammaS(b,r);return x/(x+y);};
+const polyline=(F,xs,ys,col,w,dash)=>`<polyline fill="none" stroke="${col}" stroke-width="${w||2.5}"${dash?` stroke-dasharray="${dash}"`:''} points="${xs.map((x,i)=>F.X(x).toFixed(1)+','+F.Y(ys[i]).toFixed(1)).join(' ')}"/>`;
+const vline=(F,x,C,col,dash,lab)=>`<line x1="${F.X(x)}" x2="${F.X(x)}" y1="${C.t}" y2="${C.H-C.b}" stroke="${col||'var(--fg)'}" stroke-width="1.5"${dash?` stroke-dasharray="${dash}"`:''}/>`+(lab?`<text class="t" x="${F.X(x)+5}" y="${C.H-C.b-8}">${lab}</text>`:'');
+const rangeOf=(arrs,pad)=>{const all=[].concat(...arrs);let lo=Math.min(...all),hi=Math.max(...all);const p=(hi-lo)*(pad||0.08)||1;return [lo-p,hi+p];};
+
+/* ---------- навигация ---------- */
+const chapters=[['why','1 · Зачем'],['did','2 · DiD'],['synth','3 · Синтетический контроль'],['ci','4 · Causal Impact'],['rdd','5 · RDD'],['switch','6 · Switchback'],['cuped','7 · CUPED'],['ratio','8 · Отношения'],['bandit','9 · Бандиты'],['more','10 · Другие приёмы'],['nav-methods','11 · Навигатор'],['interview','12 · Собеседование'],['checklist','13 · Словарь']];
+const nav=$('#nav');
+chapters.forEach(([id,t])=>{const a=document.createElement('a');a.href='#'+id;a.textContent=t;a.dataset.id=id;nav.appendChild(a);});
+function onScroll(){const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;$('#bar').style.width=(max>0?clamp(h.scrollTop/max,0,1)*100:0)+'%';
+  let cur=null;chapters.forEach(([id])=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<140)cur=id;});
+  $$('a',nav).forEach(a=>a.classList.toggle('on',a.dataset.id===cur));}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+$('#theme').addEventListener('click',()=>{const root=document.documentElement;const dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);root.setAttribute('data-theme',dark?'light':'dark');});
+
+/* ---------- Модель 1: DiD ---------- */
+(function(){
+  const W=Array.from({length:20},(_,i)=>i+1),e1=normals(301,20),e2=normals(302,20);
+  const E=$('#m1-e'),S=$('#m1-s'),T=$('#m1-t'),svg=$('#m1-chart');
+  function draw(){
+    const ef=+E.value,sh=+S.value,td=+T.value;setV('m1-e-v','+'+ef);setV('m1-s-v','+'+sh);setV('m1-t-v',(td>0?'+':'')+fmt(td,1)+' в неделю');
+    const shock=t=>(t>=12&&t<=15)?sh:0;
+    const C=W.map((t,i)=>200+3*t+6*Math.sin(2*Math.PI*t/8)+shock(t)+3*e1[i]);
+    const K=W.map((t,i)=>200+3*t+6*Math.sin(2*Math.PI*t/8)+60+td*(t-10)+(t>10?ef:0)+shock(t)+3*e2[i]);
+    const pre=i=>W[i]<=10,mP=(a,f)=>mean(a.filter((_,i)=>f(i)));
+    const Kpre=mP(K,pre),Kpost=mP(K,i=>!pre(i)),Cpre=mP(C,pre),Cpost=mP(C,i=>!pre(i));
+    const naive=Kpost-Kpre,cross=Kpost-Cpost,did=(Kpost-Kpre)-(Cpost-Cpre);
+    const dpre=W.filter(t=>t<=10),gap=dpre.map((t,i)=>K[i]-C[i]);const f=ols(dpre.map(t=>[1,t]),gap);const slope=f.beta[1];
+    const cf=W.map((t,i)=>t>10?C[i]+(Kpre-Cpre):null);
+    const [y0,y1]=rangeOf([C,K]);
+    const Cc={W:720,H:300,l:50,r:16,t:22,b:38,x0:1,x1:20,y0,y1,xt:[1,5,10,15,20],yt:niceTicks(y0,y1,5),xl:'неделя',yl:'заказов в день'};
+    const F=frame(Cc);let g=`<rect x="${F.X(10.5)}" y="${Cc.t}" width="${Cc.W-Cc.r-F.X(10.5)}" height="${Cc.H-Cc.b-Cc.t}" fill="var(--fg)" fill-opacity=".04"/>`+vline(F,10.5,Cc,'var(--fg)','5 4','запуск');
+    g+=polyline(F,W,C,'var(--a)',3)+polyline(F,W,K,'var(--b)',3);
+    const pw=W.filter(t=>t>10);g+=polyline(F,pw,pw.map(t=>cf[t-1]),'var(--fg)',2,'6 5');
+    svg.innerHTML=F.s+F.clip(g);
+    $('#m1-stats').innerHTML=statHtml([['Казань до/после',sgn(naive,1)],['Казань против Самары после',sgn(cross,1)],['Оценка DiD',sgn(did,1)],['Настоящий эффект','+'+ef],['Наклон разницы до запуска',sgn(slope,2)+' в неделю']]);
+    let cls,msg;
+    if(Math.abs(td)>=1){cls='bad';msg=`<strong>Параллельные тренды нарушены.</strong> До запуска разница между городами росла на ${fmt(slope,1)} заказа в неделю, и DiD приписывает этот разъезд эффекту: оценка ${sgn(did,1)} при настоящем +${ef}. Проверка до запуска это показывает: наклон разницы заметно отличается от нуля. Здесь нужен другой контрольный город или синтетический контроль.`;}
+    else{cls='good';msg=`Сравнение «до и после» в Казани даёт ${sgn(naive,1)}: туда попали и общий тренд, и праздничный всплеск. Сравнение городов после запуска даёт ${sgn(cross,1)}: туда попала исходная разница между городами. <strong>DiD даёт ${sgn(did,1)}</strong>, близко к настоящему эффекту +${ef}. До запуска линии параллельны (наклон разницы ${sgn(slope,2)}), поэтому допущение выглядит правдоподобно.`;}
+    $('#m1-note').className='verdict '+cls;$('#m1-note').innerHTML=msg;
+  }
+  [E,S,T].forEach(el=>el.addEventListener('input',draw));draw();
+})();
+
+/* ---------- Модель 2: синтетический контроль ---------- */
+(function(){
+  const names=['Самара','Пермь','Воронеж','Уфа','Краснодар','Тюмень','Омск','Ижевск'];
+  const TT=30,L=20,ts=Array.from({length:TT},(_,i)=>i+1),r=rng(320);
+  const load=names.map(()=>[60+r()*100,10+r()*50,2+r()*13]);
+  const tw=[0.5,0,0.3,0,0,0.2,0,0];const tl=[0,1,2].map(k=>sum(load.map((l,i)=>tw[i]*l[k])));
+  const f1=t=>t/TT*30,f2=t=>Math.sin(2*Math.PI*t/10);
+  const base=l=>ts.map(t=>l[0]+l[1]*f1(t)/30*3+l[2]*f2(t));
+  const noiseD=names.map((_,i)=>normals(330+i,TT)),noiseT=normals(329,TT);
+  const E=$('#m2-e'),Nz=$('#m2-n');let mode=1;
+  function proj(v){const u=v.slice().sort((a,b)=>b-a);let cs=0,th=0;for(let i=0;i<u.length;i++){cs+=u[i];const t=(cs-1)/(i+1);if(u[i]-t>0)th=t;}return v.map(x=>Math.max(0,x-th));}
+  function fit(y,D){const k=D.length,sc=mean(y.slice(0,L))||1;const Y=y.slice(0,L).map(v=>v/sc),M=D.map(d=>d.slice(0,L).map(v=>v/sc));
+    let Lp=0;M.forEach(c=>c.forEach(v=>Lp+=v*v));const step=1/(2*Lp);let w=Array(k).fill(1/k),z=w.slice(),tk=1;
+    for(let it=0;it<3000;it++){const res=Y.map((v,t)=>sum(M.map((c,j)=>c[t]*z[j]))-v);const g=M.map(c=>2*sum(c.map((v,t)=>v*res[t])));
+      const wn=proj(z.map((v,j)=>v-step*g[j]));const tn=(1+Math.sqrt(1+4*tk*tk))/2;z=wn.map((v,j)=>v+(tk-1)/tn*(v-w[j]));w=wn;tk=tn;}
+    return w;}
+  const synth=(w,D)=>ts.map((_,t)=>sum(D.map((d,j)=>d[t]*w[j])));
+  const rmspe=(a,b,from,to)=>Math.sqrt(mean(a.slice(from,to).map((v,i)=>(v-b[from+i])**2)));
+  let cache=null;
+  function compute(){
+    const ef=+E.value,sg=+Nz.value;
+    const D=load.map((l,i)=>base(l).map((v,t)=>v+sg*noiseD[i][t]));
+    const y=base(tl).map((v,t)=>(v+sg*noiseT[t])*(t>=L?1+ef/100:1));
+    const wS=fit(y,D),sS=synth(wS,D),wA=Array(8).fill(1/8),sA=synth(wA,D);
+    const plac=D.map((d,j)=>{const others=D.filter((_,k)=>k!==j);const w=fit(d,others);const s=synth(w,others);return {gap:d.map((v,t)=>v-s[t]),ratio:rmspe(d,s,L,TT)/Math.max(1e-9,rmspe(d,s,0,L))};});
+    const ratioT=rmspe(y,sS,L,TT)/Math.max(1e-9,rmspe(y,sS,0,L));
+    const rank=1+plac.filter(p=>p.ratio>=ratioT).length;
+    cache={ef,D,y,wS,sS,wA,sA,plac,ratioT,p:rank/(plac.length+1)};
+  }
+  function draw(){
+    const c=cache;setV('m2-e-v','+'+c.ef+'%');setV('m2-n-v',fmt(+Nz.value,1));
+    const w=mode===0?c.wA:c.wS,s=mode===0?c.sA:c.sS;
+    let g='';
+    if(mode<2){const [y0,y1]=rangeOf([c.y,s]);const C={W:720,H:300,l:50,r:16,t:22,b:38,x0:1,x1:TT,y0,y1,xt:[1,5,10,15,20,25,30],yt:niceTicks(y0,y1,5),xl:'неделя',yl:'заказов в день'};
+      const F=frame(C);g=vline(F,L+0.5,C,'var(--fg)','5 4','запуск')+polyline(F,ts,s,'var(--a)',3,mode===0?'6 4':'')+polyline(F,ts,c.y,'var(--b)',3.5);
+      $('#m2-chart').innerHTML=F.s+F.clip(g)+`<text class="tl" x="${C.W-C.r}" y="${C.t+12}" text-anchor="end"><tspan style="fill:var(--b)">— Казань</tspan>   <tspan style="fill:var(--a)">— ${mode===0?'среднее по городам':'синтетическая Казань'}</tspan></text>`;}
+    else{const gT=c.y.map((v,t)=>v-c.sS[t]);const [y0,y1]=rangeOf([gT,...c.plac.map(p=>p.gap)]);const C={W:720,H:300,l:50,r:16,t:22,b:38,x0:1,x1:TT,y0,y1,xt:[1,5,10,15,20,25,30],yt:niceTicks(y0,y1,5),xl:'неделя',yl:'разница «город − его синтетическая копия»'};
+      const F=frame(C);g=vline(F,L+0.5,C,'var(--fg)','5 4','запуск')+`<line x1="${C.l}" x2="${C.W-C.r}" y1="${F.Y(0)}" y2="${F.Y(0)}" stroke="var(--fg)" stroke-width="1"/>`;
+      c.plac.forEach(p=>{g+=polyline(F,ts,p.gap,'var(--muted)',1.5).replace('<polyline','<polyline opacity=".55"');});g+=polyline(F,ts,gT,'var(--b)',3.5);
+      $('#m2-chart').innerHTML=F.s+F.clip(g)+`<text class="tl" x="${C.W-C.r}" y="${C.t+12}" text-anchor="end"><tspan style="fill:var(--b)">— Казань</tspan>   <tspan style="fill:var(--muted)">— плацебо-города</tspan></text>`;}
+    const Wd=720,Lb=130;let h=`<text class="tl" x="0" y="14">Веса городов в контроле</text>`;names.forEach((n,i)=>{const y=24+i*21;h+=`<text class="t" x="${Lb-8}" y="${y+12}" text-anchor="end">${n}</text><rect x="${Lb}" y="${y+2}" width="${(w[i]*(Wd-Lb-60)).toFixed(1)}" height="14" fill="var(--a)"/><text class="t" x="${(Lb+w[i]*(Wd-Lb-60)+6).toFixed(1)}" y="${y+13}">${fmt(w[i],2)}</text>`;});
+    $('#m2-w').innerHTML=h;
+    const preErr=rmspe(c.y,s,0,L),postGap=mean(c.y.slice(L).map((v,t)=>v-s[L+t])),est=postGap/mean(s.slice(L))*100;
+    $('#m2-stats').innerHTML=statHtml([['Ошибка подгонки до запуска',fmt(preErr,1)],['Оценка эффекта',sgn(est,1)+'%'],['Настоящий эффект','+'+c.ef+'%'],...(mode===2?[['p-value по плацебо',fmt(c.p,2)]]:[])]);
+    let cls,msg;
+    if(mode===0){cls='warn';msg=`Простое среднее по восьми городам плохо повторяет Казань до запуска (ошибка ${fmt(preErr,1)}): у Казани другой уровень и тренд. Оценка эффекта ${sgn(est,1)}% при настоящих +${c.ef}%. Переключись на синтетический контроль.`;}
+    else if(mode===1){cls='good';msg=`Подобранная смесь городов почти точно повторяет Казань до запуска (ошибка ${fmt(preErr,1)}). В смеси в основном ${names.map((n,i)=>[n,c.wS[i]]).filter(x=>x[1]>0.08).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).join(', ')}. После запуска Казань уходит вверх, оценка эффекта ${sgn(est,1)}% при настоящих +${c.ef}%.`;}
+    else{cls=c.p<=0.12?'good':'warn';msg=`Серые линии: мы по очереди «запускали» функцию в каждом из восьми городов, где её на самом деле не было. Казань выделяется, если её линия после запуска уходит дальше всех плацебо. Здесь Казань ${c.p<=0.12?'<strong>сильнее всех</strong>':'не выделяется'}: p ≈ ${fmt(c.p,2)} (минимально возможное при восьми контрольных городах — 1/9 ≈ 0,11). Уменьши эффект или увеличь шум, и Казань затеряется среди плацебо.`;}
+    $('#m2-note').className='verdict '+cls;$('#m2-note').innerHTML=msg;
+  }
+  segInit($('#m2-seg'),['Среднее по городам','Синтетический контроль','Плацебо-тесты'],i=>{mode=i;draw();},1);
+  [E,Nz].forEach(el=>el.addEventListener('input',()=>{compute();draw();}));compute();draw();
+})();
+
+/* ---------- Модель 3: Causal Impact ---------- */
+(function(){
+  const TT=60,L=40,ts=Array.from({length:TT},(_,i)=>i+1),ex=normals(341,TT),ey=normals(342,TT),rw=[];let acc=0;normals(343,TT).forEach(v=>{acc+=v;rw.push(acc);});
+  const E=$('#m3-e'),Cc=$('#m3-c'),N=$('#m3-n');
+  function draw(){
+    const ef=+E.value,c=+Cc.value,sg=+N.value;setV('m3-e-v','+'+ef+'%');setV('m3-c-v',fmt(c,2));setV('m3-n-v',fmt(sg,1));
+    const x=ts.map((t,i)=>100+0.5*t+10*Math.sin(2*Math.PI*t/13)+3*ex[i]);
+    const y=ts.map((t,i)=>(30+0.8*(c*x[i]+(1-c)*(100+0.5*t+4*rw[i]))+sg*ey[i])*(t>L?1+ef/100:1));
+    const f=ols(x.slice(0,L).map(v=>[1,v]),y.slice(0,L));const s2=f.s2;
+    const yh=x.map(v=>f.beta[0]+f.beta[1]*v);const band=x.map(v=>{const h=f.Ai[0][0]+2*f.Ai[0][1]*v+f.Ai[1][1]*v*v;return 1.96*Math.sqrt(s2*(1+h));});
+    const pt=y.map((v,i)=>v-yh[i]);const cum=[];let cs=0;ts.forEach((t,i)=>{if(t>L)cs+=pt[i];cum.push(t>L?cs:0);});
+    const cumB=ts.map(t=>t>L?1.96*Math.sqrt(s2*(t-L)):0);
+    const [y0,y1]=rangeOf([y,yh.map((v,i)=>v+band[i]),yh.map((v,i)=>v-band[i])]);
+    const A={W:720,H:240,l:50,r:16,t:22,b:30,x0:1,x1:TT,y0,y1,xt:[],yt:niceTicks(y0,y1,4),yl:'заказов в день'};
+    const F=frame(A);const post=ts.filter(t=>t>L);
+    const bandPoly=(G,lo,hi,col)=>`<polygon points="${post.map(t=>G.X(t).toFixed(1)+','+G.Y(hi[t-1]).toFixed(1)).join(' ')} ${post.slice().reverse().map(t=>G.X(t).toFixed(1)+','+G.Y(lo[t-1]).toFixed(1)).join(' ')}" fill="${col}" fill-opacity=".25"/>`;
+    let g=bandPoly(F,yh.map((v,i)=>v-band[i]),yh.map((v,i)=>v+band[i]),'var(--a)')+vline(F,L+0.5,A,'var(--fg)','5 4','запуск кампании')+polyline(F,ts,yh,'var(--a)',2.5,'6 4')+polyline(F,ts,y,'var(--b)',3);
+    $('#m3-a').innerHTML=F.s+F.clip(g)+`<text class="tl" x="${A.W-A.r}" y="${A.t+12}" text-anchor="end"><tspan style="fill:var(--b)">— факт</tspan>   <tspan style="fill:var(--a)">- - прогноз без кампании</tspan></text>`;
+    const panel=(id,vals,lo,hi,lab)=>{const [a0,a1]=rangeOf([vals,lo,hi,[0]]);const B={W:720,H:170,l:50,r:16,t:22,b:30,x0:1,x1:TT,y0:a0,y1:a1,xt:[1,10,20,30,40,50,60],yt:niceTicks(a0,a1,3),yl:lab};const G=frame(B);
+      $(id).innerHTML=G.s+G.clip(bandPoly(G,lo,hi,'var(--b)')+`<line x1="${B.l}" x2="${B.W-B.r}" y1="${G.Y(0)}" y2="${G.Y(0)}" stroke="var(--fg)"/>`+vline(G,L+0.5,B,'var(--fg)','5 4')+polyline(G,ts,vals,'var(--b)',2.5));};
+    panel('#m3-b',pt,pt.map((v,i)=>ts[i]>L?v-band[i]:v),pt.map((v,i)=>ts[i]>L?v+band[i]:v),'эффект по неделям');
+    panel('#m3-cum',cum,cum.map((v,i)=>v-cumB[i]),cum.map((v,i)=>v+cumB[i]),'накопленный эффект');
+    const totalH=sum(yh.slice(L)),rel=cs/totalH*100,relLo=(cs-cumB[TT-1])/totalH*100,relHi=(cs+cumB[TT-1])/totalH*100,z=cs/(cumB[TT-1]/1.96),p=pNorm(z);
+    const preErr=Math.sqrt(s2);
+    $('#m3-stats').innerHTML=statHtml([['Относительный эффект',sgn(rel,1)+'%'],['95% интервал','['+fmt(relLo,1)+'; '+fmt(relHi,1)+']%'],['Настоящий','+'+ef+'%'],['p-value',fmtP(p)],['Ошибка модели до запуска',fmt(preErr,1)]]);
+    const sig2=relLo>0;
+    $('#m3-note').className='verdict '+(sig2?'good':'warn');
+    $('#m3-note').innerHTML=(sig2?`Факт после запуска стабильно выше прогноза, и накопленный эффект уходит от нуля. Оценка <strong>${sgn(rel,1)}%</strong>, интервал не включает ноль.`:`Интервал включает ноль: эффект не отличим от шума прогноза.`)+` `+(c<0.6?'Контрольный ряд плохо объясняет метрику, поэтому полоса прогноза широкая. Ищи более похожие контрольные ряды: от них зависит точность метода.':'Чем точнее контрольный ряд объясняет метрику до запуска, тем уже полоса и тем меньший эффект можно заметить.')+((ef<relLo||ef>relHi)?` <strong>Но настоящий эффект (+${ef}%) лежит вне интервала.</strong> У метрики есть собственный дрейф, которого нет в контрольном ряде, и после запуска модель приписывает его кампании. Это главный риск метода: интервал честен только при условии, что связь рядов не меняется.`:'');
+  }
+  [E,Cc,N].forEach(el=>el.addEventListener('input',draw));draw();
+})();
+
+/* ---------- Модель 4: RDD ---------- */
+(function(){
+  const n=1200,ux=uniforms(401,n),ue=normals(402,n),um=uniforms(403,n),um2=uniforms(404,n),cut=10000;
+  const E=$('#m4-e'),H=$('#m4-h'),M=$('#m4-man');
+  function draw(){
+    const ef=+E.value,h=+H.value,man=M.checked;setV('m4-e-v','+'+fmtInt(ef)+' ₽');setV('m4-h-v','±'+fmtInt(h)+' ₽');
+    const pts=[];for(let i=0;i<n;i++){let x=4000+ux[i]*12000,bias=0;if(man&&x>=8800&&x<cut&&um[i]<0.55){x=cut+um2[i]*450;bias=-1200;}
+      const y=3000+0.5*(x-cut)+0.00003*(x-cut)**2+(x>=cut?ef:0)+bias+900*ue[i];pts.push([x,y]);}
+    const L=pts.filter(p=>p[0]<cut&&p[0]>=cut-h),R=pts.filter(p=>p[0]>=cut&&p[0]<cut+h);
+    const fL=ols(L.map(p=>[1,p[0]-cut]),L.map(p=>p[1])),fR=ols(R.map(p=>[1,p[0]-cut]),R.map(p=>p[1]));
+    const est=fR.beta[0]-fL.beta[0],se=Math.sqrt(fR.se[0]**2+fL.se[0]**2);
+    const ys=pts.map(p=>p[1]);const [y0,y1]=rangeOf([ys],0.02);
+    const C={W:720,H:300,l:60,r:32,t:22,b:38,x0:4000,x1:16000,y0,y1,xt:[4000,6000,8000,10000,12000,14000,16000],yt:niceTicks(y0,y1,5),fx:v=>fmtInt(v),fy:v=>fmtInt(v),xl:'траты в этом квартале, ₽',yl:'траты в следующем квартале, ₽'};
+    const F=frame(C);let g=`<rect x="${F.X(cut-h)}" y="${C.t}" width="${F.X(cut+h)-F.X(cut-h)}" height="${C.H-C.b-C.t}" fill="var(--gold-soft)"/>`;
+    pts.forEach(p=>{g+=`<circle cx="${F.X(p[0]).toFixed(1)}" cy="${F.Y(p[1]).toFixed(1)}" r="1.8" fill="${p[0]>=cut?'var(--b)':'var(--a)'}" opacity=".55"/>`;});
+    g+=lineSeg(F,cut-h,cut,x=>fL.beta[0]+fL.beta[1]*(x-cut),'var(--fg)',3)+lineSeg(F,cut,cut+h,x=>fR.beta[0]+fR.beta[1]*(x-cut),'var(--fg)',3);
+    g+=vline(F,cut,C,'var(--bad)','5 4','порог 10 000 ₽');
+    g+=`<line x1="${F.X(cut)}" x2="${F.X(cut)}" y1="${F.Y(fL.beta[0])}" y2="${F.Y(fR.beta[0])}" stroke="var(--bad)" stroke-width="5"/>`;
+    $('#m4-chart').innerHTML=F.s+F.clip(g);
+    const bins=48,cnt=Array(bins).fill(0);pts.forEach(p=>{const b=Math.min(bins-1,Math.floor((p[0]-4000)/12000*bins));cnt[b]++;});
+    const Hc={W:720,H:150,l:60,r:32,t:16,b:30,x0:4000,x1:16000,y0:0,y1:Math.max(...cnt)*1.1,xt:[4000,8000,10000,12000,16000],yt:[],fx:v=>fmtInt(v),yl:'клиентов'};
+    const G=frame(Hc);let hb='';cnt.forEach((v,b)=>{const xa=4000+b*250;hb+=`<rect x="${G.X(xa).toFixed(1)}" y="${G.Y(v).toFixed(1)}" width="${(G.X(xa+250)-G.X(xa)-1).toFixed(1)}" height="${(G.Y(0)-G.Y(v)).toFixed(1)}" fill="${xa>=cut?'var(--b)':'var(--a)'}" opacity=".8"/>`;});
+    $('#m4-hist').innerHTML=G.s+hb+vline(G,cut,Hc,'var(--bad)','5 4');
+    $('#m4-stats').innerHTML=statHtml([['Оценка скачка','+'+fmtInt(est)+' ₽'],['95% интервал','['+fmtInt(est-1.96*se)+'; '+fmtInt(est+1.96*se)+'] ₽'],['Настоящий эффект','+'+fmtInt(ef)+' ₽'],['Клиентов в окне',L.length+R.length]]);
+    let cls,msg;
+    if(man){cls='bad';msg=`<strong>У порога «горб» в распределении клиентов</strong> (нижний график): часть клиентов специально добрала траты до 10 000 ₽. Они отличаются от остальных, поэтому сравнение у порога уже не похоже на случайное, и оценка ${fmtInt(est)} ₽ смещена (настоящий эффект ${fmtInt(ef)} ₽). Это ловят тестом плотности Маккрари.`;}
+    else{cls='good';msg=`Скачок на пороге ${fmtInt(est)} ₽ (настоящий ${fmtInt(ef)} ₽), интервал ±${fmtInt(1.96*se)} ₽. `+(h<1200?'Окно узкое: смещения почти нет, но клиентов мало и интервал широкий.':h>4500?'Окно широкое: интервал узкий, но прямая хуже описывает изогнутую зависимость, и появляется смещение.':'Ширина окна — компромисс между смещением и шумом. На практике её подбирают автоматически и показывают результат для нескольких окон.');}
+    $('#m4-note').className='verdict '+cls;$('#m4-note').innerHTML=msg;
+  }
+  [E,H].forEach(el=>el.addEventListener('input',draw));M.addEventListener('change',draw);draw();
+})();
+
+/* ---------- Модель 5: switchback ---------- */
+(function(){
+  const I=$('#m5-i'),Ls=$('#m5-l'),Cc=$('#m5-c'),D=$('#m5-d'),B=$('#m5-burn');const ug=uniforms(501,400);
+  function draw(){
+    const s=+I.value,len=+Ls.value,car=+Cc.value,days=+D.value,burn=B.checked;setV('m5-i-v',fmt(s,1));setV('m5-l-v',len);setV('m5-c-v',car);setV('m5-d-v',days);
+    const trueE=-2,user=trueE-2*s,userSE=0.08,R=4,f=Math.min(1,car/len);
+    const nSlots=R*days*Math.floor(960/len),eff=burn?nSlots*(1-f):nSlots;
+    const sw=burn?trueE:trueE*(1-0.25*f),swSE=2*3/Math.sqrt(Math.max(1,eff));
+    const per=Math.floor(960/len),W=720,Lb=80;let g=`<text class="tl" x="0" y="14">Расписание на один день (16 часов работы), цвет — алгоритм в слоте</text>`;
+    for(let r=0;r<R;r++){const y=26+r*28;g+=`<text class="t" x="${Lb-8}" y="${y+16}" text-anchor="end">регион ${r+1}</text>`;
+      for(let k=0;k<per;k++){const x=Lb+k*(W-Lb)/per,w=(W-Lb)/per-1;const on=ug[(r*53+k)%400]<0.5;g+=`<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="22" fill="${on?'var(--b)':'var(--a)'}"/>`;
+        if(burn&&car>0)g+=`<rect x="${x.toFixed(1)}" y="${y}" width="${(w*f).toFixed(1)}" height="22" fill="var(--panel)" fill-opacity=".65"/>`;}}
+    g+=`<text class="t" x="${Lb}" y="146"><tspan style="fill:var(--b)">■ новый алгоритм</tspan>   <tspan style="fill:var(--a)">■ старый</tspan>${burn?'   ▒ отброшенное начало слота':''}</text>`;
+    $('#m5-grid').innerHTML=g;
+    const rows=[['Эффект при раскатке на всех',trueE,0,'var(--good)'],['A/B по заказам',user,userSE,'var(--bad)'],['Switchback',sw,swSE,'var(--b)']];
+    const C={W:720,H:210,l:210,r:20,t:14,b:38,x0:-7,x1:1,y0:0,y1:3,xt:[-7,-6,-5,-4,-3,-2,-1,0,1],yt:[],xl:'изменение времени доставки, мин'};
+    const F=frame(C);let h=vline(F,0,C,'var(--fg)');
+    rows.forEach(([nm,v,se,col],i)=>{const y=F.Y(2.5-i);h+=`<text class="tl" x="${C.l-10}" y="${y+4}" text-anchor="end">${nm}</text>`;if(se>0)h+=`<line x1="${F.X(clamp(v-1.96*se,-7,1))}" x2="${F.X(clamp(v+1.96*se,-7,1))}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="6"/>`;h+=`<circle cx="${F.X(clamp(v,-7,1))}" cy="${y}" r="7" fill="${col}" stroke="var(--panel)" stroke-width="2"/>`;});
+    $('#m5-chart').innerHTML=F.s+h;
+    $('#m5-stats').innerHTML=statHtml([['A/B по заказам',sgn(user,2)+' мин'],['Switchback',sgn(sw,2)+' ± '+fmt(1.96*swSE,2)],['Слотов в тесте',fmtInt(nSlots)],['Смещение switchback',sgn(sw-trueE,2)+' мин']]);
+    let msg=`A/B по заказам показывает ${sgn(user,1)} мин, но при раскатке на всех будет ${sgn(trueE,1)}: тестовая группа выигрывала за счёт курьеров контрольной. `;
+    if(!burn&&f>0.25)msg+=`Switchback без этой ошибки, но слоты короткие относительно перетекания (${car} из ${len} мин), поэтому эффект недооценён на ${fmt(Math.abs(sw-trueE),2)} мин. Удлини слоты или отбрасывай их начало.`;
+    else if(swSE*1.96>1)msg+=`Switchback несмещён, но слотов мало (${nSlots}), и интервал широкий (±${fmt(1.96*swSE,1)} мин). Добавь дней или регионов.`;
+    else msg+=`Switchback даёт ${sgn(sw,2)} ± ${fmt(1.96*swSE,2)} мин: честная оценка при разумной точности. Длину слота выбирают так, чтобы она была заметно больше времени перетекания (обычно время доставки одного заказа), но слотов оставалось достаточно.`;
+    $('#m5-note').className='verdict '+(s>0.3?'warn':'');$('#m5-note').innerHTML=msg;
+  }
+  [I,Ls,Cc,D].forEach(el=>el.addEventListener('input',draw));B.addEventListener('change',draw);draw();
+})();
+
+/* ---------- Модель 6: CUPED ---------- */
+(function(){
+  const R=$('#m6-r'),N=$('#m6-n'),E=$('#m6-e');let seed=601;
+  function draw(){
+    const rho=+R.value,n=+N.value,ef=+E.value;setV('m6-r-v',fmt(rho,2));setV('m6-n-v',fmtInt(n));setV('m6-e-v',fmt(ef,2));
+    const r=rng(seed),S=2000,s=Math.sqrt(1-rho*rho),k=1/Math.sqrt(n),plain=[],cup=[];
+    for(let i=0;i<S;i++){const xa=nrm(r)*k,xb=nrm(r)*k,ea=nrm(r)*k,eb=nrm(r)*k;plain.push(ef+rho*(xb-xa)+s*(eb-ea));cup.push(ef+s*(eb-ea));}
+    const seP=Math.sqrt(2/n),seC=s*seP,powP=plain.filter(v=>Math.abs(v/seP)>1.96).length/S,powC=cup.filter(v=>Math.abs(v/seC)>1.96).length/S;
+    const lo=Math.min(...plain,...cup),hi=Math.max(...plain,...cup),bins=50,w=(hi-lo)/bins;const hist=a=>{const c=Array(bins).fill(0);a.forEach(v=>{c[Math.min(bins-1,Math.floor((v-lo)/w))]++;});return c;};
+    const hp=hist(plain),hc=hist(cup),ym=Math.max(...hp,...hc)*1.1;
+    const C={W:720,H:260,l:20,r:20,t:16,b:38,x0:lo,x1:hi,y0:0,y1:ym,xt:niceTicks(lo,hi,6),yt:[],xl:'оценка эффекта в одном тесте'};
+    const F=frame(C);const area=(c,col)=>{let p=`${F.X(lo)},${F.Y(0)}`;c.forEach((v,b)=>{p+=` ${F.X(lo+b*w).toFixed(1)},${F.Y(v).toFixed(1)} ${F.X(lo+(b+1)*w).toFixed(1)},${F.Y(v).toFixed(1)}`;});p+=` ${F.X(hi)},${F.Y(0)}`;return `<polygon points="${p}" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="1.5"/>`;};
+    let g=area(hp,'var(--a)')+area(hc,'var(--b)')+vline(F,0,C,'var(--fg)','')+vline(F,ef,C,'var(--good)','5 4','настоящий эффект');
+    $('#m6-chart').innerHTML=F.s+F.clip(g);
+    $('#m6-stats').innerHTML=statHtml([['Ошибка обычной оценки',fmt(seP,4)],['Ошибка CUPED',fmt(seC,4)],['Мощность обычного теста',pct(powP,0)],['Мощность с CUPED',pct(powC,0)],['Та же точность при выборке меньше на',pct(rho*rho,0)]]);
+    $('#m6-note').className='verdict '+(powC-powP>0.15?'good':'');
+    $('#m6-note').innerHTML=`Каждая из 2 000 оценок — отдельный тест. CUPED даёт ту же середину (эффект не меняется), но распределение уже: ошибка меньше в ${fmt(1/s,2)} раза. Поэтому тест чаще замечает настоящий эффект: мощность ${pct(powP,0)} → <strong>${pct(powC,0)}</strong>. `+(rho<0.3?'При слабой корреляции с прошлым поведением выигрыш небольшой: CUPED хорошо работает для метрик, которые устойчивы во времени (заказы, траты, активность), и плохо для новых пользователей, у которых нет истории.':'Это равносильно увеличению выборки в '+fmt(1/(1-rho*rho),1)+' раза.');
+  }
+  [R,N,E].forEach(el=>el.addEventListener('input',draw));$('#m6-run').addEventListener('click',()=>{seed+=11;draw();});draw();
+})();
+
+/* ---------- Модель 7: дельта-метод ---------- */
+(function(){
+  const Hh=$('#m7-h'),N=$('#m7-n');let seed=701,res=null;
+  function sim(){
+    const h=+Hh.value,n=+N.value,r=rng(seed),S=300;let fpN=0,fpD=0;
+    for(let s=0;s<S;s++){const g=[0,1].map(()=>{const c=[],v=[];for(let i=0;i<n;i++){const views=Math.max(1,Math.round(Math.exp(2+0.9*nrm(r))));const p=clamp(0.1*Math.exp(h*nrm(r)-h*h/2),0.001,0.9);
+        const m=views*p,sd=Math.sqrt(views*p*(1-p));const cl=views>30?Math.round(clamp(m+sd*nrm(r),0,views)):(()=>{let k=0;for(let j=0;j<views;j++)if(r()<p)k++;return k;})();c.push(cl);v.push(views);}return {c,v};});
+      const st=g.map(({c,v})=>{const mc=mean(c),mv=mean(v),R=mc/mv;let vc=0,vv=0,cv=0;for(let i=0;i<n;i++){vc+=(c[i]-mc)**2;vv+=(v[i]-mv)**2;cv+=(c[i]-mc)*(v[i]-mv);}vc/=n-1;vv/=n-1;cv/=n-1;
+        return {R,V:sum(v),C:sum(c),dv:(vc/mv**2-2*mc*cv/mv**3+mc*mc*vv/mv**4)/n};});
+      const pp=(st[0].C+st[1].C)/(st[0].V+st[1].V),zN=(st[1].R-st[0].R)/Math.sqrt(pp*(1-pp)*(1/st[0].V+1/st[1].V)),zD=(st[1].R-st[0].R)/Math.sqrt(st[0].dv+st[1].dv);
+      if(Math.abs(zN)>1.96)fpN++;if(Math.abs(zD)>1.96)fpD++;}
+    res={fpN:fpN/S,fpD:fpD/S,h};
+  }
+  function draw(){
+    setV('m7-h-v',fmt(+Hh.value,1));setV('m7-n-v',fmtInt(+N.value));
+    const rows=[['Наивная формула (показы независимы)',res.fpN,'var(--bad)'],['Дельта-метод (по пользователям)',res.fpD,'var(--good)']];
+    const C={W:720,H:170,l:280,r:30,t:14,b:38,x0:0,x1:Math.max(0.3,res.fpN*1.15),y0:0,y1:2,xt:niceTicks(0,Math.max(0.3,res.fpN*1.15),5),yt:[],fx:v=>Math.round(v*100)+'%',xl:'доля «значимых» A/A-тестов'};
+    const F=frame(C);let g=vline(F,0.05,C,'var(--fg)','5 4','5% — как должно быть');
+    rows.forEach(([nm,v,col],i)=>{const y=F.Y(1.5-i);g+=`<text class="tl" x="${C.l-10}" y="${y+4}" text-anchor="end">${nm}</text><rect x="${F.X(0)}" y="${y-12}" width="${(F.X(v)-F.X(0)).toFixed(1)}" height="24" fill="${col}"/><text class="t" x="${(F.X(v)+6).toFixed(1)}" y="${y+4}">${pct(v,1)}</text>`;});
+    $('#m7-chart').innerHTML=F.s+g;
+    $('#m7-stats').innerHTML=statHtml([['Ложных побед, наивно',pct(res.fpN,1)],['Ложных побед, дельта-метод',pct(res.fpD,1)]]);
+    $('#m7-note').className='verdict '+(res.fpN>0.1?'bad':'');
+    $('#m7-note').innerHTML=res.fpN>0.1?`В A/A-тесте разницы нет, но наивная формула объявляет победу в <strong>${pct(res.fpN,0)}</strong> случаев вместо 5%. Причина: у активных пользователей сотни показов, и их CTR сильно отличается от других. Дельта-метод учитывает, что единица — пользователь, и держит ошибку около 5%.`:`Когда пользователи почти одинаковые, наивная формула ошибается не так сильно. Подними неоднородность пользователей и перезапусти: разрыв вырастет.`;
+  }
+  $('#m7-run').addEventListener('click',()=>{seed+=13;sim();draw();});[Hh,N].forEach(el=>el.addEventListener('change',()=>{sim();draw();}));
+  [Hh,N].forEach(el=>el.addEventListener('input',()=>{setV('m7-h-v',fmt(+Hh.value,1));setV('m7-n-v',fmtInt(+N.value));}));
+  sim();draw();
+})();
+
+/* ---------- Модель 8: бандиты ---------- */
+(function(){
+  const Bb=$('#m8-b'),N=$('#m8-n');let seed=801;
+  function run(){
+    const best=+Bb.value,n=+N.value,p=[0.04,0.048,best];setV('m8-b-v',pct(best,1));setV('m8-n-v',fmtInt(n));
+    const r=rng(seed);const sA=[0,0,0],nA=[0,0,0],sT=[0,0,0],nT=[0,0,0];const bins=30,alloc=Array.from({length:bins},()=>[0,0,0]);
+    for(let i=0;i<n;i++){const a=i%3;nA[a]++;if(r()<p[a])sA[a]++;
+      let bk=0,bv=-1;for(let k=0;k<3;k++){const v=betaS(1+sT[k],1+nT[k]-sT[k],r);if(v>bv){bv=v;bk=k;}}nT[bk]++;if(r()<p[bk])sT[bk]++;alloc[Math.min(bins-1,Math.floor(i/n*bins))][bk]++;}
+    const totA=sum(sA),totT=sum(sT),oracle=n*best;
+    const pa=sA.map((s,k)=>s/nA[k]);const pool=(sA[2]+sA[1])/(nA[2]+nA[1]),z=(pa[2]-pa[1])/Math.sqrt(pool*(1-pool)*(1/nA[2]+1/nA[1])),pv=pNorm(z);
+    let win=0;const r2=rng(seed+1);for(let m=0;m<2000;m++){const d=[0,1,2].map(k=>betaS(1+sT[k],1+nT[k]-sT[k],r2));if(d[2]>d[0]&&d[2]>d[1])win++;}
+    const C={W:720,H:240,l:50,r:32,t:16,b:38,x0:0,x1:n,y0:0,y1:1,xt:niceTicks(0,n,5),yt:[0,0.25,0.5,0.75,1],fx:v=>fmtInt(v),fy:v=>Math.round(v*100)+'%',xl:'посетители по ходу акции',yl:'доля трафика у бандита'};
+    const F=frame(C);const xs=alloc.map((_,b)=>(b+0.5)/bins*n);const sh=alloc.map(a=>{const t=sum(a)||1;return a.map(v=>v/t);});
+    const cols=['var(--muted)','var(--a)','var(--b)'];let g='';let lower=xs.map(()=>0);
+    for(let k=0;k<3;k++){const upper=lower.map((v,b)=>v+sh[b][k]);g+=`<polygon points="${xs.map((x,b)=>F.X(x).toFixed(1)+','+F.Y(upper[b]).toFixed(1)).join(' ')} ${xs.slice().reverse().map((x,j)=>{const b=xs.length-1-j;return F.X(x).toFixed(1)+','+F.Y(lower[b]).toFixed(1);}).join(' ')}" fill="${cols[k]}" fill-opacity=".85"/>`;lower=upper;}
+    g+=`<line x1="${C.l}" x2="${C.W-C.r}" y1="${F.Y(2/3)}" y2="${F.Y(2/3)}" stroke="var(--fg)" stroke-dasharray="5 4"/><line x1="${C.l}" x2="${C.W-C.r}" y1="${F.Y(1/3)}" y2="${F.Y(1/3)}" stroke="var(--fg)" stroke-dasharray="5 4"/>`;
+    $('#m8-chart').innerHTML=F.s+F.clip(g)+`<text class="t" x="${C.W-C.r-4}" y="${F.Y(1/3)-5}" text-anchor="end">пунктир — равное деление в A/B</text>`;
+    $('#m8-stats').innerHTML=statHtml([['Покупок в A/B',fmtInt(totA)],['Покупок у бандита',fmtInt(totT)],['Если сразу знать лучший',fmtInt(oracle)],['Бандит отдал лучшему',pct(nT[2]/n,0)+' трафика'],['A/B: лучший против второго, p',fmtP(pv)],['Бандит: P(лучший = 3)',pct(win/2000,0)]]);
+    $('#m8-note').className='verdict '+(totT>totA?'good':'');
+    $('#m8-note').innerHTML=`Бандит быстро понял, какие баннеры хуже, и перевёл на лучший ${pct(nT[2]/n,0)} трафика. За акцию он собрал на <strong>${fmtInt(totT-totA)}</strong> покупок больше, чем A/B-тест. Обратная сторона: по слабым вариантам у него мало данных, а A/B даёт честное сравнение с p-value ${fmtP(pv)} для лучшего против второго. Поэтому бандит для заработка во время теста, а A/B для точного знания.`;
+  }
+  [Bb,N].forEach(el=>el.addEventListener('change',run));[Bb,N].forEach(el=>el.addEventListener('input',()=>{setV('m8-b-v',pct(+Bb.value,1));setV('m8-n-v',fmtInt(+N.value));}));
+  $('#m8-run').addEventListener('click',()=>{seed+=17;run();});run();
+})();
+
+/* ---------- Модель 9: навигатор ---------- */
+(function(){
+  const M={
+    ab:['Классический A/B-тест','Случайное деление пользователей, группы не влияют друг на друга','Проверь SRM, заранее зафиксируй метрику и размер выборки'],
+    cuped:['A/B-тест с CUPED или стратификацией','Ковариата измерена до теста и не зависит от воздействия','Сравни дисперсию с поправкой и без, оцени выигрыш в выборке'],
+    bandit:['Многорукий бандит (Thompson sampling)','Эффект быстро проявляется, решение недолгосрочное','Оставь небольшую равномерную долю трафика для честной оценки'],
+    switch:['Switchback-тест или кластерная рандомизация','Внутри слота или кластера все в одних условиях, перетекание между слотами мало','Выбери длину слота больше времени перетекания, считай ошибку по слотам'],
+    geo:['Гео-эксперимент (кластерная рандомизация регионов)','Регионы не влияют друг на друга, их достаточно много','Анализируй через DiD или синтетический контроль, проверь баланс регионов'],
+    rdd:['Разрывный дизайн (RDD)','Около порога клиенты сравнимы и не могут точно управлять своим значением','Тест плотности Маккрари, проверка ковариат на пороге, несколько ширин окна'],
+    sc:['Синтетический контроль или Causal Impact','Смесь контрольных рядов хорошо повторяет метрику до запуска, а запуск их не затронул','Качество подгонки до запуска и плацебо-тесты'],
+    did:['Разность разностей (DiD) и event study','Параллельные тренды: без запуска группы менялись бы одинаково','График до запуска, эффекты по неделям до запуска около нуля'],
+    its:['Анализ прерванного временного ряда (до/после с прогнозом)','Ничто другое не изменилось одновременно с запуском','Самый слабый вариант: ищи контрольные ряды, сравни с сезонностью прошлых лет'],
+    psm:['DiD по пользователям или propensity score matching','Все важные различия между группами измерены','Баланс признаков после подбора пар; результат может быть смещён скрытыми факторами']
+  };
+  const ids=['q1','q2','q3','q4','q5','q6'],el={};ids.forEach(k=>el[k]=$('#'+k));
+  function pick(v){
+    if(v.q4==='yes')return ['rdd','did'];
+    if(v.q1==='users'){if(v.q2==='yes')return ['switch','geo'];if(v.q6==='earn')return ['bandit','ab'];if(v.q6==='noise')return ['cuped','ab'];return ['ab','cuped'];}
+    if(v.q1==='clusters'){return v.q2==='yes'?['switch','geo']:['geo','switch'];}
+    if(v.q3==='one')return v.q5==='yes'?['sc','did']:['its','sc'];
+    if(v.q3==='few')return v.q5==='yes'?['did','sc']:['did','its'];
+    return ['psm','did'];
+  }
+  function draw(){const v={};ids.forEach(k=>v[k]=el[k].value);const [a,b]=pick(v);const A=M[a],B=M[b];
+    $('#m9-out').innerHTML=`<div class="cards" style="margin:8px 0 0"><div class="card" style="border-color:var(--gold)"><h4>Основной метод: ${A[0]}</h4><p style="margin:0 0 6px"><b>Допущение:</b> ${A[1]}.</p><p style="margin:0"><b>Как проверить:</b> ${A[2]}.</p></div><div class="card"><h4>Запасной вариант: ${B[0]}</h4><p style="margin:0 0 6px"><b>Допущение:</b> ${B[1]}.</p><p style="margin:0"><b>Как проверить:</b> ${B[2]}.</p></div></div>`;}
+  ids.forEach(k=>el[k].addEventListener('change',draw));draw();
+})();
+
+/* ---------- Вопросы ---------- */
+(function(){
+  const Q=[
+    ['Как оценить эффект, если A/B-тест провести нельзя?','Сначала понять почему: нет рандомизации, есть интерференция или назначение по правилу. Дальше выбрать квази-эксперимент: DiD при наличии похожей контрольной группы, синтетический контроль или Causal Impact при одной затронутой единице, RDD при пороговом назначении. Обязательно назвать допущение метода и показать, как его проверяли.','If we can\'t run an A/B test, I choose a quasi-experimental method based on the setup, and I always state and test its key assumption.'],
+    ['Что такое DiD и какое у него главное допущение?','Сравниваем изменение метрики в затронутой группе с изменением в контрольной за то же время. Допущение — параллельные тренды: без воздействия обе группы менялись бы одинаково.','Difference-in-differences compares the change in the treated group with the change in the control group. The key assumption is parallel trends.'],
+    ['Как проверить параллельные тренды?','Посмотреть на динамику до запуска: разница между группами должна быть стабильной. Формально — event study: оценки эффекта для недель до запуска должны быть около нуля. Плюс плацебо: «запустить» в ложную дату и убедиться, что эффекта нет.','I plot both groups before the launch and run an event study: the pre-treatment coefficients should be close to zero.'],
+    ['Чем синтетический контроль лучше простого DiD?','Не нужно искать один идеально похожий город: контроль строится как взвешенная смесь нескольких, подобранная по периоду до запуска. Подходит, когда затронута одна единица. Значимость проверяют плацебо-тестами.','Synthetic control builds a weighted combination of control units that matches the treated unit before the intervention, which is useful when only one unit is treated.'],
+    ['Как работает Causal Impact и когда ошибается?','По периоду до запуска строит модель метрики на основе контрольных рядов и прогнозирует, что было бы без изменения. Ошибается, если контрольные ряды тоже затронуты, связь между рядами меняется, или период до запуска короткий.','Causal Impact predicts the counterfactual from control time series and compares it with the actual data after the launch.'],
+    ['Что такое интерференция (нарушение SUTVA)? Пример и решение.','Воздействие на одного пользователя влияет на других. Пример: новый алгоритм курьеров в A/B забирает ресурсы у контроля, и оценка завышена. Решения: switchback по времени, кластерная рандомизация по регионам.','Interference means that treating one user affects other users, for example through a shared pool of couriers. Switchback or cluster randomisation helps.'],
+    ['Как выбрать длину слота в switchback?','Слот должен быть заметно длиннее времени, за которое действие одного слота перетекает в следующий (например, время доставки), иначе эффект недооценён. Но слотов должно хватать для точности. Часто отбрасывают начало слота (burn-in).','The slot should be much longer than the carryover time, but short enough to give us enough slots for a precise estimate.'],
+    ['Что такое CUPED и сколько он даёт?','Поправка метрики на её значение до теста: Y − θ(X − среднее X). Дисперсия падает в 1/(1−ρ²) раз. При ρ = 0,7 нужно примерно вдвое меньше выборки. Ковариата только из периода до теста.','CUPED reduces variance by adjusting the metric for its pre-experiment value. With a correlation of 0.7, we need about half the sample size.'],
+    ['Как тестировать метрику-отношение, например CTR?','Единица рандомизации — пользователь, а метрика считается по показам, поэтому показы не независимы. Используют дельта-метод, бутстрап по пользователям или линеаризацию. Наивная формула завышает долю ложных побед.','For ratio metrics I use the delta method or a user-level bootstrap, because events from the same user are not independent.'],
+    ['Что делать с выбросами в выручке?','Решить заранее, что важно: среднее или типичный пользователь. Варианты: винзоризация по 99-му перцентилю, логарифм, бутстрап, тест Манна–Уитни. Решение и порог фиксируют до запуска теста.','I decide in advance how to handle outliers, for example winsorising at the 99th percentile, and I check the result with a bootstrap.'],
+    ['Когда лучше бандит, а когда A/B-тест?','Бандит — когда важно заработать во время теста и решение короткое: промо, баннеры, заголовки. A/B — когда нужна точная оценка эффекта, сторожевые метрики и долгосрочное решение.','I use a bandit when the goal is to maximise conversions during a short campaign, and an A/B test when I need a precise and reliable estimate.'],
+    ['Приведите пример разрывного дизайна.','Кэшбэк получают клиенты с тратами от 10 000 ₽. Сравниваем клиентов чуть выше и чуть ниже порога. Проверки: нет «горба» в распределении у порога, ковариаты не прыгают, результат устойчив к ширине окна.','In a regression discontinuity design, we compare customers just above and just below the threshold, for example a cashback level at 10,000 roubles.']
+  ];
+  store.iq=store.iq||{};const list=$('#iq-list');
+  list.innerHTML=Q.map((q,i)=>`<details class="qc"><summary>${store.iq[i]?'<span class="pill good">разобран</span>':''}<span class="qt">${q[0]}</span></summary><div class="qb"><p style="font:16px/1.6 var(--body);margin:8px 0">${q[1]}</p><h5>In English</h5><div class="ansbox">${esc(q[2])}</div><label class="tog" style="margin-top:12px"><input type="checkbox" data-iq="${i}" ${store.iq[i]?'checked':''}> могу ответить своими словами</label></div></details>`).join('');
+  function upd(){const n=Q.filter((_,i)=>store.iq[i]).length;$('#iq-prog').style.width=(n/Q.length*100)+'%';$('#iq-count').textContent=`Разобрано: ${n} из ${Q.length}`;}
+  list.addEventListener('change',e=>{const k=e.target.dataset.iq;if(k===undefined)return;store.iq[k]=e.target.checked;save();upd();});upd();
+})();
+
+/* ---------- Словарь и чек-лист ---------- */
+(function(){
+  const G=[['quasi-experiment','квази-эксперимент','Оценка эффекта без настоящей рандомизации'],['counterfactual','контрфактический сценарий','Что было бы без воздействия'],['difference-in-differences (DiD)','разность разностей','Изменение в тесте минус изменение в контроле'],['parallel trends','параллельные тренды','Главное допущение DiD'],['event study','анализ событий','Эффект по периодам до и после запуска'],['staggered rollout','поэтапный запуск','Включение функции волнами в разных регионах'],['synthetic control','синтетический контроль','Взвешенная смесь контрольных единиц'],['placebo test','плацебо-тест','Проверка метода на данных, где эффекта нет'],['Causal Impact / BSTS','Causal Impact','Прогноз контрфакта по временным рядам'],['regression discontinuity (RDD)','разрывный дизайн','Сравнение у порога назначения'],['bandwidth','ширина окна','Насколько далеко от порога берём наблюдения'],['SUTVA / interference','независимость единиц / интерференция','Воздействие на одних не должно влиять на других'],['switchback test','switchback-тест','Переключение целого региона по временным слотам'],['carryover','перетекание','Влияние прошлого слота на следующий'],['cluster randomisation','кластерная рандомизация','Случайное назначение групп, а не пользователей'],['geo experiment','гео-эксперимент','Рандомизация регионов'],['CUPED / CUPAC','CUPED / CUPAC','Снижение дисперсии через данные до теста'],['variance reduction','снижение дисперсии','Сужение интервала без увеличения выборки'],['stratification','стратификация','Рандомизация внутри слоёв'],['ratio metric','метрика-отношение','CTR, средний чек и подобные'],['delta method','дельта-метод','Формула ошибки для отношения'],['bootstrap','бутстрап','Оценка разброса пересэмплированием'],['winsorisation','винзоризация','Обрезка экстремальных значений'],['multi-armed bandit','многорукий бандит','Адаптивное распределение трафика'],['Thompson sampling','сэмплирование Томпсона','Алгоритм бандита на апостериорных распределениях'],['explore / exploit','исследование / использование','Баланс между проверкой вариантов и заработком'],['holdout','отложенная группа','Пользователи без воздействия для долгосрочной оценки'],['interleaving','перемешивание выдачи','Тест алгоритмов ранжирования в одной выдаче']];
+  $('#gl-table').innerHTML=`<table class="t wrap"><thead><tr><th>English</th><th>По-русски</th><th>Что значит</th></tr></thead><tbody>${G.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td><td>${g[2]}</td></tr>`).join('')}</tbody></table>`;
+  const groups=[
+    ['Дизайн',['Понятно, почему нельзя провести обычный A/B-тест','Выбран метод и явно названо его главное допущение','Определены затронутые и контрольные единицы, контроль не затронут изменением','Период до запуска достаточно длинный, чтобы увидеть тренд и сезонность']],
+    ['Проверки',['Проверено допущение: параллельные тренды, подгонка до запуска, плотность у порога','Проведены плацебо-тесты: ложная дата или ложная группа эффекта не дают','Результат устойчив к разумным изменениям (другие контрольные группы, окна, периоды)','Ошибки посчитаны на правильном уровне: кластеры, слоты, пользователи']],
+    ['Вывод',['Эффект показан с интервалом, а не одним числом','Явно сказано, для кого оценён эффект (у порога, в одном городе)','Ограничения метода описаны в отчёте']]
+  ];
+  store.chk=store.chk||{};let id=0,total=0;const box=$('#k-list');
+  box.innerHTML=groups.map(g=>`<h4 style="font:800 14px var(--display);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">${g[0]}</h4><ul class="chk">${g[1].map(t=>{total++;const k='k'+id++;return `<li><label for="${k}"><input type="checkbox" id="${k}" ${store.chk[k]?'checked':''}>${t}</label></li>`;}).join('')}</ul>`).join('');
+  function upd(){const inp=$$('input',box);inp.forEach(x=>store.chk[x.id]=x.checked);save();const n=inp.filter(x=>x.checked).length;$('#k-prog').style.width=(n/total*100)+'%';$('#k-count').textContent=`Готово ${n} из ${total}`;}
+  box.addEventListener('change',upd);upd();
+})();
+})();
+
+</script>
+
+
+<script src="glossary.js"></script></body></html>

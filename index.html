@@ -1,0 +1,517 @@
+<!doctype html><html lang="ru" data-lesson="index"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Карта курса аналитика</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Концепция: длинная статья в одну колонку; навигация-лента прилипает сверху; каждая глава заканчивается интерактивной моделью на панели.
+   Палитра курса: navy / gold / ice. Только геометрия, без иллюстраций. */
+:root{
+  --navy:#0B1F3A; --ice:#EAF1F8;
+  --bg:#F4F8FC; --panel:#FFFFFF; --panel-2:#EAF1F8;
+  --fg:#0B1F3A; --muted:#4F6480; --line:#D0DCEA;
+  --accent:#8A6A00; --gold:#D4AF37; --gold-soft:rgba(212,175,55,.22);
+  --a:#5878A6; --b:#C99A12;
+  --good:#1D7A59; --bad:#B33F2E; --warn:#8A6A00;
+  --code-bg:#0B1F3A; --code-fg:#DCE7F3;
+  --hero-bg:#0B1F3A; --hero-fg:#EAF1F8; --hero-muted:#9DB2CC;
+  --nav-bg:#F4F8FC;
+  --display:'Manrope','Segoe UI',system-ui,-apple-system,sans-serif;
+  --body:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+    --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+    --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+    --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+  --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+  --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+  --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--fg);font:19px/1.68 var(--body);margin:0;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--nav-bg)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.col{max-width:780px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.12;letter-spacing:-.02em;margin:0}
+p{margin:0 0 1.1em;max-width:66ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.84em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* hero */
+.hero{background:var(--hero-bg);color:var(--hero-fg);padding-block:56px 48px}
+.hero .col{display:grid;grid-template-columns:1fr;gap:28px}
+.kicker{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-size:clamp(2.2rem,6.4vw,3.8rem);font-weight:800;margin:14px 0 18px;color:#fff}
+.hero p.lead{font-size:1.18rem;color:var(--hero-muted);margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;font:500 13px var(--mono);color:var(--hero-muted)}
+.meta b{color:var(--hero-fg);font-weight:500}
+.hero svg{width:100%;max-width:420px;height:auto;justify-self:start}
+@media(min-width:820px){.hero .col{grid-template-columns:1.25fr .75fr;align-items:center}.hero svg{justify-self:end}}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--nav-bg);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none;max-width:980px;margin:0 auto}
+.nav-in::-webkit-scrollbar{display:none}
+.nav a{flex:none;font:700 13px var(--display);text-decoration:none;color:var(--muted);padding:7px 11px;border-radius:6px;white-space:nowrap}
+.nav a:hover{color:var(--fg)}
+.nav a.on{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .nav a.on{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nav a.on{background:var(--gold);color:#07111F}}
+.bar{height:3px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+
+/* chapters */
+main{padding-block:24px 40px}
+section.ch{padding-top:64px}
+.ch-h{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.ch-n{font:500 13px var(--mono);color:var(--accent);letter-spacing:.1em;border:1px solid var(--gold);padding:4px 8px;border-radius:4px}
+.ch h2{font-size:clamp(1.8rem,4.4vw,2.5rem);font-weight:800}
+.ch h3{font-size:1.25rem;font-weight:700;margin:1.8em 0 .6em}
+.pull{margin:1.6em 0;padding:4px 0 4px 20px;border-left:4px solid var(--gold);font:italic 400 1.28rem/1.5 var(--body);max-width:56ch}
+.note{background:var(--panel-2);border-radius:8px;padding:16px 18px;margin:1.4em 0;font-size:.95rem;line-height:1.6}
+.note b{font-family:var(--display)}
+.example{border:1px solid var(--gold);border-radius:8px;padding:16px 18px;margin:1.6em 0;font-size:.98rem;background:var(--panel)}
+.example .kicker{color:var(--accent);display:block;margin-bottom:8px}
+ul.plain,ol.plain{padding-left:1.2em;margin:0 0 1.2em;max-width:66ch}
+ul.plain li,ol.plain li{margin-bottom:.45em}
+table.t{border-collapse:collapse;width:100%;font-size:.92rem;margin:0}
+table.t th,table.t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:700 12px var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.t td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tw{overflow-x:auto;margin:1.4em 0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.tw table{min-width:520px}
+
+/* lab panel */
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:2.2em 0 1em;overflow:hidden}
+.lab-h{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--navy);color:var(--ice);font:700 14px var(--display)}
+.lab-h i{width:10px;height:10px;background:var(--gold);display:block;transform:rotate(45deg);flex:none}
+:root[data-theme="dark"] .lab-h{background:var(--panel-2)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lab-h{background:var(--panel-2)}}
+.lab-b{padding:18px;font-family:var(--display);font-size:15px;line-height:1.5}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px;margin-bottom:16px}
+.ctrls label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;color:var(--muted);min-width:0}
+.ctrls label span.v{color:var(--fg);font-family:var(--mono);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=number],input[type=text],select,textarea{font:500 15px var(--display);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:62px;line-height:1.4}
+.btn{font:700 14px var(--display);background:var(--gold);color:#0B1F3A;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:700 13px var(--display);background:transparent;color:var(--muted);border:0;padding:8px 13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}}
+.chart{width:100%;height:auto;display:block}
+.chart .t{fill:var(--muted);font:11px var(--mono)}
+.chart .tl{fill:var(--fg);font:700 12px var(--display)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ax{stroke:var(--muted);stroke-width:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.stat small{display:block;font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.stat b{font:500 20px var(--mono);overflow-wrap:anywhere}
+.verdict{border-left:4px solid var(--gold);background:var(--bg);padding:12px 14px;border-radius:0 8px 8px 0;font-size:15px;line-height:1.55;margin-top:12px}
+.verdict.good{border-color:var(--good)}.verdict.bad{border-color:var(--bad)}.verdict.warn{border-color:var(--warn)}
+.verdict strong{font-weight:800}
+.pill{display:inline-block;font:700 11px var(--display);letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.pill.good{color:var(--good);border-color:var(--good)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+
+/* sorter */
+.mrow{display:grid;grid-template-columns:1fr 190px;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.mrow .nm{font-weight:700}
+.mrow .why{grid-column:1/-1;font-size:13.5px;color:var(--muted);display:none}
+.mrow.show .why{display:block}
+.mrow.ok select{border-color:var(--good)}.mrow.no select{border-color:var(--bad)}
+.mrow .tag{font:700 12px var(--display)}
+.mrow.ok .tag{color:var(--good)}.mrow.no .tag{color:var(--bad)}
+@media(max-width:560px){.mrow{grid-template-columns:1fr}}
+
+/* checklist */
+.chk{list-style:none;padding:0;margin:0}
+.chk li{margin:0}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;font-family:var(--body);font-size:1rem;line-height:1.5}
+.chk input{margin-top:5px;accent-color:var(--gold);width:17px;height:17px;flex:none}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:1.4em 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.95rem;line-height:1.55;min-width:0}
+.card h4{font:800 15px var(--display);margin:0 0 6px}
+pre{background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:16px;overflow-x:auto;font:400 13px/1.6 var(--mono);margin:1.2em 0;max-width:100%}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;font:700 16px var(--display)}
+details p{margin:8px 0 0;font-size:.95rem}
+.formula{font-family:var(--mono);font-size:.86em;background:var(--panel-2);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:1.2em 0;line-height:1.7}
+footer{border-top:1px solid var(--line);padding-block:32px 60px;color:var(--muted);font-size:.9rem}
+.theme{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;font:700 12px var(--display);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:8px 13px;cursor:pointer}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.prog i{transition:none}}
+
+.tog{display:inline-flex;gap:7px;align-items:center;font:700 13px var(--display);color:var(--muted);cursor:pointer}
+.tog input{accent-color:var(--gold);width:16px;height:16px}
+.wrapseg{flex-wrap:wrap}
+.hint{font:15px/1.55 var(--body);color:var(--muted);margin:0 0 12px;max-width:none}
+mark{background:var(--gold-soft);color:inherit;padding:0 3px;border-radius:3px}
+.nospeech .spk{display:none}
+.mini{font:700 12px var(--display);background:transparent;color:var(--accent);border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer;flex:none}
+.phr{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.phr .en{font:17px/1.45 var(--body);min-width:0}
+.qc{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding:0;background:var(--bg)}
+.qc summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.qc summary::-webkit-details-marker{display:none}
+.qc .qt{flex:1 1 100%;font:700 17px/1.35 var(--display);color:var(--fg)}
+.qc[open]{background:var(--panel)}
+.qc[open] summary{border-bottom:1px solid var(--line)}
+.qb{padding:6px 14px 16px}
+.qb h5,.simbox h5{font:800 12px var(--display);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:16px 0 6px}
+.qb ol.plain{font:15px/1.5 var(--body);margin-bottom:0}
+.pill.who{color:var(--accent);border-color:var(--gold)}
+.ansbox{font:17px/1.6 var(--body);background:var(--panel-2);border-radius:8px;padding:12px 14px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px var(--mono);border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--panel)}
+.simbox{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.simtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.timer{margin-left:auto;font:500 26px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.timer.ok{color:var(--good)}.timer.over{color:var(--bad)}
+.simq{font:800 clamp(1.3rem,3.6vw,1.8rem)/1.25 var(--display);margin:6px 0 14px;text-wrap:balance}
+.hidden-q{font:500 16px var(--display);color:var(--muted)}
+.btn[aria-pressed=true]{background:var(--navy);color:var(--ice);border-color:var(--navy)}
+.starrow{display:grid;grid-template-columns:110px 1fr;gap:12px;margin-bottom:8px;align-items:stretch}
+.starl{border-left:4px solid var(--gold);padding-left:10px}
+.starl b{font:800 26px var(--display);display:block}.starl small{font:500 12px/1.3 var(--display);color:var(--muted)}
+@media(max-width:560px){.starrow{grid-template-columns:1fr}}
+.fc{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;width:100%;min-height:190px;border:2px solid var(--gold);border-radius:12px;background:var(--bg);color:var(--fg);cursor:pointer;padding:20px;text-align:center}
+.fcw{font:800 clamp(1.4rem,4vw,2rem)/1.2 var(--display)}.fcs{font:500 13px var(--mono);color:var(--muted)}.fce{font:italic 17px/1.5 var(--body)}
+.opts{display:grid;gap:8px}
+.opt{font:500 17px/1.4 var(--body);text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer}
+.opt.right{border-color:var(--good);box-shadow:inset 4px 0 0 var(--good)}
+.opt.wrong{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+.opt.dim{opacity:.7}
+.numgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.numc{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;min-height:74px}
+.numc.open{border-color:var(--gold)}
+.nw{font:500 17px var(--mono)}.ns{font:italic 16px/1.4 var(--body);color:var(--accent)}
+details.all{margin-top:14px;border:0}
+table.t.wrap td{white-space:normal;vertical-align:top}
+table.t.wrap small{font-family:var(--mono);color:var(--muted)}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font:700 12px var(--display);color:var(--muted);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:6px}
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.split2{grid-template-columns:1fr}}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.col.wide{max-width:980px}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin:1.4em 0}
+.libcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;font-family:var(--display)}
+.libcard.isdone{border-color:var(--good)}
+.libcard.muted{background:var(--panel-2)}
+.libcard h3{font-size:1.1rem;margin:0}
+.libcard h3 a{color:var(--fg);text-decoration:none}
+.libcard h3 a:hover{color:var(--accent)}
+.libcard ul{margin:0;padding-left:1.1em;font:15px/1.5 var(--body);color:var(--muted)}
+.libtop{display:flex;gap:6px;flex-wrap:wrap}
+.libbot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;flex-wrap:wrap}
+a.btn{text-decoration:none;display:inline-block}
+.graphwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:12px 0}
+#graph{display:block;min-width:720px;width:100%;height:auto}
+.node{cursor:pointer}
+.node.sel rect{stroke:var(--fg)!important;stroke-width:3!important;stroke-dasharray:none!important}
+.node:focus-visible{outline:none}.node:focus-visible rect{stroke:var(--gold)!important;stroke-width:3!important}
+.legend i.hollow{background:transparent;border:2px dashed var(--muted)}
+.legend i.hollow.bridge{border-color:var(--b)}
+.detail{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:14px 18px;font:16px/1.55 var(--body)}
+.detail h3{font-size:1.15rem;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.detail p{margin:0 0 10px}
+.lvl{font:700 12px var(--display);padding:3px 9px;border-radius:99px;border:1px solid;white-space:nowrap}
+.lvl.full{color:var(--good)}.lvl.part{color:var(--warn)}.lvl.none{color:var(--bad)}
+.qb .body{font:16px/1.6 var(--body);margin:8px 0}
+.pill.bad{color:var(--bad);border-color:var(--bad)}
+.route{list-style:none;counter-reset:r;padding:0;margin:1em 0;max-width:none}
+.route li{counter-increment:r;position:relative;padding:12px 14px 12px 52px;border-bottom:1px solid var(--line);font:600 16px/1.45 var(--display)}
+.route li::before{content:counter(r);position:absolute;left:8px;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:500 14px var(--mono);background:var(--panel-2)}
+.route li.new::before{background:transparent;border:2px dashed var(--bad);color:var(--bad)}
+.route li.isdone::before{background:var(--good);color:#fff}
+.route a{color:var(--fg)}
+</style>
+<header class="hero gut">
+  <div class="col">
+    <div>
+      <span class="kicker">Для Аси · карта подготовки</span>
+      <h1>Карта курса аналитика</h1>
+      <p class="lead">Все интерактивные материалы в одном месте: что уже пройдено, как темы связаны между собой и каких уроков не хватает. Отдельно отмечены мосты между темами, которые мы проскочили, переходя к более сложному.</p>
+      <div class="meta" id="hero-meta"></div>
+    </div>
+    <svg viewBox="0 0 420 260" role="img" aria-label="Схема связанных тем">
+      <g stroke="#9DB2CC" stroke-width="2"><line x1="60" y1="130" x2="160" y2="70"/><line x1="60" y1="130" x2="160" y2="190"/><line x1="160" y1="70" x2="260" y2="70"/><line x1="160" y1="190" x2="260" y2="190"/><line x1="260" y1="70" x2="360" y2="130"/><line x1="260" y1="190" x2="360" y2="130"/></g>
+      <g stroke="#D4AF37" stroke-width="2" stroke-dasharray="6 5"><line x1="160" y1="70" x2="260" y2="190"/><line x1="160" y1="190" x2="260" y2="70"/></g>
+      <circle cx="60" cy="130" r="20" fill="#5878A6"/><circle cx="160" cy="70" r="20" fill="#D4AF37"/><circle cx="160" cy="190" r="20" fill="#D4AF37"/><circle cx="260" cy="70" r="20" fill="#D4AF37"/><circle cx="260" cy="190" r="20" fill="#D4AF37"/><circle cx="360" cy="130" r="20" fill="none" stroke="#D4AF37" stroke-width="3" stroke-dasharray="5 4"/>
+      <circle cx="210" cy="130" r="13" fill="#0B1F3A" stroke="#D4AF37" stroke-width="3" stroke-dasharray="4 3"/>
+    </svg>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Разделы">
+  <div class="gut"><div class="nav-in" id="nav"></div></div>
+  <div class="bar"><i id="bar"></i></div>
+</nav>
+
+<main class="gut">
+<div class="col wide">
+
+<section class="ch" id="map" style="padding-top:36px">
+  <div class="ch-h"><span class="ch-n">01</span><h2>Карта тем и связей</h2></div>
+  <p>Темы идут сверху вниз: от основ к продвинутым методам и к собеседованию. Стрелка показывает, что нужно знать перед темой. Нажми на любой узел, чтобы увидеть, что в него входит и где это уже разобрано.</p>
+  <div class="legend"><span><i style="background:var(--b)"></i>есть страница</span><span><i style="background:var(--a)"></i>частично (виджеты или главы внутри других страниц)</span><span><i class="hollow"></i>пробел: урока нет</span><span><i class="hollow bridge"></i>мост между темами</span></div>
+  <div class="graphwrap"><svg class="chart" id="graph" role="img" aria-label="Граф тем курса"></svg></div>
+  <div class="detail" id="detail"></div>
+</section>
+
+<section class="ch" id="library">
+  <div class="ch-h"><span class="ch-n">02</span><h2>Что уже готово</h2></div>
+  <p>Двенадцать интерактивных страниц: десять лонгридов по аналитике и два тренажёра на английском — HR-звонок и профиль на LinkedIn. Отмечай пройденные: отметки сохраняются в этом браузере. Кроме них, в курсе есть стартовые материалы: презентация первого урока и четыре виджета (описательная статистика, z-оценки, центральная предельная теорема, p-value).</p>
+  <div class="libgrid" id="lib"></div>
+</section>
+
+<section class="ch" id="coverage">
+  <div class="ch-h"><span class="ch-n">03</span><h2>Покрытие тем собеседования</h2></div>
+  <p>Темы, о которых чаще всего спрашивают продуктового аналитика, и где они разобраны. «Частично» значит, что тема упомянута или есть одна модель, но полноценного урока нет.</p>
+  <div class="row"><div class="seg wrapseg" role="group" aria-label="Фильтр" id="cov-seg"></div></div>
+  <div class="tw" id="cov"></div>
+  <div class="stats" id="cov-stats"></div>
+</section>
+
+<section class="ch" id="gaps">
+  <div class="ch-h"><span class="ch-n">04</span><h2>Каких уроков не хватает</h2></div>
+  <p>Семь предложенных интерактивных уроков. Первый закрывает основы, без которых сложнее отвечать на базовые вопросы собеседования. Три следующих — мосты между темами, которые мы проскочили. Остальные расширяют практику.</p>
+  <div class="row"><div class="seg wrapseg" role="group" aria-label="Тип" id="gap-seg"></div></div>
+  <div id="gap-list"></div>
+</section>
+
+<section class="ch" id="route">
+  <div class="ch-h"><span class="ch-n">05</span><h2>Предлагаемый маршрут</h2></div>
+  <p>Порядок, в котором имеет смысл проходить всё вместе, включая уже готовые страницы. Новые уроки вставлены туда, где они закрывают пробел.</p>
+  <ol class="route" id="route-list"></ol>
+</section>
+
+</div>
+</main>
+
+<footer class="gut"><div class="col">Карта подготовлена для Аси. Ссылки ведут на интерактивные страницы курса.</div></footer>
+
+<button type="button" class="theme" id="theme" aria-label="Переключить тему">Тема</button>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='asya-hub-v1';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){store={};}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}};store.done=store.done||{};
+function segInit(box,items,cb){box.innerHTML=items.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${t}</button>`).join('');
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',box).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cb(+b.dataset.i);});}
+
+/* ---------- данные ---------- */
+const P={
+  st:{t:'Статистика аналитика: основы',u:'stats-basics.html',ch:12,m:10,tags:['Среднее, медиана, разброс','Зоопарк распределений и доли','z-оценка и ЦПТ','p-value, ошибки I и II рода, z и t']},
+  st2:{t:'Статистические тесты: какой выбрать',u:'stats-tests.html',ch:12,m:8,tags:['Доверительные интервалы разницы','Хи-квадрат и Уэлч','Манн–Уитни, бутстрап, перестановки','Навигатор выбора теста']},
+  metrics:{t:'Продуктовые метрики, когорты и LTV',u:'metrics-ltv.html',ch:12,m:8,tags:['Дерево метрик и North Star','Воронка, DAU/MAU и липкость','Когорты и кривая удержания','LTV, CAC и «метрика упала»']},
+  ltv:{t:'LTV и юнит-экономика подробно',u:'ltv-unit-economics.html',ch:12,m:7,tags:['Юнит и маржа на юнит','Модели монетизации и формула через отток','Прогноз LTV молодых когорт','Вклады: спред и ставка на выходе; средний и предельный CAC']},
+  ab:{t:'A/B-тест от идеи до решения',u:'ab-test.html',ch:9,m:8,tags:['Гипотеза и выбор метрики','Размер выборки и MDE','SRM и подглядывание','Анализ и решение']},
+  bayes:{t:'Частотный и байесовский подходы',u:'bayes.html',ch:13,m:11,tags:['p-value и доверительный интервал','Теорема Байеса','Байесовский A/B','Shrinkage и проклятие победителя']},
+  reg:{t:'Регрессия с нуля',u:'regression.html',ch:13,m:11,tags:['МНК и стандартные ошибки','Конфаундеры и мультиколлинеарность','Сегменты и взаимодействия','Логит и пробит']},
+  qx:{t:'Когда A/B-тест не работает',u:'quasi-experiments.html',ch:13,m:9,tags:['DiD и синтетический контроль','Causal Impact и RDD','Switchback и CUPED','Дельта-метод и бандиты']},
+  ml:{t:'Машинное обучение в продукте',u:'ml.html',ch:13,m:11,tags:['Утечки и переобучение','Деревья и бустинг','Метрики классификации','Отток, сегменты, SHAP, uplift']},
+  linkedin:{t:'LinkedIn: профиль и словарик',u:'linkedin-profile.html',ch:9,m:5,tags:['Заголовок и About из резюме','Опыт: глагол, действие, результат','Шаблоны сообщений и referral','60 фраз для профиля и переписки']},
+  github:{t:'GitHub для аналитика с нуля',u:'github-basics.html',ch:11,m:5,tags:['Git и GitHub: где живёт файл','Ветки и pull request','Команды и кнопки IDE, .gitignore','Работа с Claude Code']},
+  hr:{t:'HR-звонок на английском',u:'hr-interview.html',ch:10,m:null,tags:['35 вопросов с ответами','Истории STAR из резюме','Симулятор звонка','Лексика и цифры вслух']}
+};
+const order=['st','st2','metrics','ltv','ab','bayes','reg','qx','ml','github','hr','linkedin'];
+
+const G={
+  case:{t:'Кейс-интервью продуктового аналитика',kind:'base',why:'Знания по методам есть, но на собеседовании их нужно собрать в структурированный ответ на открытый кейс. Это отдельный навык, его стоит тренировать на интерактивных сценариях.',inc:['Фреймворк «метрика упала»: данные, сегменты, внешние причины, гипотезы','«Как оценить новую фичу»: метрики, дизайн, A/B или квази','«Стоит ли запускать»: размер эффекта, риски, экономика','Структура ответа и как думать вслух, фразы на русском и английском'],mod:['Расследование падения метрики: выбираешь срезы, данные отвечают','Тренажёр кейсов с таймером и каркасом ответа','Чек-лист ответа: что интервьюер ждёт услышать'],q:'Финальный и самый важный этап почти любого собеседования аналитика.'},
+  causal:{t:'Причинность: от корреляции к выводу',kind:'bridge',why:'Мост между регрессией, A/B-тестами и квази-экспериментами. В регрессии мы разобрали конфаундер, но не дали общей картины: почему одни переменные нужно контролировать, а другие нельзя. Без этого квази-методы выглядят как набор рецептов.',inc:['Причинные графы (DAG): конфаундер, медиатор, коллайдер','Почему A/B-тест решает проблему конфаундеров','Парадокс Симпсона и ошибка выжившего','Смещение отбора и «плохие контроли»','Как выбрать метод оценки по графу'],mod:['Конструктор DAG: что контролировать, чтобы получить правильный эффект','Парадокс Симпсона на данных о конверсии по платформам','Коллайдер: как отбор «только активных» создаёт ложную связь','Регрессия с разными наборами контролей: какой коэффициент верный'],q:'«Корреляция не равна причинности — приведите пример из продукта и как с этим работать».'},
+  abprac:{t:'A/B на практике: после теста',kind:'bridge',why:'Мост между первым лонгридом по A/B и альтернативами. Мы разобрали дизайн и базовый анализ, а затем сразу перешли к сложным методам. Пропущены ситуации, которые возникают в каждом реальном тесте: много метрик, разные сегменты, желание остановить тест раньше.',inc:['Много метрик: Бонферрони, Холм, FDR (Бенджамини–Хохберг)','Гетерогенность эффекта по сегментам без «охоты»','Последовательное тестирование: alpha spending, mSPRT','Эффект новизны, долгосрочные эффекты, holdout','Как написать вывод теста для бизнеса'],mod:['FDR против Бонферрони: сколько открытий и ложных находок','Границы последовательного теста (O’Brien–Fleming)','Затухающий эффект: как отличить новизну от настоящего эффекта','Генератор отчёта по тесту'],q:'«У вас 20 метрик и 3 из них значимы. Что делать?»'},
+  regml:{t:'От регрессии к машинному обучению',kind:'bridge',why:'Мост между «Регрессией с нуля» и ML-лонгридом. В регрессии цель — понять эффект, в ML — точный прогноз. Переход между ними остался за кадром: регуляризация, валидация, отбор признаков.',inc:['Объяснение против прогноза: разные цели и разные метрики','Bias–variance и кросс-валидация','Регуляризация: ridge и lasso, отбор признаков','Нелинейности и взаимодействия: когда регрессии мало','Логистическая регрессия как классификатор и бейзлайн'],mod:['Путь lasso: коэффициенты обнуляются при росте штрафа','Кросс-валидация: выбор сложности по пяти фолдам','Мишень bias–variance','Линейная модель против дерева на нелинейных данных'],q:'«Чем ridge отличается от lasso?», «Зачем нужна кросс-валидация?»'},
+  ts:{t:'Временные ряды и прогнозирование',kind:'gap',why:'Нужны для прогноза метрик и планирования, а также лежат в основе Causal Impact. Сейчас временные ряды встречаются только внутри квази-экспериментов.',inc:['Тренд, сезонность, остатки: декомпозиция','Скользящие средние и экспоненциальное сглаживание','ARIMA и Prophet на уровне идеи','Бэктест и метрики прогноза','Поиск аномалий в ежедневных метриках'],mod:['Декомпозиция ряда заказов на компоненты','Ручная подгонка сглаживания Хольта–Винтерса','Бэктест: прогноз против факта по скользящему окну','Детектор аномалий для дашборда'],q:'«Как спрогнозировать нагрузку или выручку на следующий месяц?»'},
+  sql:{t:'SQL для собеседования аналитика',kind:'gap',why:'Ася пишет SQL каждый день, но на собеседовании задачи специфичны: оконные функции, когорты, ловушки JOIN. Код встречается во всех лонгридах, но отдельного тренажёра нет.',inc:['Оконные функции: ROW_NUMBER, LAG, скользящие суммы','Когорты и удержание в SQL','Сессии, дедупликация, последнее событие','Размножение строк в JOIN и NULL в агрегатах','Выгрузка A/B-теста без ошибок'],mod:['Визуализатор оконных функций по партициям','Ловушка JOIN: сколько строк получится','Тренажёр задач с проверкой ответа на мини-таблицах'],q:'Лайв-кодинг SQL входит почти в каждое собеседование аналитика.'},
+  viz:{t:'Как показывать результаты',kind:'gap',why:'Ася строит дашборды, но на собеседовании и в работе важно объяснить вывод: выбрать график, построить отчёт, ответить на вопросы стейкхолдера, в том числе по-английски.',inc:['Выбор графика под вопрос','Дашборд: от метрики к действию','Отчёт по эксперименту на одной странице','Презентация результатов на английском'],mod:['«Найди ошибку на графике»: обрезанная ось, лишние цвета','Конструктор отчёта по A/B-тесту','Фразы для презентации результатов на английском'],q:'«Расскажите, как вы донесли результат анализа до бизнеса».'}
+};
+const kindName={base:'основы',bridge:'мост между темами',gap:'расширение практики'};
+
+const N=[
+  {id:'desc',t:['Статистика:','основы'],st:'done',c:0,r:0,p:'st'},
+  {id:'metrics',t:['Продуктовые','метрики и LTV'],st:'done',c:0,r:1.1,p:'metrics'},
+  {id:'github',t:['GitHub для','аналитика'],st:'done',c:0,r:2.2,p:'github'},
+  {id:'sql',t:['SQL для','собеседования'],st:'gap',c:0,r:3.3,g:'sql'},
+  {id:'infer',t:['Статистические','тесты'],st:'done',c:1,r:0,p:'st2'},
+  {id:'ltv',t:['LTV и юнит-','экономика'],st:'done',c:1,r:1.1,p:'ltv'},
+  {id:'ab',t:['A/B-тест от','идеи до решения'],st:'done',c:2,r:0,p:'ab'},
+  {id:'bayes',t:['Частотный и','байесовский'],st:'done',c:2,r:1.1,p:'bayes'},
+  {id:'reg',t:['Регрессия','с нуля'],st:'done',c:2,r:2.2,p:'reg'},
+  {id:'abprac',t:['A/B на практике:','после теста'],st:'bridge',c:3,r:0,g:'abprac'},
+  {id:'causal',t:['Причинность','и DAG'],st:'bridge',c:3,r:1.1,g:'causal'},
+  {id:'regml',t:['От регрессии','к ML'],st:'bridge',c:3,r:2.2,g:'regml'},
+  {id:'ts',t:['Временные','ряды'],st:'gap',c:3,r:3.3,g:'ts'},
+  {id:'qx',t:['Когда A/B','не работает'],st:'done',c:4,r:0,p:'qx'},
+  {id:'ml',t:['Машинное','обучение'],st:'done',c:4,r:2.2,p:'ml'},
+  {id:'case',t:['Кейс-','интервью'],st:'gap',c:5,r:1.1,g:'case'},
+  {id:'viz',t:['Как показывать','результаты'],st:'gap',c:5,r:2.2,g:'viz'},
+  {id:'linkedin',t:['LinkedIn:','профиль и фразы'],st:'done',c:5,r:0,p:'linkedin'},
+  {id:'hr',t:['HR-звонок','на английском'],st:'done',c:5,r:3.3,p:'hr'}
+];
+const E=[['desc','infer'],['metrics','ab'],['infer','ab'],['infer','bayes'],['infer','reg'],['ab','abprac'],['bayes','abprac'],['abprac','qx'],['ab','causal'],['reg','causal'],['causal','qx'],['reg','regml'],['regml','ml'],['reg','ts'],['ts','qx'],['qx','case'],['ml','case'],['metrics','case'],['metrics','ltv'],['ltv','case'],['sql','case'],['ml','viz'],['abprac','case']];
+
+const COV=[
+  ['Описательная статистика: среднее, медиана, распределения','full','«Основы», гл. 2–4'],
+  ['Выборка, ЦПТ, стандартная ошибка','full','«Основы», гл. 5 и 7'],
+  ['Доли и конверсии, z-оценка','full','«Основы», гл. 5–6'],
+  ['Доверительные интервалы','full','«Тесты», гл. 2; «Частотный и байесовский», гл. 2'],
+  ['p-value, ошибки I и II рода, мощность','full','«Основы», гл. 8–9; «A/B», гл. 4 и 7'],
+  ['z-тест и t-тест, парные и односторонние тесты','full','«Основы», гл. 10'],
+  ['Выбор статистического теста (t, хи-квадрат, Манн–Уитни, бутстрап)','full','«Тесты», гл. 3–10'],
+  ['Продуктовые метрики, дерево метрик, north star','full','«Метрики и LTV», гл. 2–5; «A/B», гл. 3'],
+  ['Когорты, удержание, LTV, юнит-экономика','full','«Метрики и LTV», гл. 6–8; «LTV и юнит-экономика»'],
+  ['Прогноз LTV, маржа на юнит, средний и предельный CAC','full','«LTV и юнит-экономика», гл. 2–8'],
+  ['Анализ падения метрики','full','«Метрики и LTV», гл. 9; «ML», вопросы собеседования'],
+  ['Дизайн A/B: гипотеза, MDE, размер выборки','full','«A/B», гл. 2–4'],
+  ['SRM, подглядывание, множественные сравнения','full','«A/B», гл. 5–7; «Байес», гл. 7'],
+  ['Поправки на много метрик (FDR, Холм)','part','«A/B», гл. 7 (только Бонферрони)'],
+  ['Последовательное тестирование','part','Карточки в «A/B» и «Квази»'],
+  ['Метрики-отношения: дельта-метод, бутстрап','full','«Квази», гл. 8'],
+  ['Снижение дисперсии: CUPED, стратификация','full','«Квази», гл. 7; «Регрессия», гл. 11'],
+  ['Сетевые эффекты и switchback','full','«Квази», гл. 6'],
+  ['Байесовский A/B, shrinkage','full','«Частотный и байесовский»'],
+  ['Причинность: DAG, конфаундер, коллайдер, Симпсон','part','«Регрессия», гл. 4 (только конфаундер)'],
+  ['DiD, синтетический контроль, RDD, Causal Impact','full','«Квази», гл. 2–5'],
+  ['Линейная и логистическая регрессия','full','«Регрессия»'],
+  ['Регуляризация, кросс-валидация, отбор признаков','part','«ML», гл. 4 (кросс-валидация кратко)'],
+  ['ML: метрики, переобучение, бустинг, SHAP','full','«ML»'],
+  ['Временные ряды и прогнозирование','none','—'],
+  ['SQL: оконные функции, когорты, ловушки JOIN','part','Фрагменты кода в лонгридах'],
+  ['Продуктовые кейсы на собеседовании','part','Отдельные вопросы в «ML» и «Квази»'],
+  ['Git и GitHub: ветки, pull request, работа в команде','full','«GitHub для аналитика»'],
+  ['Профиль на LinkedIn и деловая переписка на английском','full','«LinkedIn: профиль и словарик»'],
+  ['Рассказ о себе и опыте на английском','full','«HR-звонок»']
+];
+const lvlName={full:'Закрыто',part:'Частично',none:'Пробел'};
+
+const ROUTE=[
+  ['old','Статистика аналитика: основы','st'],
+  ['old','Статистические тесты: какой выбрать','st2'],
+  ['old','Продуктовые метрики, когорты и LTV','metrics'],
+  ['old','LTV и юнит-экономика подробно','ltv'],
+  ['old','A/B-тест от идеи до решения','ab'],
+  ['new','A/B на практике: после теста','abprac'],
+  ['old','Частотный и байесовский подходы','bayes'],
+  ['old','Регрессия с нуля','reg'],
+  ['new','Причинность: от корреляции к выводу','causal'],
+  ['old','Когда A/B-тест не работает','qx'],
+  ['new','От регрессии к машинному обучению','regml'],
+  ['old','Машинное обучение в продукте','ml'],
+  ['new','Временные ряды и прогнозирование','ts'],
+  ['new','SQL для собеседования и кейс-интервью','case'],
+  ['old','GitHub для аналитика (в любой момент, параллельно маршруту)','github'],
+  ['old','HR-звонок на английском (параллельно всему маршруту)','hr'],
+  ['old','LinkedIn: профиль и словарик (до начала активных откликов)','linkedin']
+];
+
+/* ---------- навигация ---------- */
+const ch=[['map','Карта'],['library','Готово'],['coverage','Покрытие'],['gaps','Пробелы'],['route','Маршрут']];
+const nav=$('#nav');ch.forEach(([id,t])=>{const a=document.createElement('a');a.href='#'+id;a.textContent=t;a.dataset.id=id;nav.appendChild(a);});
+function onScroll(){const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;$('#bar').style.width=(max>0?clamp(h.scrollTop/max,0,1)*100:0)+'%';
+  let cur=null;ch.forEach(([id])=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<140)cur=id;});$$('a',nav).forEach(a=>a.classList.toggle('on',a.dataset.id===cur));}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+$('#theme').addEventListener('click',()=>{const root=document.documentElement;const dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);root.setAttribute('data-theme',dark?'light':'dark');});
+
+/* ---------- шапка ---------- */
+const models=order.reduce((s,k)=>s+(P[k].m||0),0);
+function meta(){const d=order.filter(k=>store.done[k]).length;$('#hero-meta').innerHTML=`<span><b>${order.length}</b> страниц</span><span><b>${models}</b> интерактивных моделей</span><span><b>${Object.keys(G).length}</b> предложенных уроков</span><span>пройдено <b>${d} из ${order.length}</b></span>`;}
+
+/* ---------- библиотека ---------- */
+function lib(){
+  $('#lib').innerHTML=order.map(k=>{const p=P[k];return `<article class="libcard${store.done[k]?' isdone':''}"><div class="libtop"><span class="pill">${p.m?p.m+' моделей':'тренажёр'}</span><span class="pill">${p.ch} разделов</span></div><h3><a href="${p.u}"  rel="noopener">${esc(p.t)}</a></h3><ul>${p.tags.map(t=>`<li>${t}</li>`).join('')}</ul><div class="libbot"><a class="btn" href="${p.u}"  rel="noopener">Открыть</a><label class="tog"><input type="checkbox" data-done="${k}" ${store.done[k]?'checked':''}> пройдено</label></div></article>`;}).join('')+
+  `<article class="libcard muted"><div class="libtop"><span class="pill">файлы курса</span></div><h3>Стартовые материалы</h3><ul><li>Презентация урока 1: аналитический пайплайн и структура курса</li><li>Виджет описательной статистики</li><li>Z-оценки и нормальное распределение</li><li>Центральная предельная теорема</li><li>p-value и проверка гипотез</li></ul><p class="hint" style="margin:8px 0 0">Это отдельные файлы, а не опубликованные страницы. Их можно опубликовать и добавить сюда.</p></article>`;
+}
+$('#lib').addEventListener('change',e=>{const k=e.target.dataset.done;if(!k)return;store.done[k]=e.target.checked;save();lib();meta();graph();});
+
+/* ---------- граф ---------- */
+let sel='infer';
+function graph(){
+  /* Уровни сверху вниз (n.c), внутри уровня темы слева направо (n.r от 0 до 3.3). */
+  const LV=['Основы','Вывод','Методы','Мосты','Продвинутое','Собеседование'];
+  const W=900,PAD=20,BH=124,nw=184,nh=58,H=LV.length*BH+PAD;
+  const cx=r=>PAD+nw/2+r/3.3*(W-2*PAD-nw),top=i=>PAD/2+i*BH,cy=c=>top(c)+76;
+  const pos={};N.forEach(n=>pos[n.id]=[cx(n.r),cy(n.c)]);
+  const svg=$('#graph');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let g=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>`;
+  LV.forEach((t,i)=>{if(i%2)g+=`<rect x="0" y="${top(i)}" width="${W}" height="${BH}" fill="var(--panel-2)" opacity=".55"/>`;
+    g+=`<text class="t" x="${PAD}" y="${top(i)+22}">${String(i+1).padStart(2,'0')} · ${t.toUpperCase()}</text>`;});
+  /* Соседние уровни соединяет плавная кривая. Длинные стрелки идут по коридорам между колонками, чтобы не пересекать узлы. */
+  const lanes=[0.55,1.65,2.75].map(cx),used={};
+  E.forEach(([a,b])=>{const A=N.find(n=>n.id===a),B=N.find(n=>n.id===b);const [x1,y1]=pos[a],[x2,y2]=pos[b];const sy=y1+nh/2,ey=y2-nh/2-4;const hot=sel===a||sel===b;let d;
+    if(B.c-A.c<2){const my=(sy+ey)/2;d=`M${x1},${sy} C${x1},${my} ${x2},${my} ${x2},${ey}`;}
+    else{let li=0;lanes.forEach((l,i)=>{if(Math.abs(l-x1)+Math.abs(l-x2)<Math.abs(lanes[li]-x1)+Math.abs(lanes[li]-x2))li=i;});
+      const k=used[li]=(used[li]||0)+1;const lx=lanes[li]+(k%2?1:-1)*Math.floor(k/2)*7;
+      d=`M${x1},${sy} C${x1},${sy+22} ${lx},${sy+8} ${lx},${sy+30} L${lx},${ey-30} C${lx},${ey-8} ${x2},${ey-22} ${x2},${ey}`;}
+    g+=`<path d="${d}" fill="none" stroke="${hot?'var(--b)':'var(--line)'}" stroke-width="${hot?2.5:1.6}" marker-end="url(#ar)"/>`;});
+  N.forEach(n=>{const [x,y]=pos[n.id];const done=n.p&&store.done[n.p];
+    const fill=n.st==='done'?'var(--b)':n.st==='part'?'var(--a)':'var(--panel)';const tc=n.st==='done'?'#0B1F3A':n.st==='part'?'#fff':'var(--fg)';
+    const stroke=n.st==='bridge'?'var(--b)':n.st==='gap'?'var(--muted)':'none';const dash=(n.st==='gap'||n.st==='bridge')?' stroke-dasharray="6 4"':'';
+    g+=`<g class="node${sel===n.id?' sel':''}" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.t.join(' '))}"><rect x="${x-nw/2}" y="${y-nh/2}" width="${nw}" height="${nh}" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="${n.st==='bridge'?2.5:1.8}"${dash}/>`+
+      `<text x="${x}" y="${y-4}" text-anchor="middle" style="fill:${tc};font:700 14px var(--display)">${esc(n.t[0])}</text><text x="${x}" y="${y+15}" text-anchor="middle" style="fill:${tc};font:700 14px var(--display)">${esc(n.t[1])}</text>`+
+      (done?`<circle cx="${x+nw/2-9}" cy="${y-nh/2+9}" r="8" fill="var(--good)"/><path d="M${x+nw/2-13},${y-nh/2+9} l3,3 l5,-6" stroke="#fff" stroke-width="2" fill="none"/>`:'')+`</g>`;});
+  svg.innerHTML=g;detail();
+}
+function detail(){
+  const n=N.find(x=>x.id===sel);let h='';
+  const stName={done:'есть страница',part:'частично',gap:'пробел',bridge:'мост между темами'}[n.st];
+  if(n.p){const p=P[n.p];h=`<h3>${esc(p.t)} <span class="pill good">${stName}</span></h3><ul class="plain">${p.tags.map(t=>`<li>${t}</li>`).join('')}</ul><a class="btn" href="${p.u}"  rel="noopener">Открыть страницу</a>`;}
+  else if(n.g){const q=G[n.g];h=`<h3>${esc(q.t)} <span class="pill ${n.st==='part'?'':'bad'}">${stName}</span></h3>${n.where?`<p><b>Что уже есть:</b> ${n.where}</p>`:''}<p>${q.why}</p><p><b>Что войдёт:</b> ${q.inc.slice(0,3).join('; ')} и другое.</p><a class="btn ghost" href="#gap-${n.g}">Подробнее о предложенном уроке</a>`;}
+  else h=`<h3>${esc(n.t.join(' '))} <span class="pill">${stName}</span></h3><p>${n.info}</p><p><b>Где:</b> ${n.where}</p>`;
+  $('#detail').innerHTML=h;
+}
+$('#graph').addEventListener('click',e=>{const g=e.target.closest('.node');if(!g)return;sel=g.dataset.id;graph();});
+$('#graph').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('.node');if(!g)return;e.preventDefault();sel=g.dataset.id;graph();});
+
+/* ---------- покрытие ---------- */
+let covF=-1;
+function cov(){const f=['all','none','part','full'][covF+1];const rows=COV.filter(r=>f==='all'||r[1]===f);
+  $('#cov').innerHTML=`<table class="t wrap"><thead><tr><th>Тема</th><th>Статус</th><th>Где разобрано</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td><span class="lvl ${r[1]}">${lvlName[r[1]]}</span></td><td>${r[2]}</td></tr>`).join('')}</tbody></table>`;
+  const c=k=>COV.filter(r=>r[1]===k).length;
+  $('#cov-stats').innerHTML=`<div class="stat"><small>Закрыто</small><b>${c('full')}</b></div><div class="stat"><small>Частично</small><b>${c('part')}</b></div><div class="stat"><small>Пробел</small><b>${c('none')}</b></div><div class="stat"><small>Всего тем</small><b>${COV.length}</b></div>`;}
+segInit($('#cov-seg'),['Все темы','Пробелы','Частично','Закрыто'],i=>{covF=i-1;cov();});
+
+/* ---------- пробелы ---------- */
+let gapF='all';
+function gaps(){
+  const ids=Object.keys(G).filter(k=>gapF==='all'||G[k].kind===gapF);
+  $('#gap-list').innerHTML=ids.map((k,i)=>{const q=G[k];return `<details class="qc" id="gap-${k}"${i===0?' open':''}><summary><span class="pill ${q.kind==='bridge'?'who':q.kind==='base'?'bad':''}">${kindName[q.kind]}</span><span class="qt">${q.t}</span></summary><div class="qb"><p class="body">${q.why}</p><h5>Что войдёт</h5><ul class="plain">${q.inc.map(x=>`<li>${x}</li>`).join('')}</ul><h5>Интерактивные модели</h5><ul class="plain">${q.mod.map(x=>`<li>${x}</li>`).join('')}</ul><h5>Зачем на собеседовании</h5><p class="body">${q.q}</p></div></details>`;}).join('');
+}
+segInit($('#gap-seg'),['Все','Основы','Мосты','Практика'],i=>{gapF=['all','base','bridge','gap'][i];gaps();});
+
+/* ---------- маршрут ---------- */
+function route(){$('#route-list').innerHTML=ROUTE.map(([k,t,id])=>{const p=id&&P[id];const done=p&&store.done[id];
+  return `<li class="${k}${done?' isdone':''}"><span class="pill ${k==='new'?'bad':'good'}">${k==='new'?'новый урок':'готово'}</span> ${p?`<a href="${p.u}"  rel="noopener">${esc(t)}</a>`:id?`<a href="#gap-${id}">${esc(t)}</a>`:esc(t)}${done?' <span class="pill good">пройдено</span>':''}</li>`;}).join('');}
+$('#route-list').addEventListener('click',e=>{const a=e.target.closest('a[href^="#gap-"]');if(!a)return;const d=$(a.getAttribute('href'));if(d)d.open=true;});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#gap-"]');if(!a)return;$$('#gap-seg button')[0].click();const d=$(a.getAttribute('href'));if(d)d.open=true;});
+
+meta();lib();graph();cov();gaps();route();
+const _lib=lib;$('#lib').addEventListener('change',()=>route());
+})();
+
+</script>
+
+
+<script src="glossary.js"></script></body></html>

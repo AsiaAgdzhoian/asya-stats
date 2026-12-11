@@ -1,0 +1,911 @@
+<!doctype html><html lang="ru" data-lesson="stats-basics"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Статистика аналитика: основы</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Концепция: длинная статья в одну колонку; навигация-лента прилипает сверху; каждая глава заканчивается интерактивной моделью на панели.
+   Палитра курса: navy / gold / ice. Только геометрия, без иллюстраций. */
+:root{
+  --navy:#0B1F3A; --ice:#EAF1F8;
+  --bg:#F4F8FC; --panel:#FFFFFF; --panel-2:#EAF1F8;
+  --fg:#0B1F3A; --muted:#4F6480; --line:#D0DCEA;
+  --accent:#8A6A00; --gold:#D4AF37; --gold-soft:rgba(212,175,55,.22);
+  --a:#5878A6; --b:#C99A12;
+  --good:#1D7A59; --bad:#B33F2E; --warn:#8A6A00;
+  --code-bg:#0B1F3A; --code-fg:#DCE7F3;
+  --hero-bg:#0B1F3A; --hero-fg:#EAF1F8; --hero-muted:#9DB2CC;
+  --nav-bg:#F4F8FC;
+  --display:'Manrope','Segoe UI',system-ui,-apple-system,sans-serif;
+  --body:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+    --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+    --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+    --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+  --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+  --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+  --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--fg);font:19px/1.68 var(--body);margin:0;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--nav-bg)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.col{max-width:780px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.12;letter-spacing:-.02em;margin:0}
+p{margin:0 0 1.1em;max-width:66ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.84em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* hero */
+.hero{background:var(--hero-bg);color:var(--hero-fg);padding-block:56px 48px}
+.hero .col{display:grid;grid-template-columns:1fr;gap:28px}
+.kicker{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-size:clamp(2.2rem,6.4vw,3.8rem);font-weight:800;margin:14px 0 18px;color:#fff}
+.hero p.lead{font-size:1.18rem;color:var(--hero-muted);margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;font:500 13px var(--mono);color:var(--hero-muted)}
+.meta b{color:var(--hero-fg);font-weight:500}
+.hero svg{width:100%;max-width:420px;height:auto;justify-self:start}
+@media(min-width:820px){.hero .col{grid-template-columns:1.25fr .75fr;align-items:center}.hero svg{justify-self:end}}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--nav-bg);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none;max-width:980px;margin:0 auto}
+.nav-in::-webkit-scrollbar{display:none}
+.nav a{flex:none;font:700 13px var(--display);text-decoration:none;color:var(--muted);padding:7px 11px;border-radius:6px;white-space:nowrap}
+.nav a:hover{color:var(--fg)}
+.nav a.home{color:var(--fg);margin-right:6px;border-right:1px solid var(--line);border-radius:6px 0 0 6px}
+.nav a.on{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .nav a.on{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nav a.on{background:var(--gold);color:#07111F}}
+.bar{height:3px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+
+/* chapters */
+main{padding-block:24px 40px}
+section.ch{padding-top:64px}
+.ch-h{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.ch-n{font:500 13px var(--mono);color:var(--accent);letter-spacing:.1em;border:1px solid var(--gold);padding:4px 8px;border-radius:4px}
+.ch h2{font-size:clamp(1.8rem,4.4vw,2.5rem);font-weight:800}
+.ch h3{font-size:1.25rem;font-weight:700;margin:1.8em 0 .6em}
+.pull{margin:1.6em 0;padding:4px 0 4px 20px;border-left:4px solid var(--gold);font:italic 400 1.28rem/1.5 var(--body);max-width:56ch}
+.note{background:var(--panel-2);border-radius:8px;padding:16px 18px;margin:1.4em 0;font-size:.95rem;line-height:1.6}
+.note b{font-family:var(--display)}
+.example{border:1px solid var(--gold);border-radius:8px;padding:16px 18px;margin:1.6em 0;font-size:.98rem;background:var(--panel)}
+.example .kicker{color:var(--accent);display:block;margin-bottom:8px}
+ul.plain,ol.plain{padding-left:1.2em;margin:0 0 1.2em;max-width:66ch}
+ul.plain li,ol.plain li{margin-bottom:.45em}
+table.t{border-collapse:collapse;width:100%;font-size:.92rem;margin:0}
+table.t th,table.t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:700 12px var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.t td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tw{overflow-x:auto;margin:1.4em 0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.tw table{min-width:520px}
+
+/* lab panel */
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:2.2em 0 1em;overflow:hidden}
+.lab-h{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--navy);color:var(--ice);font:700 14px var(--display)}
+.lab-h i{width:10px;height:10px;background:var(--gold);display:block;transform:rotate(45deg);flex:none}
+:root[data-theme="dark"] .lab-h{background:var(--panel-2)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lab-h{background:var(--panel-2)}}
+.lab-b{padding:18px;font-family:var(--display);font-size:15px;line-height:1.5}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px;margin-bottom:16px}
+.ctrls label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;color:var(--muted);min-width:0}
+.ctrls label span.v{color:var(--fg);font-family:var(--mono);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=number],input[type=text],select,textarea{font:500 15px var(--display);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:62px;line-height:1.4}
+.btn{font:700 14px var(--display);background:var(--gold);color:#0B1F3A;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:700 13px var(--display);background:transparent;color:var(--muted);border:0;padding:8px 13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}}
+.chart{width:100%;height:auto;display:block}
+.chart .t{fill:var(--muted);font:11px var(--mono)}
+.chart .tl{fill:var(--fg);font:700 12px var(--display)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ax{stroke:var(--muted);stroke-width:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.stat small{display:block;font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.stat b{font:500 20px var(--mono);overflow-wrap:anywhere}
+.verdict{border-left:4px solid var(--gold);background:var(--bg);padding:12px 14px;border-radius:0 8px 8px 0;font-size:15px;line-height:1.55;margin-top:12px}
+.verdict.good{border-color:var(--good)}.verdict.bad{border-color:var(--bad)}.verdict.warn{border-color:var(--warn)}
+.verdict strong{font-weight:800}
+.pill{display:inline-block;font:700 11px var(--display);letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.pill.good{color:var(--good);border-color:var(--good)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+
+/* sorter */
+.mrow{display:grid;grid-template-columns:1fr 190px;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.mrow .nm{font-weight:700}
+.mrow .why{grid-column:1/-1;font-size:13.5px;color:var(--muted);display:none}
+.mrow.show .why{display:block}
+.mrow.ok select{border-color:var(--good)}.mrow.no select{border-color:var(--bad)}
+.mrow .tag{font:700 12px var(--display)}
+.mrow.ok .tag{color:var(--good)}.mrow.no .tag{color:var(--bad)}
+@media(max-width:560px){.mrow{grid-template-columns:1fr}}
+
+/* checklist */
+.chk{list-style:none;padding:0;margin:0}
+.chk li{margin:0}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;font-family:var(--body);font-size:1rem;line-height:1.5}
+.chk input{margin-top:5px;accent-color:var(--gold);width:17px;height:17px;flex:none}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:1.4em 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.95rem;line-height:1.55;min-width:0}
+.card h4{font:800 15px var(--display);margin:0 0 6px}
+pre{background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:16px;overflow-x:auto;font:400 13px/1.6 var(--mono);margin:1.2em 0;max-width:100%}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;font:700 16px var(--display)}
+details p{margin:8px 0 0;font-size:.95rem}
+.formula{font-family:var(--mono);font-size:.86em;background:var(--panel-2);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:1.2em 0;line-height:1.7}
+footer{border-top:1px solid var(--line);padding-block:32px 60px;color:var(--muted);font-size:.9rem}
+.theme{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;font:700 12px var(--display);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:8px 13px;cursor:pointer}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.prog i{transition:none}}
+
+.tog{display:inline-flex;gap:7px;align-items:center;font:700 13px var(--display);color:var(--muted);cursor:pointer}
+.tog input{accent-color:var(--gold);width:16px;height:16px}
+.wrapseg{flex-wrap:wrap}
+.hint{font:15px/1.55 var(--body);color:var(--muted);margin:0 0 12px;max-width:none}
+mark{background:var(--gold-soft);color:inherit;padding:0 3px;border-radius:3px}
+.nospeech .spk{display:none}
+.mini{font:700 12px var(--display);background:transparent;color:var(--accent);border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer;flex:none}
+.phr{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.phr .en{font:17px/1.45 var(--body);min-width:0}
+.qc{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding:0;background:var(--bg)}
+.qc summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.qc summary::-webkit-details-marker{display:none}
+.qc .qt{flex:1 1 100%;font:700 17px/1.35 var(--display);color:var(--fg)}
+.qc[open]{background:var(--panel)}
+.qc[open] summary{border-bottom:1px solid var(--line)}
+.qb{padding:6px 14px 16px}
+.qb h5,.simbox h5{font:800 12px var(--display);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:16px 0 6px}
+.qb ol.plain{font:15px/1.5 var(--body);margin-bottom:0}
+.pill.who{color:var(--accent);border-color:var(--gold)}
+.ansbox{font:17px/1.6 var(--body);background:var(--panel-2);border-radius:8px;padding:12px 14px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px var(--mono);border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--panel)}
+.simbox{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.simtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.timer{margin-left:auto;font:500 26px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.timer.ok{color:var(--good)}.timer.over{color:var(--bad)}
+.simq{font:800 clamp(1.3rem,3.6vw,1.8rem)/1.25 var(--display);margin:6px 0 14px;text-wrap:balance}
+.hidden-q{font:500 16px var(--display);color:var(--muted)}
+.btn[aria-pressed=true]{background:var(--navy);color:var(--ice);border-color:var(--navy)}
+.starrow{display:grid;grid-template-columns:110px 1fr;gap:12px;margin-bottom:8px;align-items:stretch}
+.starl{border-left:4px solid var(--gold);padding-left:10px}
+.starl b{font:800 26px var(--display);display:block}.starl small{font:500 12px/1.3 var(--display);color:var(--muted)}
+@media(max-width:560px){.starrow{grid-template-columns:1fr}}
+.fc{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;width:100%;min-height:190px;border:2px solid var(--gold);border-radius:12px;background:var(--bg);color:var(--fg);cursor:pointer;padding:20px;text-align:center}
+.fcw{font:800 clamp(1.4rem,4vw,2rem)/1.2 var(--display)}.fcs{font:500 13px var(--mono);color:var(--muted)}.fce{font:italic 17px/1.5 var(--body)}
+.opts{display:grid;gap:8px}
+.opt{font:500 17px/1.4 var(--body);text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer}
+.opt.right{border-color:var(--good);box-shadow:inset 4px 0 0 var(--good)}
+.opt.wrong{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+.opt.dim{opacity:.7}
+.numgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.numc{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;min-height:74px}
+.numc.open{border-color:var(--gold)}
+.nw{font:500 17px var(--mono)}.ns{font:italic 16px/1.4 var(--body);color:var(--accent)}
+details.all{margin-top:14px;border:0}
+table.t.wrap td{white-space:normal;vertical-align:top}
+table.t.wrap small{font-family:var(--mono);color:var(--muted)}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font:700 12px var(--display);color:var(--muted);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:6px}
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.split2{grid-template-columns:1fr}}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+
+.wrapseg{flex-wrap:wrap}
+</style>
+<header class="hero gut">
+  <div class="col">
+    <div>
+      <span class="kicker">Для Аси · основы статистики</span>
+      <h1>Статистика аналитика: основы</h1>
+      <p class="lead">Среднее и медиана, дисперсия, распределения «правильные» и «неправильные», доли и конверсии, z-оценки и логика проверки гипотез: p-value, ошибки первого и второго рода, мощность, разница между z- и t-тестом. Всё на метриках сервиса доставки.</p>
+      <div class="meta"><span><b>≈ 45 мин</b> чтения</span><span><b>10</b> моделей</span><span><b>10</b> вопросов с собеседований</span><span>сквозной пример: <b>сервис доставки</b></span></div>
+    </div>
+    <svg viewBox="0 0 420 260" role="img" aria-label="Нормальное и скошенное распределения">
+      <line x1="20" y1="220" x2="400" y2="220" stroke="#9DB2CC" stroke-width="1.5"/>
+      <path d="M40,218 C90,216 110,60 150,60 C190,60 210,216 260,218" fill="none" stroke="#5878A6" stroke-width="4"/>
+      <path d="M120,218 C140,218 150,40 175,40 C210,40 240,170 290,200 C330,214 370,217 400,218" fill="none" stroke="#D4AF37" stroke-width="4"/>
+      <line x1="150" y1="60" x2="150" y2="220" stroke="#5878A6" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="185" y1="44" x2="185" y2="220" stroke="#EAF1F8" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="225" y1="98" x2="225" y2="220" stroke="#D4AF37" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="185" y="244" text-anchor="middle" fill="#EAF1F8" font-family="IBM Plex Mono,monospace" font-size="12">медиана</text>
+      <text x="238" y="92" fill="#D4AF37" font-family="IBM Plex Mono,monospace" font-size="12">среднее</text>
+    </svg>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Разделы">
+  <div class="gut"><div class="nav-in" id="nav"><a class="home" href="index.html">← Карта курса</a></div></div>
+  <div class="bar"><i id="bar"></i></div>
+</nav>
+
+<main class="gut">
+<div class="col">
+
+<section class="ch" id="basics" style="padding-top:36px">
+  <div class="ch-h"><span class="ch-n">Раздел 1</span><h2>Выборка, совокупность и типы метрик</h2></div>
+  <p>Статистика нужна потому, что мы почти никогда не видим всю картину. Мы видим 10 000 заказов за неделю и хотим понять, как ведут себя все клиенты, в том числе завтрашние. Все клиенты, о которых мы хотим сделать вывод, — это <b>генеральная совокупность</b>. Данные, которые у нас есть, — <b>выборка</b>.</p>
+  <div class="cards">
+    <div class="card"><h4>Параметр</h4>Истинное значение для всей совокупности: «настоящая» конверсия, «настоящий» средний чек. Мы его не знаем. Обозначают греческими буквами: μ, σ, p.</div>
+    <div class="card"><h4>Статистика (оценка)</h4>Число, посчитанное по выборке: средний чек за неделю. Оно меняется от выборки к выборке. Обозначают латинскими буквами: x̄, s, p̂.</div>
+  </div>
+  <p>Прежде чем что-то считать, определи <b>тип метрики</b>. От него зависят и распределение, и формулы, и тест. В продукте почти все метрики относятся к четырём типам.</p>
+  <div class="tw"><table class="t wrap"><thead><tr><th>Тип</th><th>Значения</th><th>Примеры</th><th>Типичное распределение</th></tr></thead><tbody>
+    <tr><td><b>Бинарная</b></td><td>0 или 1 на пользователя</td><td>Сделал заказ, вернулся на D7, кликнул</td><td>Бернулли, биномиальное</td></tr>
+    <tr><td><b>Счётная</b></td><td>0, 1, 2, …</td><td>Заказов за месяц, обращений в поддержку</td><td>Пуассона</td></tr>
+    <tr><td><b>Непрерывная</b></td><td>Любое число</td><td>Чек, выручка, время доставки</td><td>Логнормальное, тяжёлый хвост</td></tr>
+    <tr><td><b>Отношение</b></td><td>Сумма / сумма</td><td>Средний чек = выручка / заказы, CTR</td><td>Требует особых методов</td></tr>
+  </tbody></table></div>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 1. Определи тип метрики</div>
+    <div class="lab-b">
+      <div id="m1-list"></div>
+      <div class="row" style="margin-top:14px"><button type="button" class="btn" id="m1-check">Проверить</button><button type="button" class="btn ghost" id="m1-reset">Сбросить</button><span id="m1-score" style="font-weight:700"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="center">
+  <div class="ch-h"><span class="ch-n">Раздел 2</span><h2>Центр: среднее, медиана, мода</h2></div>
+  <p>Чтобы описать метрику одним числом, ищут её «центр». Способов три, и они отвечают на разные вопросы.</p>
+  <ul class="plain">
+    <li><b>Среднее (mean)</b> — сумма, делённая на количество. Отвечает на вопрос «сколько в сумме»: средний чек × число заказов = выручка. Чувствительно к выбросам.</li>
+    <li><b>Медиана (median)</b> — значение посередине упорядоченного ряда: половина меньше, половина больше. Отвечает на вопрос «какой типичный клиент». Устойчива к выбросам.</li>
+    <li><b>Мода (mode)</b> — самое частое значение. Полезна для дискретных данных: самый частый размер заказа — 1 пицца.</li>
+  </ul>
+  <p>Есть и компромисс: <b>усечённое среднее</b> (trimmed mean) отбрасывает по 5–10% самых маленьких и самых больших значений и усредняет остальное.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 2. Один крупный заказ и средний чек</div>
+    <div class="lab-b">
+      <p class="hint">20 заказов за час. Двигай самый крупный заказ: например, корпоративный обед на весь офис.</p>
+      <div class="ctrls"><label>Самый крупный заказ, ₽ <span class="v" id="m2-w-v"></span><input type="range" id="m2-w" min="2000" max="60000" step="500" value="3000"></label></div>
+      <svg class="chart" id="m2-chart" viewBox="0 0 720 170" role="img" aria-label="Заказы на числовой оси"></svg>
+      <div class="stats" id="m2-stats"></div>
+      <div class="verdict" id="m2-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Правило для отчётов.</b> Для денег и времени всегда показывай и среднее, и медиану. Если они сильно расходятся, распределение скошено, и «средний клиент» никому не соответствует.</div>
+</section>
+
+<section class="ch" id="spread">
+  <div class="ch-h"><span class="ch-n">Раздел 3</span><h2>Разброс: дисперсия и стандартное отклонение</h2></div>
+  <p>Два сервиса доставляют в среднем за 35 минут. Но у одного почти все заказы приходят за 32–38 минут, а у другого то за 15, то за час. Для клиента это очень разные сервисы. Центр этого не показывает, нужна мера <b>разброса</b>.</p>
+  <ul class="plain">
+    <li><b>Дисперсия (variance)</b> — среднее квадратов отклонений от среднего. Квадрат нужен, чтобы плюсы и минусы не взаимно уничтожались. Единицы измерения — «минуты в квадрате», поэтому её неудобно читать.</li>
+    <li><b>Стандартное отклонение (SD, σ)</b> — корень из дисперсии, в тех же единицах, что и метрика: «типичное отклонение от среднего — 4 минуты».</li>
+    <li><b>Межквартильный размах (IQR)</b> — разница между 75-м и 25-м перцентилями: где лежит средняя половина значений. Устойчив к выбросам.</li>
+    <li><b>Коэффициент вариации (CV)</b> — SD / среднее. Позволяет сравнивать разброс метрик разного масштаба.</li>
+  </ul>
+  <div class="formula">дисперсия s² = Σ(xᵢ − x̄)² / (n − 1),   SD s = √s²</div>
+  <p>Делим на n − 1, а не на n, потому что среднее посчитано по той же выборке. Отклонения от «своего» среднего в среднем чуть меньше, чем от настоящего, и деление на n − 1 это исправляет (поправка Бесселя).</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 3. Одинаковое среднее, разный разброс</div>
+    <div class="lab-b">
+      <div class="ctrls"><label>Разброс сервиса B (SD), мин <span class="v" id="m3-s-v"></span><input type="range" id="m3-s" min="1" max="15" step="0.5" value="9"></label><label class="tog" style="flex-direction:row;align-self:end"><input type="checkbox" id="m3-dev" checked> показать отклонения от среднего</label></div>
+      <svg class="chart" id="m3-chart" viewBox="0 0 720 260" role="img" aria-label="Время доставки двух сервисов"></svg>
+      <div class="stats" id="m3-stats"></div>
+      <div class="verdict" id="m3-note"></div>
+    </div>
+  </div>
+  <p>На графике выше «ящики» — это <b>box plot</b>: ящик от 25-го до 75-го перцентиля, линия внутри — медиана, «усы» показывают основной диапазон значений. Перцентили важны в продукте сами по себе: SLA доставки часто формулируют как «95% заказов быстрее 50 минут» (p95).</p>
+</section>
+
+<section class="ch" id="zoo">
+  <div class="ch-h"><span class="ch-n">Раздел 4</span><h2>Зоопарк распределений</h2></div>
+  <p>Распределение показывает, какие значения метрика принимает и как часто. У разных типов метрик свои типичные распределения, и от формы зависит, какие инструменты работают. Нормальное распределение — самое знаменитое, но в продукте «чистое» нормальное встречается редко: деньги и время обычно скошены вправо и имеют тяжёлый хвост.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 4. Выбери распределение и покрути параметры</div>
+    <div class="lab-b">
+      <div class="row"><div class="seg wrapseg" role="group" aria-label="Распределение" id="m4-seg"></div></div>
+      <p class="hint" id="m4-desc"></p>
+      <div class="ctrls">
+        <label><span id="m4-l1"></span> <span class="v" id="m4-a-v"></span><input type="range" id="m4-a"></label>
+        <label><span id="m4-l2"></span> <span class="v" id="m4-b-v"></span><input type="range" id="m4-b"></label>
+      </div>
+      <svg class="chart" id="m4-chart" viewBox="0 0 720 280" role="img" aria-label="Гистограмма распределения"></svg>
+      <div class="stats" id="m4-stats"></div>
+      <div class="verdict" id="m4-note"></div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h4>«Правильные»</h4>Симметричные, без тяжёлых хвостов: среднее ≈ медиане, SD хорошо описывает разброс, стандартные формулы работают даже на небольших выборках.</div>
+    <div class="card"><h4>«Неправильные»</h4>Скошенные (выручка, чек), с тяжёлым хвостом («киты»), многовершинные (смесь сегментов). Среднее обманчиво, нужны большие выборки или устойчивые методы.</div>
+    <div class="card"><h4>Асимметрия (skewness)</h4>Положительная — длинный хвост вправо, среднее больше медианы. Почти все денежные метрики именно такие.</div>
+  </div>
+</section>
+
+<section class="ch" id="prop">
+  <div class="ch-h"><span class="ch-n">Раздел 5</span><h2>Доли и конверсии</h2></div>
+  <p>Самый частый тип метрики в продукте — доля: конверсия в заказ, удержание, CTR. Каждый пользователь даёт 1 или 0, это <b>распределение Бернулли</b>. У него удобные свойства:</p>
+  <div class="formula">среднее = p,   дисперсия = p · (1 − p),   SD = √(p(1 − p))<br>стандартная ошибка доли по n пользователям: SE = √(p(1 − p) / n)</div>
+  <p>Обрати внимание на <b>p(1 − p)</b>: при конверсии 50% дисперсия максимальна, при 1% очень мала. Но относительная точность при маленькой конверсии хуже: ошибка в 0,3 п.п. при конверсии 1% — это 30% от самой метрики. Поэтому редкие события (покупки, фрод) требуют больших выборок.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 5. Насколько «прыгает» конверсия от выборки к выборке</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Настоящая конверсия p <span class="v" id="m5-p-v"></span><input type="range" id="m5-p" min="0.01" max="0.5" step="0.01" value="0.08"></label>
+        <label>Посетителей в выборке n <span class="v" id="m5-n-v"></span><input type="range" id="m5-n" min="50" max="10000" step="50" value="1000"></label>
+      </div>
+      <p class="hint">Мы 2 000 раз берём n случайных посетителей и считаем конверсию. Столбики — как часто выходила каждая конверсия, линия — нормальное приближение.</p>
+      <svg class="chart" id="m5-chart" viewBox="0 0 720 260" role="img" aria-label="Распределение выборочной конверсии"></svg>
+      <div class="stats" id="m5-stats"></div>
+      <div class="verdict" id="m5-note"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="zscore">
+  <div class="ch-h"><span class="ch-n">Раздел 6</span><h2>Нормальное распределение и z-оценка</h2></div>
+  <p>Нормальное распределение (колокол Гаусса) описывается двумя числами: средним μ и стандартным отклонением σ. Для него работает <b>правило 68–95–99,7</b>: в пределах ±1σ от среднего лежит 68% значений, ±2σ — около 95%, ±3σ — 99,7%.</p>
+  <p><b>z-оценка</b> показывает, на сколько стандартных отклонений значение отстоит от среднего: z = (x − μ) / σ. Это универсальный язык: z = 2 значит «необычно», независимо от того, заказы это, минуты или рубли. На z-оценках строятся алерты на дашбордах и, как увидим дальше, статистические тесты.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 6. Сегодняшний день необычный?</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Среднее число заказов в день μ <span class="v" id="m6-m-v"></span><input type="range" id="m6-m" min="800" max="2000" step="50" value="1200"></label>
+        <label>Стандартное отклонение σ <span class="v" id="m6-s-v"></span><input type="range" id="m6-s" min="40" max="300" step="10" value="120"></label>
+        <label>Заказов сегодня <span class="v" id="m6-x-v"></span><input type="range" id="m6-x" min="400" max="2600" step="10" value="1460"></label>
+      </div>
+      <div class="row"><label class="tog"><input type="checkbox" id="m6-rule"> показать правило 68–95–99,7</label></div>
+      <svg class="chart" id="m6-chart" viewBox="0 0 720 260" role="img" aria-label="Нормальное распределение и сегодняшний день"></svg>
+      <div class="stats" id="m6-stats"></div>
+      <div class="verdict" id="m6-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Осторожно с z на скошенных данных.</b> Правило 68–95–99,7 верно только для нормального распределения. Для выручки с тяжёлым хвостом «3σ» случается гораздо чаще, чем в 0,3% случаев. Для алертов на такие метрики лучше перцентили или z по логарифму.</div>
+</section>
+
+<section class="ch" id="clt">
+  <div class="ch-h"><span class="ch-n">Раздел 7</span><h2>Почему средние ведут себя нормально</h2></div>
+  <p>Если чеки скошены, почему статистические тесты так часто используют нормальное распределение? Потому что тесты работают не с отдельными чеками, а со <b>средними</b>. Центральная предельная теорема (ЦПТ) говорит: среднее по достаточно большой выборке распределено почти нормально, какой бы ни была форма исходных данных. Разброс средних называется <b>стандартной ошибкой</b>:</p>
+  <div class="formula">SE = σ / √n</div>
+  <p>Это самая важная формула статистики аналитика: точность растёт как корень из размера выборки. Чтобы уменьшить ошибку вдвое, нужно вчетверо больше данных.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 7. Средний чек по выборкам разного размера</div>
+    <div class="lab-b">
+      <div class="ctrls"><label>Заказов в каждой выборке n <span class="v" id="m7-n-v"></span><input type="range" id="m7-n" min="1" max="200" step="1" value="5"></label></div>
+      <div class="legend"><span><i style="background:var(--muted)"></i>отдельные чеки</span><span><i style="background:var(--b)"></i>средние чеки 2 000 выборок</span><span><i style="background:var(--a)"></i>нормальное приближение</span></div>
+      <svg class="chart" id="m7-chart" viewBox="0 0 720 260" role="img" aria-label="Распределение средних чеков"></svg>
+      <div class="stats" id="m7-stats"></div>
+      <div class="verdict" id="m7-note"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="htest">
+  <div class="ch-h"><span class="ch-n">Раздел 8</span><h2>Логика проверки гипотез и p-value</h2></div>
+  <p>Проверка гипотез похожа на суд с презумпцией невиновности. Мы начинаем с <b>нулевой гипотезы H₀</b>: «разницы нет, всё объясняется случайностью». <b>Альтернативная гипотеза H₁</b>: «разница есть». Затем смотрим, насколько данные были бы удивительны, если бы H₀ была верна.</p>
+  <ol class="plain">
+    <li>Формулируем H₀ и H₁ и уровень значимости α (обычно 5%) <b>до</b> того, как смотрим на данные.</li>
+    <li>Считаем <b>тестовую статистику</b>: насколько наблюдаемая разница велика по сравнению со своей стандартной ошибкой. Для долей и средних на больших выборках это z = разница / SE.</li>
+    <li>Считаем <b>p-value</b>: вероятность получить такую или ещё более крайнюю разницу, <b>если H₀ верна</b>.</li>
+    <li>Если p-value меньше α, отвергаем H₀: результат статистически значим. Если нет, говорим «не удалось отвергнуть H₀». Это не то же самое, что «доказали, что эффекта нет».</li>
+  </ol>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 8. Конверсия в заказ: новая корзина против старой</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Конверсия старой корзины <span class="v" id="m8-p-v"></span><input type="range" id="m8-p" min="0.03" max="0.4" step="0.01" value="0.1"></label>
+        <label>Наблюдаемый прирост, п.п. <span class="v" id="m8-d-v"></span><input type="range" id="m8-d" min="-2" max="3" step="0.05" value="0.8"></label>
+        <label>Пользователей в каждой группе <span class="v" id="m8-n-v"></span><input type="range" id="m8-n" min="500" max="30000" step="500" value="8000"></label>
+      </div>
+      <div class="row"><div class="seg" role="group" aria-label="Тип гипотезы" id="m8-seg"></div></div>
+      <svg class="chart" id="m8-chart" viewBox="0 0 720 260" role="img" aria-label="Нулевое распределение и наблюдаемая z-статистика"></svg>
+      <div class="stats" id="m8-stats"></div>
+      <div class="verdict" id="m8-note"></div>
+    </div>
+  </div>
+  <h3>Двусторонняя или односторонняя гипотеза</h3>
+  <p>Двусторонний тест проверяет «есть ли разница в любую сторону», односторонний — «стало ли лучше». Односторонний даёт меньший p-value при том же результате, поэтому соблазнителен. Но выбирать сторону нужно до теста и честно: если новая корзина может и навредить, а это почти всегда так, используй двусторонний тест.</p>
+</section>
+
+<section class="ch" id="errors">
+  <div class="ch-h"><span class="ch-n">Раздел 9</span><h2>Ошибки первого и второго рода, мощность</h2></div>
+  <p>Тест может ошибиться двумя способами. Удобная аналогия — пожарная сигнализация.</p>
+  <div class="tw"><table class="t wrap"><thead><tr><th></th><th>Эффекта на самом деле нет (H₀ верна)</th><th>Эффект на самом деле есть (H₁ верна)</th></tr></thead><tbody>
+    <tr><td><b>Тест «значимо»</b></td><td><b style="color:var(--bad)">Ошибка I рода (α)</b>: ложная тревога, сигнализация без пожара. Раскатили бесполезную фичу.</td><td><b style="color:var(--good)">Верно</b>: мощность (1 − β)</td></tr>
+    <tr><td><b>Тест «не значимо»</b></td><td><b style="color:var(--good)">Верно</b> (1 − α)</td><td><b style="color:var(--warn)">Ошибка II рода (β)</b>: пропуск, пожар без сигнализации. Выбросили хорошую фичу.</td></tr>
+  </tbody></table></div>
+  <p>α мы выбираем сами (порог значимости). β зависит от размера эффекта, размера выборки и шума. <b>Мощность</b> = 1 − β: вероятность заметить эффект, если он есть. Обычно её планируют на уровне 80%. Уменьшить обе ошибки одновременно можно только одним способом: собрать больше данных.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 9. α, β и мощность на одной картинке</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Настоящий прирост конверсии, п.п. <span class="v" id="m9-e-v"></span><input type="range" id="m9-e" min="0" max="2" step="0.05" value="0.8"></label>
+        <label>Пользователей в каждой группе <span class="v" id="m9-n-v"></span><input type="range" id="m9-n" min="500" max="30000" step="500" value="8000"></label>
+      </div>
+      <div class="row"><span style="font-weight:700;color:var(--muted)">α:</span><div class="seg" role="group" aria-label="Уровень значимости" id="m9-seg"></div></div>
+      <div class="legend"><span><i style="background:var(--bad)"></i>α — ложная тревога</span><span><i style="background:var(--a)"></i>β — пропуск эффекта</span><span><i style="background:var(--b)"></i>мощность</span></div>
+      <svg class="chart" id="m9-chart" viewBox="0 0 720 260" role="img" aria-label="Распределения разницы при H0 и H1"></svg>
+      <div class="stats" id="m9-stats"></div>
+      <div class="verdict" id="m9-note"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="tests">
+  <div class="ch-h"><span class="ch-n">Раздел 10</span><h2>z-тест, t-тест и другие развилки</h2></div>
+  <p>Логика у всех тестов одинаковая: статистика = эффект / шум, затем p-value. Различаются они тем, какую статистику считают и какое распределение берут для неё. Здесь главные развилки, а подробный выбор теста (хи-квадрат, Манн–Уитни, бутстрап) разберём в следующем уроке.</p>
+  <div class="tw"><table class="t wrap"><thead><tr><th>Развилка</th><th>Вариант 1</th><th>Вариант 2</th></tr></thead><tbody>
+    <tr><td><b>Известен ли разброс?</b></td><td><b>z-тест</b>: σ известна или выборка большая (для долей SD вычисляется из p)</td><td><b>t-тест</b>: σ оцениваем по малой выборке, распределение t с «толстыми хвостами»</td></tr>
+    <tr><td><b>Сколько групп?</b></td><td>Одновыборочный: сравниваем с константой («средний чек больше 900 ₽?»)</td><td>Двухвыборочный: сравниваем две группы (A/B)</td></tr>
+    <tr><td><b>Связаны ли наблюдения?</b></td><td>Независимые: разные пользователи в группах</td><td>Парные: одни и те же пользователи до и после, курьер в два дня</td></tr>
+    <tr><td><b>Направление</b></td><td>Двусторонний: «отличается»</td><td>Односторонний: «больше»</td></tr>
+  </tbody></table></div>
+  <p>t-распределение похоже на нормальное, но с более тяжёлыми хвостами: на маленьких выборках мы меньше уверены в оценке разброса, и тест это учитывает. Число <b>степеней свободы</b> (df ≈ n − 1) задаёт, насколько хвосты тяжелее. При df больше 30–50 t почти не отличается от нормального, поэтому в A/B-тестах на тысячах пользователей z- и t-тест дают одно и то же.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 10. t-распределение против нормального</div>
+    <div class="lab-b">
+      <div class="ctrls"><label>Степени свободы (≈ размер выборки − 1) <span class="v" id="m10-d-v"></span><input type="range" id="m10-d" min="1" max="60" step="1" value="4"></label></div>
+      <div class="legend"><span><i style="background:var(--a)"></i>нормальное (z)</span><span><i style="background:var(--b)"></i>t-распределение</span></div>
+      <svg class="chart" id="m10-chart" viewBox="0 0 720 250" role="img" aria-label="Нормальное и t-распределение"></svg>
+      <div class="stats" id="m10-stats"></div>
+      <div class="verdict" id="m10-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Парный тест — недооценённый инструмент.</b> Когда сравниваются одни и те же объекты (тот же курьер в разные дни, тот же магазин до и после), анализируют разности внутри пары. Различия между объектами исчезают из шума, и тест становится намного чувствительнее.</div>
+</section>
+
+<section class="ch" id="interview">
+  <div class="ch-h"><span class="ch-n">Раздел 11</span><h2>Частые ошибки и вопросы с собеседований</h2></div>
+  <div class="cards">
+    <div class="card"><h4>«p = 0,03, значит, гипотеза верна с вероятностью 97%»</h4>Нет. p-value считается при условии, что H₀ верна, и ничего не говорит о вероятности самой гипотезы.</div>
+    <div class="card"><h4>«Не значимо, значит, эффекта нет»</h4>Нет. Возможно, мала мощность. Смотри на доверительный интервал: узкий вокруг нуля или широкий.</div>
+    <div class="card"><h4>«Значимо, значит, важно»</h4>На миллионе пользователей значимой будет и разница в 0,01 п.п. Оценивай размер эффекта.</div>
+    <div class="card"><h4>«Средний клиент тратит 1 500 ₽»</h4>При скошенном распределении большинство тратит меньше среднего. Говори о медиане и перцентилях.</div>
+    <div class="card"><h4>«SD и SE — одно и то же»</h4>SD — разброс отдельных значений, SE — разброс оценки среднего. SE = SD / √n.</div>
+    <div class="card"><h4>«Данные ненормальны, t-тест нельзя»</h4>На больших выборках t-тест сравнивает средние и работает благодаря ЦПТ. Проблемы начинаются на малых выборках и тяжёлых хвостах.</div>
+  </div>
+  <div class="prog"><i id="iq-prog"></i></div>
+  <div id="iq-count" style="font-weight:700;margin-bottom:10px"></div>
+  <div id="iq-list"></div>
+</section>
+
+<section class="ch" id="glossary">
+  <div class="ch-h"><span class="ch-n">Раздел 12</span><h2>Словарь и шпаргалка</h2></div>
+  <div class="tw" id="gl-table"></div>
+  <div class="formula">Среднее x̄ = Σxᵢ / n      Дисперсия s² = Σ(xᵢ − x̄)² / (n − 1)      SD s = √s²<br>Доля: SD = √(p(1 − p))      SE среднего = s / √n      SE доли = √(p(1 − p) / n)<br>z = (x − μ) / σ      Тест: z = (p̂_B − p̂_A) / SE_разницы      Мощность = 1 − β</div>
+  <p>В Google Sheets: <span class="mono">AVERAGE</span>, <span class="mono">MEDIAN</span>, <span class="mono">STDEV.S</span>, <span class="mono">VAR.S</span>, <span class="mono">PERCENTILE.INC</span>, <span class="mono">STANDARDIZE</span> (z-оценка), <span class="mono">NORM.S.DIST</span> (p-value по z), <span class="mono">T.TEST</span>. В SQL: <span class="mono">AVG</span>, <span class="mono">STDDEV_SAMP</span>, <span class="mono">PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY x)</span>, в ClickHouse <span class="mono">quantile(0.5)(x)</span>.</p>
+</section>
+
+</div>
+</main>
+
+<footer class="gut"><div class="col">Материал подготовлен для Аси. Все модели работают прямо в браузере, данные в них учебные (сгенерированы). Следующий урок — статистические тесты: как выбрать тест, хи-квадрат, Манн–Уитни, бутстрап. <a href="index.html">Вернуться к карте курса</a>.</div></footer>
+
+<button type="button" class="theme" id="theme" aria-label="Переключить тему">Тема</button>
+
+<script>
+
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const fmt=(x,d=2)=>Number(x).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtInt=x=>Math.round(x).toLocaleString('ru-RU');
+const pct=(x,d=1)=>fmt(x*100,d)+'%';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fmtA=v=>String(+Number(v).toFixed(2)).replace('.',',');
+const sgn=(x,d=2)=>(x>=0?'+':'−')+fmt(Math.abs(x),d);
+const fmtP=p=>p<0.0001?'< 0,0001':fmt(p,4);
+
+/* ---------- математика ---------- */
+function erfc(x){const z=Math.abs(x),t=1/(1+0.5*z);
+  const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));
+  return x>=0?r:2-r;}
+const Phi=x=>0.5*erfc(-x/Math.SQRT2);
+const phi=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+const pNorm=z=>erfc(Math.abs(z)/Math.SQRT2);
+const sig=x=>1/(1+Math.exp(-clamp(x,-40,40)));
+function rng(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function uniforms(seed,n){const r=rng(seed);return Array.from({length:n},()=>r());}
+function normals(seed,n){const r=rng(seed);const o=[];for(let i=0;i<n;i++){let u=0;while(u===0)u=r();const v=r();o.push(Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v));}return o;}
+function gauss(){let u=0;while(u===0)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random());}
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(a,b,x){const FP=1e-300;const qab=a+b,qap=a+1,qam=a-1;let c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;
+  for(let m=1;m<=200;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-12)break;}
+  return h;}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+const pT=(t,df)=>ibeta(df/(df+t*t),df/2,0.5);
+const tcCache={};
+function tCrit(df){if(df>2000)return 1.96;if(tcCache[df])return tcCache[df];let lo=0,hi=60;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(pT(m,df)>0.05)lo=m;else hi=m;}return tcCache[df]=(lo+hi)/2;}
+function inv(A){const n=A.length;const M=A.map((r,i)=>[...r,...Array.from({length:n},(_,j)=>i===j?1:0)]);
+  for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];const d=M[i][i];if(Math.abs(d)<1e-12)return null;
+    for(let j=0;j<2*n;j++)M[i][j]/=d;for(let r=0;r<n;r++){if(r!==i){const f=M[r][i];if(f!==0)for(let j=0;j<2*n;j++)M[r][j]-=f*M[i][j];}}}
+  return M.map(r=>r.slice(n));}
+function ols(X,y){
+  const n=X.length,k=X[0].length;const A=Array.from({length:k},()=>Array(k).fill(0)),b=Array(k).fill(0);
+  for(let i=0;i<n;i++){const xi=X[i];for(let a=0;a<k;a++){b[a]+=xi[a]*y[i];for(let c=0;c<k;c++)A[a][c]+=xi[a]*xi[c];}}
+  const Ai=inv(A);if(!Ai)return null;
+  const beta=Ai.map(r=>r.reduce((s,v,j)=>s+v*b[j],0));
+  const fitted=X.map(xi=>xi.reduce((s,v,j)=>s+v*beta[j],0));
+  const resid=y.map((v,i)=>v-fitted[i]);const sse=resid.reduce((s,e)=>s+e*e,0);
+  const my=y.reduce((s,v)=>s+v,0)/n,sst=y.reduce((s,v)=>s+(v-my)**2,0);
+  const df=n-k,s2=sse/Math.max(1,df);
+  const se=beta.map((_,j)=>Math.sqrt(Math.max(0,s2*Ai[j][j])));
+  const t=beta.map((v,j)=>se[j]>0?v/se[j]:0);const p=t.map(v=>df>0?pT(v,df):1);
+  const h=X.map(xi=>{let s=0;for(let a=0;a<k;a++)for(let c=0;c<k;c++)s+=xi[a]*Ai[a][c]*xi[c];return s;});
+  const r2=sst>0?1-sse/sst:0,adj=1-(1-r2)*(n-1)/Math.max(1,df);
+  return {beta,se,t,p,fitted,resid,sse,sst,df,s2,r2,adj,h,n,k,Ai,tc:df>0?tCrit(df):1.96};
+}
+function glm(X,y,link){
+  const n=X.length,k=X[0].length;let beta=Array(k).fill(0),Ai=null;
+  for(let it=0;it<50;it++){
+    const A=Array.from({length:k},()=>Array(k).fill(0)),b=Array(k).fill(0);
+    for(let i=0;i<n;i++){const xi=X[i];let eta=0;for(let a=0;a<k;a++)eta+=xi[a]*beta[a];eta=clamp(eta,-30,30);
+      let mu,dmu;if(link==='logit'){mu=1/(1+Math.exp(-eta));dmu=mu*(1-mu);}else{mu=Phi(eta);dmu=phi(eta);}
+      mu=clamp(mu,1e-10,1-1e-10);dmu=Math.max(dmu,1e-10);
+      const w=dmu*dmu/(mu*(1-mu)),z=eta+(y[i]-mu)/dmu;
+      for(let a=0;a<k;a++){b[a]+=w*xi[a]*z;for(let c=0;c<k;c++)A[a][c]+=w*xi[a]*xi[c];}}
+    const Ainv=inv(A);if(!Ainv)break;Ai=Ainv;
+    const nb=Ai.map(r=>r.reduce((s,v,j)=>s+v*b[j],0));let d=0;for(let a=0;a<k;a++)d=Math.max(d,Math.abs(nb[a]-beta[a]));beta=nb;if(d<1e-8)break;
+  }
+  if(!Ai)return null;
+  const mu=X.map(xi=>{const eta=clamp(xi.reduce((s,v,j)=>s+v*beta[j],0),-30,30);return link==='logit'?sig(eta):Phi(eta);});
+  let ll=0;for(let i=0;i<n;i++){const m=clamp(mu[i],1e-10,1-1e-10);ll+=y[i]*Math.log(m)+(1-y[i])*Math.log(1-m);}
+  const se=beta.map((_,j)=>Math.sqrt(Math.max(0,Ai[j][j])));const t=beta.map((v,j)=>se[j]>0?v/se[j]:0);
+  return {beta,se,t,p:t.map(pNorm),mu,ll,tc:1.96,n,k};
+}
+function niceTicks(a,b,n){const raw=(b-a)/n;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const f=raw/mag;const step=(f<1.5?1:f<3?2:f<7?5:10)*mag;const o=[];for(let v=Math.ceil(a/step-1e-9)*step;v<=b+1e-9;v+=step)o.push(+v.toFixed(10));return o;}
+function frame(c){
+  const X=v=>c.l+(v-c.x0)/(c.x1-c.x0)*(c.W-c.l-c.r),Y=v=>c.t+(1-(v-c.y0)/(c.y1-c.y0))*(c.H-c.t-c.b);
+  let s='';
+  (c.yt||[]).forEach(v=>{s+=`<line class="grid" x1="${c.l}" x2="${c.W-c.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="t" x="${c.l-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${(c.fy||fmtA)(v)}</text>`;});
+  (c.xt||[]).forEach(v=>{s+=`<line class="ax" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${c.H-c.b}" y2="${c.H-c.b+4}"/><text class="t" x="${X(v).toFixed(1)}" y="${c.H-c.b+17}" text-anchor="middle">${(c.fx||fmtA)(v)}</text>`;});
+  s+=`<line class="ax" x1="${c.l}" x2="${c.W-c.r}" y1="${c.H-c.b}" y2="${c.H-c.b}"/>`;
+  if(c.xl)s+=`<text class="t" x="${c.W-c.r}" y="${c.H-3}" text-anchor="end">${c.xl}</text>`;
+  if(c.yl)s+=`<text class="t" x="${c.l}" y="12">${c.yl}</text>`;
+  const id='cp'+Math.random().toString(36).slice(2,8);
+  const defs=`<defs><clipPath id="${id}"><rect x="${c.l}" y="${c.t}" width="${c.W-c.l-c.r}" height="${c.H-c.t-c.b}"/></clipPath></defs>`;
+  return {X,Y,s:defs+s,clip:inner=>`<g clip-path="url(#${id})">${inner}</g>`};
+}
+function lineSeg(F,x0,x1,f,col,w,dash){return `<line x1="${F.X(x0).toFixed(1)}" x2="${F.X(x1).toFixed(1)}" y1="${F.Y(f(x0)).toFixed(1)}" y2="${F.Y(f(x1)).toFixed(1)}" stroke="${col}" stroke-width="${w||2.5}"${dash?` stroke-dasharray="${dash}"`:''}/>`;}
+function curve(F,x0,x1,f,col,w,steps){steps=steps||120;const pts=[];for(let i=0;i<=steps;i++){const x=x0+(x1-x0)*i/steps;pts.push(F.X(x).toFixed(1)+','+F.Y(f(x)).toFixed(1));}return `<polyline fill="none" stroke="${col}" stroke-width="${w||2.5}" points="${pts.join(' ')}"/>`;}
+function coefTable(names,f,or){
+  const rows=names.map((nm,j)=>{const b=f.beta[j],se=f.se[j],lo=b-f.tc*se,hi=b+f.tc*se;
+    return `<tr><td>${nm}</td><td class="n">${fmt(b,3)}</td><td class="n">${fmt(se,3)}</td>${or?`<td class="n">${j===0?'—':fmt(Math.exp(b),2)}</td><td class="n">${j===0?'—':'['+fmt(Math.exp(lo),2)+'; '+fmt(Math.exp(hi),2)+']'}</td>`:`<td class="n">${fmt(f.t[j],2)}</td>`}<td class="n">${fmtP(f.p[j])}</td>${or?'':`<td class="n">[${fmt(lo,2)}; ${fmt(hi,2)}]</td>`}</tr>`;}).join('');
+  const head=or?'<th>Переменная</th><th>Коэф.</th><th>SE</th><th>OR</th><th>95% ДИ для OR</th><th>p-value</th>':'<th>Переменная</th><th>Коэф.</th><th>SE</th><th>t</th><th>p-value</th><th>95% ДИ</th>';
+  return `<table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+const statHtml=a=>a.map(s=>`<div class="stat"><small>${s[0]}</small><b>${s[1]}</b></div>`).join('');
+const setV=(id,t)=>{$('#'+id).textContent=t;};
+const seg=(sel,attr,cb)=>$$(sel).forEach(b=>b.addEventListener('click',()=>{const v=+b.dataset[attr];$$(sel).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cb(v);}));
+
+/* ---------- общие ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mean=a=>a.reduce((p,q)=>p+q,0)/a.length;
+const sum=a=>a.reduce((p,q)=>p+q,0);
+const sdv=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1));};
+const quant=(a,q)=>{const s=a.slice().sort((x,y)=>x-y);const i=(s.length-1)*q,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo);};
+const skew=a=>{const m=mean(a),s=sdv(a);return a.reduce((t,v)=>t+((v-m)/s)**3,0)/a.length;};
+function nrm(r){let u=0;while(u===0)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r());}
+const KEY='stat-basics-v1';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){store={};}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}};
+function segInit(box,items,cb,active){box.innerHTML=items.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===(active||0)}">${t}</button>`).join('');
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',box).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cb(+b.dataset.i);});}
+const rub=v=>fmtInt(v)+' ₽';
+const area=(F,x0,x1,f,col,op,steps)=>{steps=steps||160;const pts=[];for(let i=0;i<=steps;i++){const x=x0+(x1-x0)*i/steps;pts.push(F.X(x).toFixed(1)+','+F.Y(f(x)).toFixed(1));}return `<polygon points="${F.X(x0).toFixed(1)},${F.Y(0)} ${pts.join(' ')} ${F.X(x1).toFixed(1)},${F.Y(0)}" fill="${col}" fill-opacity="${op}"/>`;};
+const vl=(F,x,C,col,dash,w)=>`<line x1="${F.X(x).toFixed(1)}" x2="${F.X(x).toFixed(1)}" y1="${C.t}" y2="${C.H-C.b}" stroke="${col}" stroke-width="${w||2}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+
+/* ---------- навигация ---------- */
+const chapters=[['basics','1 · Типы метрик'],['center','2 · Среднее и медиана'],['spread','3 · Разброс'],['zoo','4 · Распределения'],['prop','5 · Доли'],['zscore','6 · z-оценка'],['clt','7 · ЦПТ'],['htest','8 · p-value'],['errors','9 · Ошибки'],['tests','10 · z и t'],['interview','11 · Собеседование'],['glossary','12 · Словарь']];
+const nav=$('#nav');
+chapters.forEach(([id,t])=>{const a=document.createElement('a');a.href='#'+id;a.textContent=t;a.dataset.id=id;nav.appendChild(a);});
+function onScroll(){const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;$('#bar').style.width=(max>0?clamp(h.scrollTop/max,0,1)*100:0)+'%';
+  let cur=null;chapters.forEach(([id])=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<140)cur=id;});$$('a',nav).forEach(a=>a.classList.toggle('on',a.dataset.id===cur));}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+$('#theme').addEventListener('click',()=>{const root=document.documentElement;const dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);root.setAttribute('data-theme',dark?'light':'dark');});
+
+/* ---------- Модель 1 ---------- */
+(function(){
+  const roles={b:'Бинарная',c:'Счётная',n:'Непрерывная',r:'Отношение'},order=Object.keys(roles);
+  const items=[
+    ['Сделал ли пользователь заказ в первую неделю','b','У каждого пользователя 0 или 1. Среднее по группе — это конверсия.'],
+    ['Число заказов клиента за месяц','c','Целые числа 0, 1, 2… Часто хорошо описывается распределением Пуассона (или более разбросанным).'],
+    ['Время доставки заказа','n','Любое положительное число минут. Обычно скошено вправо: бывают очень долгие доставки.'],
+    ['Средний чек в группе теста (выручка группы / число заказов)','r','Отношение двух сумм. Пользователь даёт и выручку, и несколько заказов, поэтому обычные формулы ошибки здесь занижают разброс.'],
+    ['Вернулся ли клиент на 30-й день после регистрации','b','0 или 1 на пользователя, среднее — это удержание D30.'],
+    ['Выручка с пользователя за месяц','n','Непрерывная, но с особенностью: много нулей (не купили) и тяжёлый хвост (крупные клиенты).'],
+    ['CTR баннера (клики / показы)','r','Если делим пользователей, а считаем по показам, это метрика-отношение. Если считать «кликнул ли пользователь хоть раз», она станет бинарной.'],
+    ['Число обращений в поддержку на клиента','c','Целые неотрицательные числа, у большинства клиентов 0.']
+  ];
+  $('#m1-list').innerHTML=items.map((it,i)=>`<div class="mrow" id="m1r${i}"><div class="nm">${it[0]}</div><select id="m1s${i}" aria-label="Тип ${i+1}"><option value="e">— выбери —</option>${order.map(k=>`<option value="${k}">${roles[k]}</option>`).join('')}</select><div class="why" id="m1w${i}"></div></div>`).join('');
+  $('#m1-check').addEventListener('click',()=>{let ok=0;items.forEach((it,i)=>{const v=$('#m1s'+i).value,row=$('#m1r'+i),g=v===it[1];if(g)ok++;row.classList.remove('ok','no');row.classList.add('show',g?'ok':'no');$('#m1w'+i).innerHTML=`<span class="tag">${g?'Верно':'Неверно'}. Ответ: ${roles[it[1]]}.</span> ${it[2]}`;});$('#m1-score').textContent=`Верно ${ok} из ${items.length}`;});
+  $('#m1-reset').addEventListener('click',()=>{items.forEach((_,i)=>{$('#m1s'+i).value='e';$('#m1r'+i).classList.remove('ok','no','show');});$('#m1-score').textContent='';});
+})();
+
+/* ---------- Модель 2 ---------- */
+(function(){
+  const r=rng(202),base=Array.from({length:19},()=>Math.round(900*Math.exp(0.45*nrm(r))/10)*10),jit=uniforms(203,20);
+  const W=$('#m2-w'),svg=$('#m2-chart');
+  function draw(){
+    const w=+W.value;setV('m2-w-v',rub(w));const all=base.concat([w]);
+    const m=mean(all),md=quant(all,0.5),s=all.slice().sort((a,b)=>a-b),tr=mean(s.slice(2,18));
+    const x1=Math.max(5000,w*1.06);
+    const C={W:720,H:170,l:20,r:24,t:28,b:36,x0:0,x1,y0:0,y1:1,xt:niceTicks(0,x1,6),yt:[],fx:v=>fmtInt(v),xl:'сумма заказа, ₽'};
+    const F=frame(C);let g='';
+    all.forEach((v,i)=>{g+=`<circle cx="${F.X(v).toFixed(1)}" cy="${(C.t+30+jit[i]*70).toFixed(1)}" r="${i===19?8:6}" fill="${i===19?'var(--bad)':'var(--a)'}" fill-opacity=".85" stroke="var(--panel)" stroke-width="1.5"/>`;});
+    [[md,'var(--a)',''],[tr,'var(--good)','4 4'],[m,'var(--b)','']].forEach(([v,c,d])=>{g+=vl(F,v,C,c,d,3);});
+    const L=(v,t,c,anc)=>`<text class="tl" x="${(F.X(v)+(anc==='end'?-6:6)).toFixed(1)}" y="${C.t-8}" text-anchor="${anc}" style="fill:${c}">${t}</text>`;
+    svg.innerHTML=F.s+F.clip(g)+L(md,'медиана','var(--a)','end')+L(m,'среднее','var(--b)','start');
+    $('#m2-stats').innerHTML=statHtml([['Среднее',rub(m)],['Медиана',rub(md)],['Усечённое среднее (без 10% краёв)',rub(tr)],['Среднее / медиана',fmt(m/md,2)]]);
+    $('#m2-note').className='verdict '+(m/md>1.3?'warn':'good');
+    $('#m2-note').innerHTML=m/md>1.3?`Один заказ на ${rub(w)} поднял средний чек до <strong>${rub(m)}</strong>, хотя 19 из 20 заказов меньше ${rub(Math.max(...base))}. Медиана почти не сдвинулась: ${rub(md)}. Для вопроса «сколько заработали» нужно среднее, для вопроса «сколько тратит типичный клиент» — медиана.`:`Пока заказы похожи друг на друга, среднее (${rub(m)}) и медиана (${rub(md)}) близки. Подвинь самый крупный заказ вправо.`;
+  }
+  W.addEventListener('input',draw);draw();
+})();
+
+/* ---------- Модель 3 ---------- */
+(function(){
+  const norm=a=>{const m=mean(a),s=sdv(a);return a.map(v=>(v-m)/s);};
+  const za=norm(normals(301,30)),zb=norm(normals(302,30)),ja=uniforms(303,30),jb=uniforms(304,30);
+  const S=$('#m3-s'),D=$('#m3-dev'),svg=$('#m3-chart');
+  function box(F,a,y,col){const q1=quant(a,0.25),q2=quant(a,0.5),q3=quant(a,0.75),i=q3-q1,lo=Math.max(Math.min(...a),q1-1.5*i),hi=Math.min(Math.max(...a),q3+1.5*i);
+    return `<line x1="${F.X(lo)}" x2="${F.X(hi)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2"/><rect x="${F.X(q1)}" y="${y-10}" width="${F.X(q3)-F.X(q1)}" height="20" fill="var(--panel)" stroke="${col}" stroke-width="2"/><line x1="${F.X(q2)}" x2="${F.X(q2)}" y1="${y-10}" y2="${y+10}" stroke="${col}" stroke-width="3"/>`;}
+  function draw(){
+    const s=+S.value;setV('m3-s-v',fmt(s,1));
+    const A=za.map(z=>35+3*z),B=zb.map(z=>Math.max(5,35+s*z));
+    const C={W:720,H:260,l:90,r:16,t:16,b:36,x0:0,x1:80,y0:0,y1:1,xt:[0,10,20,30,40,50,60,70,80],yt:[],xl:'время доставки, мин'};
+    const F=frame(C);let g=vl(F,35,C,'var(--fg)','5 4',1.5)+vl(F,45,C,'var(--bad)','2 4',1.5);
+    const row=(a,j,y0,col,dev)=>{let h='';a.forEach((v,i)=>{const y=y0+j[i]*44;if(dev)h+=`<line x1="${F.X(35)}" x2="${F.X(v)}" y1="${y}" y2="${y}" stroke="var(--bad)" stroke-width="1.2" opacity=".55"/>`;h+=`<circle cx="${F.X(v).toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${col}" stroke="var(--panel)" stroke-width="1"/>`;});return h;};
+    g+=row(A,ja,30,'var(--a)',D.checked)+box(F,A,98,'var(--a)')+row(B,jb,130,'var(--b)',D.checked)+box(F,B,198,'var(--b)');
+    svg.innerHTML=F.s+g+`<text class="tl" x="${C.l-10}" y="58" text-anchor="end">Сервис A</text><text class="tl" x="${C.l-10}" y="158" text-anchor="end">Сервис B</text><text class="t" x="${F.X(45)+4}" y="${C.H-C.b-6}">45 мин</text>`;
+    const shareA=A.filter(v=>v>45).length/30,shareB=B.filter(v=>v>45).length/30;
+    $('#m3-stats').innerHTML=statHtml([['Среднее A / B',fmt(mean(A),1)+' / '+fmt(mean(B),1)],['SD A / B',fmt(sdv(A),1)+' / '+fmt(sdv(B),1)+' мин'],['IQR B',fmt(quant(B,0.75)-quant(B,0.25),1)+' мин'],['CV B',pct(sdv(B)/mean(B),0)],['Доставок дольше 45 мин A / B',pct(shareA,0)+' / '+pct(shareB,0)]]);
+    $('#m3-note').className='verdict '+(shareB>0.1?'warn':'');
+    $('#m3-note').innerHTML=`Средние одинаковые (35 минут), но у сервиса B типичное отклонение ${fmt(s,1)} мин против 3 у сервиса A. `+(shareB>0.1?`Поэтому <strong>${pct(shareB,0)}</strong> заказов B опаздывают больше чем на 45 минут, а у A таких нет. Клиент запоминает именно опоздания.`:'Пока разброс небольшой, сервисы для клиента почти одинаковы.');
+  }
+  S.addEventListener('input',draw);D.addEventListener('change',draw);draw();
+})();
+
+/* ---------- Модель 4 ---------- */
+(function(){
+  const lgf=k=>lgamma(k+1);
+  const npdf=(x,m,s)=>Math.exp(-0.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+  const D=[
+    {n:'Нормальное',ex:'Время приготовления заказа на кухне. Симметричное, без хвостов: так ведут себя величины, складывающиеся из многих мелких независимых факторов.',
+      a:{l:'Среднее μ, мин',min:5,max:30,step:0.5,v:15,f:v=>fmt(v,1)},b:{l:'Стандартное отклонение σ, мин',min:0.5,max:8,step:0.5,v:3,f:v=>fmt(v,1)},
+      s:(r,a,b)=>a+b*nrm(r),pdf:(x,a,b)=>npdf(x,a,b)},
+    {n:'Биномиальное',ex:'Сколько из n посетителей сделают заказ, если каждый заказывает с вероятностью p. Это сумма бинарных событий (Бернулли).',disc:true,
+      a:{l:'Посетителей n',min:5,max:100,step:1,v:20,f:v=>v},b:{l:'Конверсия p',min:0.02,max:0.9,step:0.01,v:0.15,f:v=>pct(v,0)},
+      s:(r,a,b)=>{let k=0;for(let i=0;i<a;i++)if(r()<b)k++;return k;},pdf:(k,a,b)=>k<0||k>a?0:Math.exp(lgf(a)-lgf(k)-lgf(a-k)+k*Math.log(b)+(a-k)*Math.log(1-b))},
+    {n:'Пуассона',ex:'Сколько заказов приходит за минуту в час пик. Счётные события, которые происходят независимо с постоянной средней частотой λ. Среднее и дисперсия равны λ.',disc:true,
+      a:{l:'Средняя частота λ, заказов в минуту',min:0.3,max:30,step:0.1,v:4,f:v=>fmt(v,1)},b:null,
+      s:(r,a)=>{if(a>30)return Math.max(0,Math.round(a+Math.sqrt(a)*nrm(r)));const L=Math.exp(-a);let k=0,p=1;do{k++;p*=r();}while(p>L);return k-1;},pdf:(k,a)=>k<0?0:Math.exp(-a+k*Math.log(a)-lgf(k))},
+    {n:'Экспоненциальное',ex:'Время между соседними заказами. Короткие интервалы часты, длинные редки. Если события по Пуассону, интервалы между ними экспоненциальные.',
+      a:{l:'Средний интервал, мин',min:0.5,max:20,step:0.5,v:3,f:v=>fmt(v,1)},b:null,
+      s:(r,a)=>-a*Math.log(1-r()),pdf:(x,a)=>x<0?0:Math.exp(-x/a)/a},
+    {n:'Логнормальное',ex:'Сумма заказа. Чеки не бывают отрицательными, большинство около типичного значения, но длинный хвост дорогих заказов тянет среднее вверх. Логарифм чека распределён нормально.',
+      a:{l:'Медиана чека, ₽',min:300,max:3000,step:50,v:900,f:v=>fmtInt(v)},b:{l:'Разброс σ (в логарифмах)',min:0.1,max:1.4,step:0.05,v:0.6,f:v=>fmt(v,2)},
+      s:(r,a,b)=>a*Math.exp(b*nrm(r)),pdf:(x,a,b)=>x<=0?0:Math.exp(-0.5*((Math.log(x)-Math.log(a))/b)**2)/(x*b*Math.sqrt(2*Math.PI))},
+    {n:'Парето (тяжёлый хвост)',ex:'Годовая выручка с платящего корпоративного клиента: немногие «киты» приносят большую часть денег. Чем меньше α, тем тяжелее хвост.',
+      a:{l:'Минимальное значение, тыс. ₽',min:5,max:50,step:1,v:10,f:v=>v},b:{l:'Параметр хвоста α',min:1.05,max:4,step:0.05,v:1.6,f:v=>fmt(v,2)},
+      s:(r,a,b)=>a/Math.pow(1-r(),1/b),pdf:(x,a,b)=>x<a?0:b*Math.pow(a,b)/Math.pow(x,b+1)},
+    {n:'Смесь (две вершины)',ex:'Время доставки, когда часть заказов везут пешие курьеры, а часть — на машинах из дальнего склада. Два сегмента дают две вершины, а среднее попадает в «провал» между ними.',
+      a:{l:'Доля дальних заказов',min:0,max:1,step:0.05,v:0.4,f:v=>pct(v,0)},b:{l:'Разница между сегментами, мин',min:0,max:40,step:1,v:22,f:v=>v},
+      s:(r,a,b)=>r()<a?25+b+6*nrm(r):25+4*nrm(r),pdf:(x,a,b)=>(1-a)*npdf(x,25,4)+a*npdf(x,25+b,6)}
+  ];
+  const A=$('#m4-a'),B=$('#m4-b');let cur=0;
+  function setup(i){cur=i;const d=D[i];$('#m4-desc').textContent=d.ex;
+    [[A,d.a,'m4-l1'],[B,d.b,'m4-l2']].forEach(([el,c,lab])=>{const wrap=el.closest('label');if(!c){wrap.hidden=true;return;}wrap.hidden=false;el.min=c.min;el.max=c.max;el.step=c.step;el.value=c.v;$('#'+lab).textContent=c.l;});draw();}
+  function draw(){
+    const d=D[cur],a=+A.value,b=d.b?+B.value:0;setV('m4-a-v',d.a.f(a));if(d.b)setV('m4-b-v',d.b.f(b));
+    const r=rng(400+cur),N=4000,xs=Array.from({length:N},()=>d.s(r,a,b));
+    const m=mean(xs),md=quant(xs,0.5),sd=sdv(xs),sk=skew(xs),p99=quant(xs,0.99);
+    let g='',x0,x1,ymax,C,F,out=0;
+    if(d.disc){x0=-0.5;x1=Math.max(...xs)+0.5;const k1=Math.ceil(x1);const cnt=Array(k1+1).fill(0);xs.forEach(v=>cnt[v]++);const pm=cnt.map((c,k)=>d.pdf(k,a,b));ymax=Math.max(...cnt.map(c=>c/N),...pm)*1.12;
+      C={W:720,H:280,l:46,r:16,t:16,b:38,x0,x1,y0:0,y1:ymax,xt:niceTicks(0,k1,8).filter(v=>Number.isInteger(v)),yt:niceTicks(0,ymax,4),fy:v=>Math.round(v*100)+'%'};F=frame(C);
+      const bw=Math.max(1,(F.X(1)-F.X(0))*0.8);cnt.forEach((c,k)=>{g+=`<rect x="${(F.X(k)-bw/2).toFixed(1)}" y="${F.Y(c/N).toFixed(1)}" width="${bw.toFixed(1)}" height="${(F.Y(0)-F.Y(c/N)).toFixed(1)}" fill="var(--b)" fill-opacity=".75"/>`;});
+      if(k1<=60)pm.forEach((p,k)=>{g+=`<circle cx="${F.X(k).toFixed(1)}" cy="${F.Y(p).toFixed(1)}" r="3.5" fill="var(--a)"/>`;});}
+    else{x0=Math.min(0,quant(xs,0.002));x1=cur===5?quant(xs,0.97):quant(xs,0.995);if(cur===5)x0=0;out=[3,4,5].includes(cur)?xs.filter(v=>v>x1).length/N:0;
+      const bins=45,w=(x1-x0)/bins,cnt=Array(bins).fill(0);xs.forEach(v=>{const k=Math.floor((v-x0)/w);if(k>=0&&k<bins)cnt[k]++;});
+      const dens=cnt.map(c=>c/N/w);let pmax=0;for(let i=0;i<=200;i++){pmax=Math.max(pmax,d.pdf(x0+(x1-x0)*i/200,a,b));}ymax=Math.max(...dens,Math.min(pmax,Math.max(...dens)*2))*1.12;
+      C={W:720,H:280,l:46,r:16,t:16,b:38,x0,x1,y0:0,y1:ymax,xt:niceTicks(x0,x1,7),yt:[],fx:v=>cur===4?fmtInt(v):fmtA(v)};F=frame(C);
+      dens.forEach((v,k)=>{g+=`<rect x="${F.X(x0+k*w).toFixed(1)}" y="${F.Y(v).toFixed(1)}" width="${Math.max(0.5,F.X(x0+(k+1)*w)-F.X(x0+k*w)-1).toFixed(1)}" height="${(F.Y(0)-F.Y(v)).toFixed(1)}" fill="var(--b)" fill-opacity=".7"/>`;});
+      g+=curve(F,x0,x1,x=>d.pdf(x,a,b),'var(--a)',2.5,300);}
+    g+=vl(F,clamp(md,x0,x1),C,'var(--a)','5 4',2)+vl(F,clamp(m,x0,x1),C,'var(--bad)','',2.5);
+    $('#m4-chart').innerHTML=F.s+F.clip(g)+`<text class="tl" x="${C.l+6}" y="${C.t+12}" text-anchor="start"><tspan style="fill:var(--bad)">| среднее</tspan>   <tspan style="fill:var(--a)">¦ медиана</tspan></text>`+(out>0.001?`<text class="t" x="${C.W-C.r}" y="${C.t+30}" text-anchor="end">за правым краем графика ещё ${pct(out,1)} значений</text>`:'');
+    const f=v=>cur===4?rub(v):cur===5?fmtInt(v)+' тыс. ₽':fmt(v,1);
+    $('#m4-stats').innerHTML=statHtml([['Среднее',f(m)],['Медиана',f(md)],['Стандартное отклонение',f(sd)],['Асимметрия',fmt(sk,2)],['99-й перцентиль',f(p99)],['Выше среднего',pct(xs.filter(v=>v>m).length/N,0)]]);
+    let msg,cls='';
+    if(cur===0){msg='Симметрично: среднее совпадает с медианой, асимметрия около нуля, около 68% значений в пределах одного SD.';cls='good';}
+    else if(cur===1){msg=`Среднее число заказов n·p = ${fmt(a*b,1)}, дисперсия n·p·(1−p) = ${fmt(a*b*(1-b),1)}. `+(a*b>=10&&a*(1-b)>=10?'При n·p и n·(1−p) больше 10 распределение уже почти нормальное.':'Пока n·p мало, распределение скошено, и нормальное приближение плохо работает.');}
+    else if(cur===2){msg=`Среднее ≈ дисперсия ≈ λ = ${fmt(a,1)} (по выборке: среднее ${fmt(m,2)}, дисперсия ${fmt(sd*sd,2)}). В реальных данных дисперсия часто больше среднего (overdispersion): клиенты разные. Тогда используют отрицательное биномиальное распределение.`;}
+    else if(cur===3){msg=`Медиана (${fmt(md,1)}) заметно меньше среднего (${fmt(m,1)}): много коротких интервалов и мало длинных. Около 63% интервалов короче среднего.`;cls='warn';}
+    else if(cur===4){msg=`Среднее (${rub(m)}) больше медианы (${rub(md)}) на ${pct(m/md-1,0)}. `+(b>0.8?'При большом разбросе хвост дорогих заказов сильно тянет среднее, и выше среднего тратит лишь меньшинство клиентов.':'Увеличь разброс σ и посмотри, как растёт хвост.');cls='warn';}
+    else if(cur===5){msg=b<=2?`<strong>При α ≤ 2 у распределения бесконечная дисперсия</strong>${b<=1.1?', а при α ≤ 1 и бесконечное среднее':''}. Выборочное SD не устойчиво: каждый новый «кит» его меняет. Стандартные тесты на средних здесь ненадёжны, нужны логарифмы, обрезка выбросов или бутстрап.`:`При α > 2 дисперсия конечна, но хвост всё ещё тяжёлый: 1% самых крупных клиентов даёт заметную долю выручки.`;cls=b<=2?'bad':'warn';}
+    else{msg=b>14&&a>0.15&&a<0.85?`<strong>Две вершины.</strong> Среднее (${fmt(m,1)} мин) попадает в провал, где заказов мало, и не описывает ни один из сегментов. Если видишь такое распределение, раздели данные на сегменты и анализируй их отдельно.`:'Сдвинь сегменты дальше друг от друга, чтобы увидеть две вершины.';cls=b>14?'warn':'';}
+    $('#m4-note').className='verdict '+cls;$('#m4-note').innerHTML=msg;
+  }
+  A.addEventListener('input',draw);B.addEventListener('input',draw);
+  segInit($('#m4-seg'),D.map(d=>d.n),setup);setup(0);
+})();
+
+/* ---------- Модель 5 ---------- */
+(function(){
+  const P=$('#m5-p'),Nn=$('#m5-n');
+  function draw(){
+    const p=+P.value,n=+Nn.value;setV('m5-p-v',pct(p,0));setV('m5-n-v',fmtInt(n));
+    const lp=[];for(let k=0;k<=n;k++)lp.push(Math.exp(lgamma(n+1)-lgamma(k+1)-lgamma(n-k+1)+k*Math.log(p)+(n-k)*Math.log(1-p)));
+    const cdf=[];let c=0;lp.forEach(v=>{c+=v;cdf.push(c);});
+    const r=rng(505),S=2000,ph=[];for(let i=0;i<S;i++){const u=r()*c;let lo=0,hi=n;while(lo<hi){const m=(lo+hi)>>1;if(cdf[m]<u)lo=m+1;else hi=m;}ph.push(lo/n);}
+    const se=Math.sqrt(p*(1-p)/n),x0=Math.max(0,p-4.5*se),x1=Math.min(1,p+4.5*se);
+    const bins=40,w=(x1-x0)/bins,cnt=Array(bins).fill(0);ph.forEach(v=>{const k=Math.floor((v-x0)/w);if(k>=0&&k<bins)cnt[k]++;});
+    const dens=cnt.map(v=>v/S/w),ymax=Math.max(...dens,1/(se*Math.sqrt(2*Math.PI)))*1.12;
+    const C={W:720,H:260,l:20,r:20,t:16,b:38,x0,x1,y0:0,y1:ymax,xt:niceTicks(x0,x1,7),yt:[],fx:v=>fmt(v*100,1)+'%',xl:'конверсия в выборке'};
+    const F=frame(C);let g='';
+    g+=`<rect x="${F.X(Math.max(x0,p-1.96*se))}" y="${C.t}" width="${F.X(Math.min(x1,p+1.96*se))-F.X(Math.max(x0,p-1.96*se))}" height="${C.H-C.b-C.t}" fill="var(--gold-soft)"/>`;
+    dens.forEach((v,k)=>{g+=`<rect x="${F.X(x0+k*w).toFixed(1)}" y="${F.Y(v).toFixed(1)}" width="${Math.max(0.5,F.X(x0+(k+1)*w)-F.X(x0+k*w)-1).toFixed(1)}" height="${(F.Y(0)-F.Y(v)).toFixed(1)}" fill="var(--b)" fill-opacity=".75"/>`;});
+    g+=curve(F,x0,x1,x=>Math.exp(-0.5*((x-p)/se)**2)/(se*Math.sqrt(2*Math.PI)),'var(--a)',2.5,200)+vl(F,p,C,'var(--fg)','5 4',2);
+    $('#m5-chart').innerHTML=F.s+F.clip(g)+`<text class="t" x="${F.X(p)+5}" y="${C.t+12}">настоящая ${pct(p,1)}</text>`;
+    const outside=ph.filter(v=>Math.abs(v-p)>1.96*se).length/S;
+    $('#m5-stats').innerHTML=statHtml([['Стандартная ошибка SE',fmt(se*100,2)+' п.п.'],['95% выборок в диапазоне',pct(Math.max(0,p-1.96*se),1)+' … '+pct(p+1.96*se,1)],['Ошибка относительно p',pct(se/p,0)],['Выборок вне ±1,96 SE',pct(outside,1)]]);
+    $('#m5-note').className='verdict '+(se/p>0.15?'warn':'good');
+    $('#m5-note').innerHTML=`Даже при неизменной настоящей конверсии ${pct(p,1)} в выборке из ${fmtInt(n)} человек мы увидим что угодно от ${pct(Math.max(0,p-1.96*se),1)} до ${pct(p+1.96*se,1)}. `+(se/p>0.15?'<strong>Относительная ошибка большая</strong>: при маленькой конверсии нужно намного больше посетителей, чтобы заметить изменения. Увеличь n в четыре раза, и ошибка уменьшится вдвое.':'Разброс небольшой по сравнению с самой метрикой: на такой выборке можно замечать заметные изменения.')+(n*p<10?' При n·p меньше 10 распределение скошено, и нормальное приближение (линия) неточно.':'');
+  }
+  P.addEventListener('input',draw);Nn.addEventListener('input',draw);draw();
+})();
+
+/* ---------- Модель 6 ---------- */
+(function(){
+  const M=$('#m6-m'),S=$('#m6-s'),X=$('#m6-x'),R=$('#m6-rule');
+  function draw(){
+    const mu=+M.value,s=+S.value,x=+X.value;setV('m6-m-v',fmtInt(mu));setV('m6-s-v',fmtInt(s));setV('m6-x-v',fmtInt(x));
+    const z=(x-mu)/s,tail=z>=0?1-Phi(z):Phi(z),pctl=Phi(z);
+    const lo=mu-4.2*s,hi=mu+4.2*s,xs=clamp(x,lo,hi);const pdf=v=>Math.exp(-0.5*((v-mu)/s)**2)/(s*Math.sqrt(2*Math.PI));
+    const C={W:720,H:260,l:20,r:20,t:24,b:40,x0:lo,x1:hi,y0:0,y1:pdf(mu)*1.15,xt:[-3,-2,-1,0,1,2,3].map(k=>mu+k*s),yt:[],fx:v=>fmtInt(v),xl:'заказов в день'};
+    const F=frame(C);let g='';
+    if(R.checked){[[3,'99,7%',0.12],[2,'95%',0.18],[1,'68%',0.28]].forEach(([k,l,o])=>{g+=area(F,mu-k*s,mu+k*s,pdf,'var(--a)',o);g+=`<text class="t" x="${F.X(mu+k*s)-4}" y="${F.Y(pdf(mu+(k-0.6)*s))-4}" text-anchor="end">${l}</text>`;});}
+    g+=z>=0?area(F,xs,hi,pdf,'var(--bad)',0.55):area(F,lo,xs,pdf,'var(--bad)',0.55);
+    g+=curve(F,lo,hi,pdf,'var(--a)',3,200)+vl(F,xs,C,'var(--b)','',3);
+    $('#m6-chart').innerHTML=F.s+F.clip(g)+[-3,-2,-1,0,1,2,3].map(k=>`<text class="t" x="${F.X(mu+k*s)}" y="${C.t-8}" text-anchor="middle">${k===0?'μ':(k>0?'+':'−')+Math.abs(k)+'σ'}</text>`).join('')+`<text class="tl" x="${F.X(xs)+(z>2.5?-6:6)}" y="${C.t+18}" text-anchor="${z>2.5?'end':'start'}" style="fill:var(--b)">сегодня, z = ${fmt(z,2)}</text>`;
+    $('#m6-stats').innerHTML=statHtml([['z-оценка',fmt(z,2)],['Перцентиль дня',pct(pctl,1)],['Вероятность такого или более крайнего дня',pct(tail,2)],['Бывает примерно',tail>0?'раз в '+fmtInt(1/tail)+' дн.':'никогда']]);
+    const az=Math.abs(z);let cls,msg;
+    if(az<1){cls='good';msg='Обычный день: в пределах одного стандартного отклонения. Таких дней около двух третей.';}
+    else if(az<2){cls='good';msg='Немного необычный день, но в пределах ±2σ, где лежат 95% дней. Реагировать не нужно.';}
+    else if(az<3){cls='warn';msg=`Заметное отклонение: такой день случается примерно раз в ${fmtInt(1/tail)} дней. Стоит проверить, нет ли причины (акция, погода, сбой).`;}
+    else{cls='bad';msg=`<strong>Аномалия:</strong> больше трёх σ от среднего. При нормальном распределении такое бывает реже, чем раз в ${fmtInt(1/tail)} дней. Обычно это признак события или поломки данных.`;}
+    $('#m6-note').className='verdict '+cls;$('#m6-note').innerHTML=msg;
+  }
+  [M,S,X].forEach(e=>e.addEventListener('input',draw));R.addEventListener('change',draw);draw();
+})();
+
+/* ---------- Модель 7 ---------- */
+(function(){
+  const Nn=$('#m7-n'),sig=0.8,med=1000,mu=med*Math.exp(sig*sig/2),sdp=mu*Math.sqrt(Math.exp(sig*sig)-1);
+  function draw(){
+    const n=+Nn.value;setV('m7-n-v',n);
+    const r=rng(707),S=2000,means=[],singles=[];for(let i=0;i<S;i++){let s=0;for(let k=0;k<n;k++)s+=med*Math.exp(sig*nrm(r));means.push(s/n);}
+    const r2=rng(708);for(let i=0;i<S;i++)singles.push(med*Math.exp(sig*nrm(r2)));
+    const x0=0,x1=5000,bins=60,w=(x1-x0)/bins;const hist=a=>{const c=Array(bins).fill(0);a.forEach(v=>{const k=Math.floor((v-x0)/w);if(k>=0&&k<bins)c[k]++;});return c.map(v=>v/S/w);};
+    const hs=hist(singles),hm=hist(means),se=sdp/Math.sqrt(n),ymax=Math.max(...hs,...hm)*1.1;
+    const C={W:720,H:260,l:20,r:24,t:16,b:38,x0,x1,y0:0,y1:ymax,xt:[0,1000,2000,3000,4000,5000],yt:[],fx:v=>fmtInt(v),xl:'чек, ₽'};
+    const F=frame(C);const bars=(h,col,op)=>h.map((v,k)=>`<rect x="${F.X(x0+k*w).toFixed(1)}" y="${F.Y(v).toFixed(1)}" width="${(F.X(x0+(k+1)*w)-F.X(x0+k*w)-1).toFixed(1)}" height="${(F.Y(0)-F.Y(v)).toFixed(1)}" fill="${col}" fill-opacity="${op}"/>`).join('');
+    let g=bars(hs,'var(--muted)',0.35)+bars(hm,'var(--b)',0.75);
+    if(n>1)g+=curve(F,x0,x1,x=>Math.exp(-0.5*((x-mu)/se)**2)/(se*Math.sqrt(2*Math.PI)),'var(--a)',2.5,300);
+    g+=vl(F,mu,C,'var(--fg)','5 4',1.5);
+    $('#m7-chart').innerHTML=F.s+F.clip(g);
+    $('#m7-stats').innerHTML=statHtml([['SD отдельных чеков',rub(sdp)],['Стандартная ошибка σ/√n',rub(se)],['Разброс средних по 2 000 выборкам',rub(sdv(means))],['Асимметрия средних',fmt(skew(means),2)]]);
+    $('#m7-note').className='verdict '+(n>=30?'good':'');
+    $('#m7-note').innerHTML=n===1?'При n = 1 «среднее» — это просто один чек: распределение такое же скошенное, как у отдельных заказов. Увеличь n.':`Отдельные чеки сильно скошены, а средние по ${n} заказам ${n>=30?'<strong>уже почти нормальны</strong> и плотно собраны вокруг настоящего среднего':'становятся симметричнее, но хвост ещё заметен'}. Их разброс (${rub(sdv(means))}) совпадает с формулой σ/√n (${rub(se)}). Именно поэтому A/B-тесты на средних чеках работают на больших выборках, но ненадёжны на маленьких.`;
+  }
+  Nn.addEventListener('input',draw);draw();
+})();
+
+/* ---------- Модель 8 ---------- */
+(function(){
+  const P=$('#m8-p'),Dd=$('#m8-d'),Nn=$('#m8-n');let two=true;
+  function draw(){
+    const p=+P.value,d=+Dd.value/100,n=+Nn.value;setV('m8-p-v',pct(p,0));setV('m8-d-v',sgn(d*100,2)+' п.п.');setV('m8-n-v',fmtInt(n));
+    const pb=p+d,pp=(p+pb)/2,se=Math.sqrt(2*pp*(1-pp)/n),z=d/se,pv=two?pNorm(z):1-Phi(z);
+    const lim=Math.max(4.2,Math.abs(z)+0.8),zc=two?1.96:1.645;const f=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+    const C={W:720,H:260,l:20,r:20,t:24,b:40,x0:-lim,x1:lim,y0:0,y1:0.46,xt:niceTicks(-lim,lim,8),yt:[],xl:'z-статистика: разница / стандартная ошибка'};
+    const F=frame(C);let g='';
+    if(two){g+=area(F,Math.abs(z),lim,f,'var(--bad)',0.6)+area(F,-lim,-Math.abs(z),f,'var(--bad)',0.6);}else g+=area(F,z,lim,f,'var(--bad)',0.6);
+    g+=curve(F,-lim,lim,f,'var(--a)',3,240);
+    g+=vl(F,zc,C,'var(--muted)','4 4',1.5)+(two?vl(F,-zc,C,'var(--muted)','4 4',1.5):'')+vl(F,z,C,'var(--b)','',3);
+    $('#m8-chart').innerHTML=F.s+F.clip(g)+`<text class="tl" x="${F.X(z)+(z>lim-1.5?-6:6)}" y="${C.t+14}" text-anchor="${z>lim-1.5?'end':'start'}" style="fill:var(--b)">наши данные, z = ${fmt(z,2)}</text><text class="t" x="${F.X(0)}" y="${C.t-8}" text-anchor="middle">распределение z, если H₀ верна</text>`;
+    $('#m8-stats').innerHTML=statHtml([['Конверсия A / B',pct(p,1)+' / '+pct(pb,2)],['Стандартная ошибка разницы',fmt(se*100,2)+' п.п.'],['z',fmt(z,2)],['p-value',fmtP(pv)],['Вывод при α = 5%',pv<0.05?'значимо':'не значимо']]);
+    $('#m8-note').className='verdict '+(pv<0.05?'good':'warn');
+    $('#m8-note').innerHTML=`Если бы корзины на самом деле не отличались, разница ${two?'по модулю ':''}не меньше ${fmt(Math.abs(d)*100,2)} п.п. получалась бы в <strong>${pct(pv,pv<0.01?2:1)}</strong> экспериментов (красная площадь). `+(pv<0.05?'Это редко, поэтому отвергаем H₀: разница статистически значима.':'Это не так уж редко, поэтому отвергнуть H₀ нельзя. Это не доказывает, что разницы нет: возможно, данных мало.')+(two?'':' Односторонний тест проверяет только «стало лучше» и не заметит ухудшение.');
+  }
+  segInit($('#m8-seg'),['Двусторонний: «отличается»','Односторонний: «стало лучше»'],i=>{two=i===0;draw();});
+  [P,Dd,Nn].forEach(e=>e.addEventListener('input',draw));draw();
+})();
+
+/* ---------- Модель 9 ---------- */
+(function(){
+  const Ee=$('#m9-e'),Nn=$('#m9-n');let al=0.05;const zt={0.01:2.5758,0.05:1.96,0.1:1.6449};
+  function draw(){
+    const e=+Ee.value/100,n=+Nn.value,p=0.1;setV('m9-e-v','+'+fmt(e*100,2)+' п.п.');setV('m9-n-v',fmtInt(n));
+    const se=Math.sqrt(2*p*(1-p)/n),c=zt[al]*se,beta=Phi((c-e)/se)-Phi((-c-e)/se),power=1-beta,mde=(zt[al]+0.8416)*se;
+    const x0=-4*se,x1=Math.max(e,0)+4*se;const h0=x=>Math.exp(-0.5*(x/se)**2),h1=x=>Math.exp(-0.5*((x-e)/se)**2);
+    const C={W:720,H:260,l:20,r:20,t:24,b:40,x0,x1,y0:0,y1:1.15,xt:niceTicks(x0,x1,7),yt:[],fx:v=>fmt(v*100,2),xl:'наблюдаемая разница конверсий, п.п.'};
+    const F=frame(C);let g='';
+    g+=area(F,c,x1,h1,'var(--b)',0.55)+area(F,Math.max(x0,-c),Math.min(x1,c),h1,'var(--a)',0.35)+area(F,c,x1,h0,'var(--bad)',0.7)+area(F,x0,-c,h0,'var(--bad)',0.7);
+    g+=curve(F,x0,x1,h0,'var(--fg)',2.5,240)+(e>0?curve(F,x0,x1,h1,'var(--b)',2.5,240):'')+vl(F,c,C,'var(--fg)','5 4',1.5)+vl(F,-c,C,'var(--fg)','5 4',1.5);
+    $('#m9-chart').innerHTML=F.s+F.clip(g)+`<text class="tl" x="${F.X(0)}" y="${C.t-8}" text-anchor="middle">H₀: эффекта нет</text>`+(e>0?`<text class="tl" x="${F.X(e)}" y="${C.t+8}" text-anchor="middle" style="fill:var(--b)">H₁: эффект +${fmt(e*100,2)} п.п.</text>`:'');
+    $('#m9-stats').innerHTML=statHtml([['α (ложная тревога)',pct(al,0)],['β (пропуск)',e>0?pct(beta,0):'—'],['Мощность 1 − β',e>0?pct(power,0):'—'],['Эффект, который заметим с мощностью 80%','+'+fmt(mde*100,2)+' п.п.']]);
+    let cls,msg;
+    if(e===0){cls='';msg='Эффекта нет, поэтому возможна только ошибка I рода: тест ошибочно найдёт разницу в α случаев (красные хвосты).';}
+    else if(power<0.5){cls='bad';msg=`<strong>Мощность всего ${pct(power,0)}:</strong> даже если корзина действительно лучше на ${fmt(e*100,2)} п.п., тест чаще всего этого не заметит (синяя площадь β). Нужно больше пользователей или более крупный эффект.`;}
+    else if(power<0.8){cls='warn';msg=`Мощность ${pct(power,0)}: заметно ниже стандарта 80%. Тест пропустит эффект в ${pct(beta,0)} случаев.`;}
+    else{cls='good';msg=`Мощность ${pct(power,0)}: если эффект есть, тест почти наверняка его найдёт. Попробуй уменьшить α до 1%: ложных тревог станет меньше, но вырастет β. Уменьшить обе ошибки сразу можно только увеличением выборки.`;}
+    $('#m9-note').className='verdict '+cls;$('#m9-note').innerHTML=msg;
+  }
+  segInit($('#m9-seg'),['1%','5%','10%'],i=>{al=[0.01,0.05,0.1][i];draw();},1);
+  [Ee,Nn].forEach(e=>e.addEventListener('input',draw));draw();
+})();
+
+/* ---------- Модель 10 ---------- */
+(function(){
+  const Dd=$('#m10-d');
+  function draw(){
+    const df=+Dd.value;setV('m10-d-v',df);
+    const tp=x=>Math.exp(lgamma((df+1)/2)-lgamma(df/2))/Math.sqrt(df*Math.PI)*Math.pow(1+x*x/df,-(df+1)/2),np=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+    const tc=tCrit(df),C={W:720,H:250,l:20,r:20,t:20,b:38,x0:-5,x1:5,y0:0,y1:0.44,xt:[-5,-4,-3,-2,-1,0,1,2,3,4,5],yt:[]};
+    const F=frame(C);let g=area(F,Math.min(tc,5),5,tp,'var(--b)',0.45)+area(F,-5,-Math.min(tc,5),tp,'var(--b)',0.45);
+    g+=curve(F,-5,5,np,'var(--a)',3,200)+curve(F,-5,5,tp,'var(--b)',3,200)+vl(F,1.96,C,'var(--a)','5 4',1.5)+vl(F,-1.96,C,'var(--a)','5 4',1.5)+(tc<5?vl(F,tc,C,'var(--b)','',2)+vl(F,-tc,C,'var(--b)','',2):'');
+    $('#m10-chart').innerHTML=F.s+F.clip(g)+`<text class="t" x="${F.X(1.96)+4}" y="${C.t+10}">z: 1,96</text>`+(tc<5?`<text class="t" x="${F.X(tc)+4}" y="${C.t+26}">t: ${fmt(tc,2)}</text>`:'');
+    const realA=pT(1.96,df);
+    $('#m10-stats').innerHTML=statHtml([['Критическое значение z (α = 5%)','1,96'],['Критическое значение t',fmt(tc,2)],['Реальная ошибка I рода, если взять z вместо t',pct(realA,1)]]);
+    $('#m10-note').className='verdict '+(df<15?'warn':'good');
+    $('#m10-note').innerHTML=df<15?`При ${df} степенях свободы хвосты t заметно тяжелее: для значимости нужно |t| > ${fmt(tc,2)}, а не 1,96. Если по ошибке использовать порог z, ложных тревог будет ${pct(realA,1)} вместо 5%.`:`При ${df} степенях свободы t почти совпадает с нормальным: критическое значение ${fmt(tc,2)} против 1,96. На выборках в тысячи пользователей разницы между z- и t-тестом нет.`;
+  }
+  Dd.addEventListener('input',draw);draw();
+})();
+
+/* ---------- Вопросы ---------- */
+(function(){
+  const Q=[
+    ['Чем медиана отличается от среднего? Когда что использовать?','Среднее — сумма, делённая на количество, чувствительно к выбросам. Медиана — середина упорядоченного ряда, устойчива. Для денег и времени, которые скошены вправо, медиана лучше описывает типичного клиента, а среднее нужно для итоговых сумм (выручка = средний чек × заказы).','The mean is sensitive to outliers, while the median shows a typical value. For skewed metrics like revenue I report both.'],
+    ['Чем стандартное отклонение отличается от стандартной ошибки?','SD описывает разброс отдельных значений: насколько разные клиенты. SE описывает точность оценки среднего: насколько среднее менялось бы от выборки к выборке. SE = SD / √n и уменьшается с ростом выборки, SD нет.','Standard deviation measures the spread of individual values, while standard error measures the precision of an estimate. SE equals SD divided by the square root of n.'],
+    ['Какое распределение у конверсии? А у выручки?','Конверсия — бинарная метрика: у пользователя распределение Бернулли, число конверсий — биномиальное. Выручка обычно скошена вправо с тяжёлым хвостом (близко к логнормальному), часто с большим числом нулей.','Conversion follows a Bernoulli distribution at the user level, while revenue is usually right-skewed with a heavy tail and many zeros.'],
+    ['Что такое центральная предельная теорема и зачем она аналитику?','Среднее по большой выборке распределено почти нормально, даже если исходные данные нет. Поэтому для средних и долей на больших выборках работают z- и t-тесты. Скорость сходимости зависит от формы: для тяжёлых хвостов нужна выборка больше.','The central limit theorem says that sample means are approximately normal for large samples, which is why we can use z-tests and t-tests in A/B testing.'],
+    ['Что такое p-value?','Вероятность получить такой же или более крайний результат, если нулевая гипотеза верна. Это не вероятность того, что гипотеза верна, и не размер эффекта.','The p-value is the probability of seeing a result at least as extreme as ours if the null hypothesis is true.'],
+    ['Объясните ошибки I и II рода на примере.','I рода: тест нашёл эффект, которого нет, и мы раскатили бесполезную фичу (α, ложная тревога). II рода: эффект был, но тест его не нашёл, и мы выбросили хорошую фичу (β, пропуск). Мощность = 1 − β.','A type I error is a false positive, like launching a feature that has no real effect. A type II error is a false negative, when we miss a real effect.'],
+    ['Как увеличить мощность теста?','Больше выборка или дольше тест, более крупный ожидаемый эффект, менее шумная метрика (CUPED, отсев выбросов, более чувствительная метрика), более высокий α. Мощность планируют до запуска.','To increase power, we can increase the sample size, reduce variance, for example with CUPED, or choose a more sensitive metric.'],
+    ['Чем t-тест отличается от z-теста?','z-тест использует нормальное распределение и подходит, когда разброс известен или выборка большая. t-тест учитывает, что разброс оценён по выборке: у t-распределения тяжелее хвосты на малых выборках. При больших n они совпадают.','A t-test accounts for estimating the variance from the sample, so it has heavier tails for small samples. With large samples, t-tests and z-tests give almost the same result.'],
+    ['Односторонний или двусторонний тест?','Двусторонний проверяет отличие в любую сторону, односторонний — только в одну. В продукте почти всегда двусторонний: изменение может и навредить. Выбор делают до теста.','I usually use a two-sided test, because a change can also make things worse, and I choose this before running the test.'],
+    ['Что такое z-score и как его использовать в мониторинге?','z = (значение − среднее) / SD: на сколько стандартных отклонений значение отклоняется от нормы. В мониторинге метрик |z| > 3 часто используют как сигнал аномалии. Для скошенных метрик лучше брать z по логарифму или перцентили.','A z-score shows how many standard deviations a value is from the mean. In monitoring, a z-score above three can trigger an anomaly alert.']
+  ];
+  store.iq=store.iq||{};const list=$('#iq-list');
+  list.innerHTML=Q.map((q,i)=>`<details class="qc"><summary>${store.iq[i]?'<span class="pill good">разобран</span>':''}<span class="qt">${q[0]}</span></summary><div class="qb"><p style="font:16px/1.6 var(--body);margin:8px 0">${q[1]}</p><h5>In English</h5><div class="ansbox">${esc(q[2])}</div><label class="tog" style="margin-top:12px"><input type="checkbox" data-iq="${i}" ${store.iq[i]?'checked':''}> могу ответить своими словами</label></div></details>`).join('');
+  function upd(){const n=Q.filter((_,i)=>store.iq[i]).length;$('#iq-prog').style.width=(n/Q.length*100)+'%';$('#iq-count').textContent=`Разобрано: ${n} из ${Q.length}`;}
+  list.addEventListener('change',e=>{const k=e.target.dataset.iq;if(k===undefined)return;store.iq[k]=e.target.checked;save();upd();});upd();
+})();
+
+/* ---------- Словарь ---------- */
+(function(){
+  const G=[['population / sample','генеральная совокупность / выборка','Все объекты, о которых делаем вывод, и те, что наблюдаем'],['parameter / statistic','параметр / статистика','Истинное значение и его оценка по выборке'],['mean / median / mode','среднее / медиана / мода','Три меры центра'],['trimmed mean','усечённое среднее','Среднее без крайних значений'],['variance / standard deviation','дисперсия / стандартное отклонение','Меры разброса'],['interquartile range (IQR)','межквартильный размах','Разница между 75-м и 25-м перцентилями'],['percentile (p95)','перцентиль','Значение, ниже которого лежит заданная доля данных'],['coefficient of variation','коэффициент вариации','SD / среднее'],['skewness','асимметрия','Скошенность распределения'],['heavy tail / outlier','тяжёлый хвост / выброс','Редкие экстремальные значения'],['normal distribution','нормальное распределение','Симметричный колокол'],['Bernoulli / binomial','Бернулли / биномиальное','Одно бинарное событие / сумма таких событий'],['Poisson distribution','распределение Пуассона','Число событий за интервал'],['lognormal distribution','логнормальное распределение','Логарифм величины распределён нормально'],['z-score','z-оценка','Отклонение в стандартных отклонениях'],['central limit theorem','центральная предельная теорема','Средние распределены почти нормально'],['standard error','стандартная ошибка','Точность оценки, SD / √n'],['null / alternative hypothesis','нулевая / альтернативная гипотеза','«Эффекта нет» / «эффект есть»'],['test statistic','тестовая статистика','Эффект, делённый на его ошибку'],['p-value','p-значение','Вероятность такого результата при верной H₀'],['significance level (α)','уровень значимости','Допустимая доля ложных тревог'],['type I / type II error','ошибка I / II рода','Ложная тревога / пропуск эффекта'],['statistical power','мощность','Вероятность найти существующий эффект'],['degrees of freedom','степени свободы','Параметр t-распределения, примерно n − 1'],['one-sided / two-sided test','односторонний / двусторонний тест','Проверка в одну или в обе стороны'],['paired test','парный тест','Сравнение одних и тех же объектов']];
+  $('#gl-table').innerHTML=`<table class="t wrap"><thead><tr><th>English</th><th>По-русски</th><th>Что значит</th></tr></thead><tbody>${G.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td><td>${g[2]}</td></tr>`).join('')}</tbody></table>`;
+})();
+})();
+
+</script>
+
+
+<script src="glossary.js"></script></body></html>

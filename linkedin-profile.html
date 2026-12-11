@@ -1,0 +1,662 @@
+<!doctype html><html lang="ru" data-lesson="linkedin-profile"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LinkedIn: профиль и словарик</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Концепция: длинная статья в одну колонку; навигация-лента прилипает сверху; каждая глава заканчивается интерактивной моделью на панели.
+   Палитра курса: navy / gold / ice. Только геометрия, без иллюстраций. */
+:root{
+  --navy:#0B1F3A; --ice:#EAF1F8;
+  --bg:#F4F8FC; --panel:#FFFFFF; --panel-2:#EAF1F8;
+  --fg:#0B1F3A; --muted:#4F6480; --line:#D0DCEA;
+  --accent:#8A6A00; --gold:#D4AF37; --gold-soft:rgba(212,175,55,.22);
+  --a:#5878A6; --b:#C99A12;
+  --good:#1D7A59; --bad:#B33F2E; --warn:#8A6A00;
+  --code-bg:#0B1F3A; --code-fg:#DCE7F3;
+  --hero-bg:#0B1F3A; --hero-fg:#EAF1F8; --hero-muted:#9DB2CC;
+  --nav-bg:#F4F8FC;
+  --display:'Manrope','Segoe UI',system-ui,-apple-system,sans-serif;
+  --body:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+    --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+    --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+    --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+  --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+  --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+  --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--fg);font:19px/1.68 var(--body);margin:0;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--nav-bg)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.col{max-width:780px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.12;letter-spacing:-.02em;margin:0}
+p{margin:0 0 1.1em;max-width:66ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.84em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* hero */
+.hero{background:var(--hero-bg);color:var(--hero-fg);padding-block:56px 48px}
+.hero .col{display:grid;grid-template-columns:1fr;gap:28px}
+.kicker{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-size:clamp(2.2rem,6.4vw,3.8rem);font-weight:800;margin:14px 0 18px;color:#fff}
+.hero p.lead{font-size:1.18rem;color:var(--hero-muted);margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;font:500 13px var(--mono);color:var(--hero-muted)}
+.meta b{color:var(--hero-fg);font-weight:500}
+.hero svg{width:100%;max-width:420px;height:auto;justify-self:start}
+@media(min-width:820px){.hero .col{grid-template-columns:1.25fr .75fr;align-items:center}.hero svg{justify-self:end}}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--nav-bg);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none;max-width:980px;margin:0 auto}
+.nav-in::-webkit-scrollbar{display:none}
+.nav a{flex:none;font:700 13px var(--display);text-decoration:none;color:var(--muted);padding:7px 11px;border-radius:6px;white-space:nowrap}
+.nav a:hover{color:var(--fg)}
+.nav a.home{color:var(--fg);margin-right:6px;border-right:1px solid var(--line);border-radius:6px 0 0 6px}
+.nav a.on{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .nav a.on{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nav a.on{background:var(--gold);color:#07111F}}
+.bar{height:3px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+
+/* chapters */
+main{padding-block:24px 40px}
+section.ch{padding-top:64px}
+.ch-h{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.ch-n{font:500 13px var(--mono);color:var(--accent);letter-spacing:.1em;border:1px solid var(--gold);padding:4px 8px;border-radius:4px}
+.ch h2{font-size:clamp(1.8rem,4.4vw,2.5rem);font-weight:800}
+.ch h3{font-size:1.25rem;font-weight:700;margin:1.8em 0 .6em}
+.pull{margin:1.6em 0;padding:4px 0 4px 20px;border-left:4px solid var(--gold);font:italic 400 1.28rem/1.5 var(--body);max-width:56ch}
+.note{background:var(--panel-2);border-radius:8px;padding:16px 18px;margin:1.4em 0;font-size:.95rem;line-height:1.6}
+.note b{font-family:var(--display)}
+.example{border:1px solid var(--gold);border-radius:8px;padding:16px 18px;margin:1.6em 0;font-size:.98rem;background:var(--panel)}
+.example .kicker{color:var(--accent);display:block;margin-bottom:8px}
+ul.plain,ol.plain{padding-left:1.2em;margin:0 0 1.2em;max-width:66ch}
+ul.plain li,ol.plain li{margin-bottom:.45em}
+table.t{border-collapse:collapse;width:100%;font-size:.92rem;margin:0}
+table.t th,table.t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:700 12px var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.t td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tw{overflow-x:auto;margin:1.4em 0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.tw table{min-width:520px}
+
+/* lab panel */
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:2.2em 0 1em;overflow:hidden}
+.lab-h{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--navy);color:var(--ice);font:700 14px var(--display)}
+.lab-h i{width:10px;height:10px;background:var(--gold);display:block;transform:rotate(45deg);flex:none}
+:root[data-theme="dark"] .lab-h{background:var(--panel-2)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lab-h{background:var(--panel-2)}}
+.lab-b{padding:18px;font-family:var(--display);font-size:15px;line-height:1.5}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px;margin-bottom:16px}
+.ctrls label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;color:var(--muted);min-width:0}
+.ctrls label span.v{color:var(--fg);font-family:var(--mono);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=number],input[type=text],select,textarea{font:500 15px var(--display);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:62px;line-height:1.4}
+.btn{font:700 14px var(--display);background:var(--gold);color:#0B1F3A;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:700 13px var(--display);background:transparent;color:var(--muted);border:0;padding:8px 13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}}
+.chart{width:100%;height:auto;display:block}
+.chart .t{fill:var(--muted);font:11px var(--mono)}
+.chart .tl{fill:var(--fg);font:700 12px var(--display)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ax{stroke:var(--muted);stroke-width:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.stat small{display:block;font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.stat b{font:500 20px var(--mono);overflow-wrap:anywhere}
+.verdict{border-left:4px solid var(--gold);background:var(--bg);padding:12px 14px;border-radius:0 8px 8px 0;font-size:15px;line-height:1.55;margin-top:12px}
+.verdict.good{border-color:var(--good)}.verdict.bad{border-color:var(--bad)}.verdict.warn{border-color:var(--warn)}
+.verdict strong{font-weight:800}
+.pill{display:inline-block;font:700 11px var(--display);letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.pill.good{color:var(--good);border-color:var(--good)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+
+/* sorter */
+.mrow{display:grid;grid-template-columns:1fr 190px;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.mrow .nm{font-weight:700}
+.mrow .why{grid-column:1/-1;font-size:13.5px;color:var(--muted);display:none}
+.mrow.show .why{display:block}
+.mrow.ok select{border-color:var(--good)}.mrow.no select{border-color:var(--bad)}
+.mrow .tag{font:700 12px var(--display)}
+.mrow.ok .tag{color:var(--good)}.mrow.no .tag{color:var(--bad)}
+@media(max-width:560px){.mrow{grid-template-columns:1fr}}
+
+/* checklist */
+.chk{list-style:none;padding:0;margin:0}
+.chk li{margin:0}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;font-family:var(--body);font-size:1rem;line-height:1.5}
+.chk input{margin-top:5px;accent-color:var(--gold);width:17px;height:17px;flex:none}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:1.4em 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.95rem;line-height:1.55;min-width:0}
+.card h4{font:800 15px var(--display);margin:0 0 6px}
+pre{background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:16px;overflow-x:auto;font:400 13px/1.6 var(--mono);margin:1.2em 0;max-width:100%}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;font:700 16px var(--display)}
+details p{margin:8px 0 0;font-size:.95rem}
+.formula{font-family:var(--mono);font-size:.86em;background:var(--panel-2);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:1.2em 0;line-height:1.7}
+footer{border-top:1px solid var(--line);padding-block:32px 60px;color:var(--muted);font-size:.9rem}
+.theme{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;font:700 12px var(--display);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:8px 13px;cursor:pointer}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.prog i{transition:none}}
+
+.tog{display:inline-flex;gap:7px;align-items:center;font:700 13px var(--display);color:var(--muted);cursor:pointer}
+.tog input{accent-color:var(--gold);width:16px;height:16px}
+.wrapseg{flex-wrap:wrap}
+.hint{font:15px/1.55 var(--body);color:var(--muted);margin:0 0 12px;max-width:none}
+mark{background:var(--gold-soft);color:inherit;padding:0 3px;border-radius:3px}
+.nospeech .spk{display:none}
+.mini{font:700 12px var(--display);background:transparent;color:var(--accent);border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer;flex:none}
+.phr{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.phr .en{font:17px/1.45 var(--body);min-width:0}
+.qc{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding:0;background:var(--bg)}
+.qc summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.qc summary::-webkit-details-marker{display:none}
+.qc .qt{flex:1 1 100%;font:700 17px/1.35 var(--display);color:var(--fg)}
+.qc[open]{background:var(--panel)}
+.qc[open] summary{border-bottom:1px solid var(--line)}
+.qb{padding:6px 14px 16px}
+.qb h5,.simbox h5{font:800 12px var(--display);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:16px 0 6px}
+.qb ol.plain{font:15px/1.5 var(--body);margin-bottom:0}
+.pill.who{color:var(--accent);border-color:var(--gold)}
+.ansbox{font:17px/1.6 var(--body);background:var(--panel-2);border-radius:8px;padding:12px 14px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px var(--mono);border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--panel)}
+.simbox{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.simtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.timer{margin-left:auto;font:500 26px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.timer.ok{color:var(--good)}.timer.over{color:var(--bad)}
+.simq{font:800 clamp(1.3rem,3.6vw,1.8rem)/1.25 var(--display);margin:6px 0 14px;text-wrap:balance}
+.hidden-q{font:500 16px var(--display);color:var(--muted)}
+.btn[aria-pressed=true]{background:var(--navy);color:var(--ice);border-color:var(--navy)}
+.starrow{display:grid;grid-template-columns:110px 1fr;gap:12px;margin-bottom:8px;align-items:stretch}
+.starl{border-left:4px solid var(--gold);padding-left:10px}
+.starl b{font:800 26px var(--display);display:block}.starl small{font:500 12px/1.3 var(--display);color:var(--muted)}
+@media(max-width:560px){.starrow{grid-template-columns:1fr}}
+.fc{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;width:100%;min-height:190px;border:2px solid var(--gold);border-radius:12px;background:var(--bg);color:var(--fg);cursor:pointer;padding:20px;text-align:center}
+.fcw{font:800 clamp(1.4rem,4vw,2rem)/1.2 var(--display)}.fcs{font:500 13px var(--mono);color:var(--muted)}.fce{font:italic 17px/1.5 var(--body)}
+.opts{display:grid;gap:8px}
+.opt{font:500 17px/1.4 var(--body);text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer}
+.opt.right{border-color:var(--good);box-shadow:inset 4px 0 0 var(--good)}
+.opt.wrong{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+.opt.dim{opacity:.7}
+.numgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.numc{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;min-height:74px}
+.numc.open{border-color:var(--gold)}
+.nw{font:500 17px var(--mono)}.ns{font:italic 16px/1.4 var(--body);color:var(--accent)}
+details.all{margin-top:14px;border:0}
+table.t.wrap td{white-space:normal;vertical-align:top}
+table.t.wrap small{font-family:var(--mono);color:var(--muted)}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font:700 12px var(--display);color:var(--muted);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:6px}
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.split2{grid-template-columns:1fr}}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+
+/* LinkedIn-урок */
+.chipsel{display:flex;flex-wrap:wrap;gap:6px}
+.chipsel button{font:600 13px var(--display);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:6px 11px;cursor:pointer}
+.chipsel button[aria-pressed=true]{background:var(--navy);color:var(--ice);border-color:var(--navy)}
+:root[data-theme="dark"] .chipsel button[aria-pressed=true]{background:var(--gold);color:#07111F;border-color:var(--gold)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chipsel button[aria-pressed=true]{background:var(--gold);color:#07111F;border-color:var(--gold)}}
+.fld{margin-bottom:14px}
+.fld>b{display:block;font:700 13px var(--display);color:var(--muted);margin-bottom:6px}
+.pcard{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:14px 16px;display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:start}
+.pcard .av{width:56px;height:56px;border-radius:50%;background:var(--a);display:grid;place-items:center;color:#fff;font:800 20px var(--display)}
+.pcard .nm{font:800 17px var(--display)}
+.pcard .hl{font:400 15px/1.45 var(--body);overflow-wrap:anywhere}
+.pcard .hl .cut{color:var(--muted);opacity:.55}
+.pcard .loc{font:500 12px var(--mono);color:var(--muted);margin-top:4px}
+.cnt{font:500 13px var(--mono);color:var(--muted)}
+.cnt.over{color:var(--bad)}
+.checks{list-style:none;padding:0;margin:10px 0 0;font:15px/1.5 var(--display)}
+.checks li{padding:3px 0 3px 26px;position:relative}
+.checks li::before{content:"";position:absolute;left:4px;top:9px;width:11px;height:11px;border-radius:50%;background:var(--bad)}
+.checks li.ok::before{background:var(--good)}
+.about-out{white-space:pre-wrap;font:16px/1.6 var(--body);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-wrap:anywhere}
+.about-out .fold{background:var(--gold-soft);border-radius:3px}
+.tpl{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:12px 0;overflow:hidden}
+.tpl-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font:800 15px var(--display)}
+.tpl-b{padding:12px 14px;font:16px/1.6 var(--body);white-space:pre-wrap;overflow-wrap:anywhere}
+.tpl-b .ph{background:var(--gold-soft);border-radius:3px;padding:0 2px}
+.ph-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.ph-row .en{font:17px/1.45 var(--body);min-width:0;overflow-wrap:anywhere}
+.ph-row .ru{grid-column:1/2;font:14px/1.45 var(--display);color:var(--muted)}
+.ph-row .ru i{color:var(--accent);font-style:normal}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:600px){.pair{grid-template-columns:1fr}}
+</style>
+</head><body>
+<header class="hero gut">
+  <div class="col">
+    <div>
+      <span class="kicker">Для Аси · бизнес-английский</span>
+      <h1>LinkedIn: профиль и словарик</h1>
+      <p class="lead">Мини-курс о профиле, который находят рекрутеры: заголовок, раздел About, опыт с цифрами, настройки поиска, сообщения и посты. Примеры собраны из твоего резюме, а в конце — словарик фраз, которые можно брать в профиль и переписку.</p>
+      <div class="meta"><span><b>≈ 30 мин</b> чтения</span><span><b>5</b> моделей</span><span><b>6</b> шаблонов сообщений</span><span><b>60</b> фраз в словарике</span></div>
+    </div>
+    <svg viewBox="0 0 420 260" role="img" aria-label="Карточка профиля и связи с другими людьми">
+      <g stroke="#9DB2CC" stroke-width="2"><line x1="150" y1="130" x2="300" y2="60"/><line x1="150" y1="130" x2="330" y2="140"/><line x1="150" y1="130" x2="290" y2="215"/><line x1="300" y1="60" x2="380" y2="110"/><line x1="330" y1="140" x2="380" y2="110"/></g>
+      <rect x="40" y="80" width="150" height="100" rx="12" fill="#0B1F3A" stroke="#D4AF37" stroke-width="3"/>
+      <circle cx="78" cy="118" r="18" fill="#5878A6"/>
+      <g fill="#9DB2CC"><rect x="104" y="106" width="70" height="8" rx="4"/><rect x="104" y="122" width="52" height="8" rx="4"/><rect x="60" y="148" width="114" height="8" rx="4" fill="#D4AF37"/></g>
+      <circle cx="300" cy="60" r="16" fill="#D4AF37"/><circle cx="330" cy="140" r="16" fill="#5878A6"/><circle cx="290" cy="215" r="16" fill="#D4AF37"/><circle cx="380" cy="110" r="12" fill="none" stroke="#D4AF37" stroke-width="3" stroke-dasharray="4 3"/>
+    </svg>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Разделы">
+  <div class="gut"><div class="nav-in" id="nav"><a class="home" href="index.html">← Карта курса</a></div></div>
+  <div class="bar"><i id="bar"></i></div>
+</nav>
+
+<main class="gut">
+<div class="col">
+
+<section class="ch" id="why" style="padding-top:36px">
+  <div class="ch-h"><span class="ch-n">Раздел 1</span><h2>Зачем профиль, если есть резюме</h2></div>
+  <p>Резюме ты отправляешь сама, когда откликаешься. Профиль на LinkedIn работает, когда ты ничего не делаешь: рекрутеры ищут кандидатов по ключевым словам, нанимающие менеджеры открывают профиль после отклика, коллеги из компании решают, рекомендовать ли тебя. В израильском IT рекомендации сотрудников (referrals) — один из главных путей к собеседованию, и почти все они начинаются с переписки на LinkedIn.</p>
+  <div class="pull">Хороший профиль отвечает на три вопроса за десять секунд: кто ты, что умеешь доказуемо и что ищешь.</div>
+  <p>Профиль ведут на английском. Он не повторяет резюме дословно: здесь больше места для контекста, можно писать от первого лица и показывать работы. Но цифры и факты должны совпадать с резюме: их сверяют.</p>
+  <div class="note"><b>Как пользоваться уроком.</b> Тексты, которые ты правишь в моделях, сохраняются в этом браузере. Места в [квадратных скобках] нужно заполнить своими деталями: в резюме их нет. Готовые фрагменты копируй кнопкой «Скопировать» и вставляй в профиль.</div>
+</section>
+
+<section class="ch" id="search">
+  <div class="ch-h"><span class="ch-n">Раздел 2</span><h2>Как тебя находят</h2></div>
+  <p>Рекрутер пишет в поиск что-то вроде <code>product analyst A/B testing SQL Tel Aviv</code> и фильтрует по локации и опыту. Поиск смотрит на заголовок, текущую должность, навыки и тексты разделов. Отсюда четыре правила:</p>
+  <div class="cards">
+    <div class="card"><h4>Слова из вакансий</h4>Пиши так, как называются роли в вакансиях: Product Analyst, Data Analyst, A/B Testing. Не «Аналитик данных в сегменте сбережений».</div>
+    <div class="card"><h4>Целевая локация</h4>Рекрутеры фильтруют по городу. Когда переезд близко, укажи город в Израиле, где ищешь работу, и упомяни переезд в заголовке или About.</div>
+    <div class="card"><h4>Open to Work</h4>Включи статус и выбери роли и локации. Вариант «только для рекрутеров» не показывает зелёную рамку на фото и не виден коллегам.</div>
+    <div class="card"><h4>Заполненность</h4>Профиль с фото, заголовком, About, опытом и навыками чаще попадает в выдачу и вызывает больше доверия.</div>
+  </div>
+</section>
+
+<section class="ch" id="headline">
+  <div class="ch-h"><span class="ch-n">Раздел 3</span><h2>Заголовок: 220 символов, которые видят все</h2></div>
+  <p>Заголовок (headline) показывается под именем везде: в поиске, в комментариях, в списке откликов. По умолчанию это должность и компания, но лучше собрать его самой: <b>роль + специализация + домен + инструменты</b>, через вертикальную черту или точку. Самое важное — в начале: в выдаче и комментариях заголовок обрезается.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 1. Конструктор заголовка</div>
+    <div class="lab-b">
+      <div class="fld"><b>Роль</b><div class="chipsel" id="h-role" data-one="1"></div></div>
+      <div class="fld"><b>Специализация (до трёх)</b><div class="chipsel" id="h-focus"></div></div>
+      <div class="fld"><b>Домен</b><div class="chipsel" id="h-dom" data-one="1"></div></div>
+      <div class="fld"><b>Инструменты</b><div class="chipsel" id="h-tools"></div></div>
+      <div class="fld"><b>Хвост</b><div class="chipsel" id="h-tail" data-one="1"></div></div>
+      <div class="pcard"><div class="av">А</div><div><div class="nm">Ася [Фамилия]</div><div class="hl" id="h-out"></div><div class="loc">[город], Israel</div></div></div>
+      <div class="row" style="margin-top:10px;justify-content:space-between"><span class="cnt" id="h-cnt"></span><button type="button" class="btn ghost" id="h-copy">Скопировать</button></div>
+      <ul class="checks" id="h-checks"></ul>
+    </div>
+  </div>
+  <div class="note"><b>Чего избегать.</b> «Aspiring analyst», «Looking for opportunities» без роли, слова-пустышки вроде «passionate», «guru», «ninja». И не перечисляй через запятую десять инструментов: два-три главных скажут больше.</div>
+</section>
+
+<section class="ch" id="about">
+  <div class="ch-h"><span class="ch-n">Раздел 4</span><h2>About: история в четырёх абзацах</h2></div>
+  <p>About — единственное место, где можно говорить своим голосом. До кнопки «…see more» видны только первые две-три строки, поэтому первый абзац должен зацепить. Рабочая структура:</p>
+  <ol class="plain">
+    <li><b>Крючок</b>: кто ты и какую задачу решаешь, одной-двумя фразами.</li>
+    <li><b>Что делаешь и чего добилась</b>: два-три результата с цифрами.</li>
+    <li><b>Навыки и инструменты</b>: коротко, ключевыми словами для поиска.</li>
+    <li><b>Что ищешь</b>: роль, локация, сроки и приглашение написать.</li>
+  </ol>
+  <p>Лимит раздела — 2 600 символов, но хороший About обычно в два раза короче. Пиши от первого лица: <i>I analyse…</i>, а не <i>Asya analyses…</i></p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 2. Собери свой About</div>
+    <div class="lab-b">
+      <p class="hint">Черновики собраны из резюме. Правь их прямо здесь: текст сохраняется в этом браузере. Подсвеченный кусок — примерно то, что видно до «…see more».</p>
+      <div class="fld"><b>1. Крючок</b><textarea id="ab-0" rows="3"></textarea></div>
+      <div class="fld"><b>2. Что делаю и результаты</b><textarea id="ab-1" rows="5"></textarea></div>
+      <div class="fld"><b>3. Навыки и инструменты</b><textarea id="ab-2" rows="3"></textarea></div>
+      <div class="fld"><b>4. Что ищу</b><textarea id="ab-3" rows="3"></textarea></div>
+      <div class="about-out" id="ab-out"></div>
+      <div class="row" style="margin-top:10px;justify-content:space-between"><span class="cnt" id="ab-cnt"></span><span><button type="button" class="btn ghost" id="ab-reset">Вернуть черновик</button> <button type="button" class="btn" id="ab-copy">Скопировать</button></span></div>
+      <ul class="checks" id="ab-checks"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="experience">
+  <div class="ch-h"><span class="ch-n">Раздел 5</span><h2>Опыт: глагол, действие, результат</h2></div>
+  <p>В разделе Experience под каждой должностью — две-четыре строки-буллета. Формула сильного буллета: <b>глагол действия + что сделала + результат с цифрой</b>. Начинай с глагола в прошедшем времени (или в настоящем для текущей работы) без «I»: <i>Designed…</i>, <i>Automated…</i>, <i>Analysed…</i>. Избегай <i>Responsible for…</i> и <i>Helped with…</i>: они описывают обязанности, а не результат.</p>
+  <div class="formula">Automated the daily metrics briefing (BI dashboard + email report), saving analysts 20+ hours per month<br>└ глагол ──┘ └──────────── что сделала ────────────┘ └──────── результат ────────┘</div>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 3. Какой буллет сильнее?</div>
+    <div class="lab-b">
+      <div class="row" style="justify-content:space-between"><span id="b-n" style="font-weight:700;color:var(--muted)"></span><span id="b-score" style="font-weight:700"></span></div>
+      <div class="pair" id="b-opts"></div>
+      <div class="verdict" id="b-v" hidden></div>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn" id="b-next" hidden>Дальше</button></div>
+    </div>
+  </div>
+  <div class="note"><b>Честность важнее блеска.</b> Если результат — заслуга команды, пиши <i>contributed to</i> или <i>as part of a cross-functional team</i>. На собеседовании спросят про каждую цифру из профиля.</div>
+</section>
+
+<section class="ch" id="profile">
+  <div class="ch-h"><span class="ch-n">Раздел 6</span><h2>Всё остальное в профиле</h2></div>
+  <p>Заголовок, About и опыт — главное. Остальные блоки занимают по пять минут, но вместе делают профиль заполненным и вызывают доверие.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 4. Чек-лист профиля</div>
+    <div class="lab-b">
+      <div class="prog"><i id="c-prog"></i></div>
+      <div id="c-count" style="font-weight:700;margin-bottom:8px"></div>
+      <ul class="chk" id="c-list"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="network">
+  <div class="ch-h"><span class="ch-n">Раздел 7</span><h2>Сообщения и посты</h2></div>
+  <p>Профиль начинает работать, когда в нём есть связи и активность. Добавляй в контакты аналитиков и рекрутеров из компаний, где хочешь работать, всегда с короткой запиской. Записка — две-три фразы: кто ты, почему пишешь именно этому человеку, чего просишь. Подсвечено то, что нужно заменить.</p>
+  <div id="tpl-list"></div>
+  <h3>Посты и комментарии</h3>
+  <p>Не обязательно писать посты каждую неделю. Достаточно иногда комментировать посты людей из своей сферы по делу и раз в месяц рассказывать о чём-то полезном: разборе A/B-теста, выводе из исследования (без данных компании), пройденном курсе, своём проекте на GitHub.</p>
+  <div class="cards">
+    <div class="card"><h4>Пост о переходе</h4>«After three years in fintech analytics, I'm relocating to Israel. Here's what I learned from running 40+ A/B tests…» и три коротких вывода.</div>
+    <div class="card"><h4>Пост-разбор</h4>Одна идея из аналитики простыми словами: почему средний LTV обманывает, зачем CUPED, как не подглядывать в тест. Материалы этого курса подойдут.</div>
+    <div class="card"><h4>Комментарий</h4>Не «Great post!», а мысль или вопрос: «We saw the same effect with push campaigns — the novelty effect faded after two weeks. Did you see that too?»</div>
+  </div>
+</section>
+
+<section class="ch" id="dict">
+  <div class="ch-h"><span class="ch-n">Раздел 8</span><h2>Словарик</h2></div>
+  <p>Фразы для профиля, переписки и постов. Нажми «Скопировать», чтобы взять фразу целиком. Ударения подписаны в трудных словах: заглавными выделен ударный слог.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 5. Банк фраз</div>
+    <div class="lab-b">
+      <div class="row"><div class="seg wrapseg" role="group" aria-label="Категория" id="d-seg"></div></div>
+      <div class="row"><input type="text" id="d-q" placeholder="Поиск по-английски или по-русски" aria-label="Поиск по словарику"></div>
+      <div id="d-count" class="cnt" style="margin-bottom:6px"></div>
+      <div id="d-list"></div>
+    </div>
+  </div>
+  <h3>Частые ошибки в профилях</h3>
+  <div class="tw" id="err-table"></div>
+</section>
+
+<section class="ch" id="next">
+  <div class="ch-h"><span class="ch-n">Раздел 9</span><h2>Что дальше</h2></div>
+  <p>Профиль не нужно делать идеальным за вечер. План на неделю: в первый день — заголовок, локация и Open to Work, во второй — About, в третий — опыт, потом фото, навыки и первые десять контактов с записками.</p>
+  <div class="cards">
+    <div class="card"><h4>HR-звонок</h4>Рекрутер, который нашёл тебя на LinkedIn, позвонит. Отрепетируй рассказ о себе в <a href="hr-interview.html"  rel="noopener">тренажёре HR-звонка</a>: формулировки About и «Tell me about yourself» должны звучать одинаково.</div>
+    <div class="card"><h4>Портфолио на GitHub</h4>Ссылка на репозиторий с учебным анализом в разделе Featured усиливает профиль. Как его завести — в уроке <a href="github-basics.html"  rel="noopener">«GitHub для аналитика с нуля»</a>.</div>
+    <div class="card"><h4>Темы для постов</h4>Любой урок курса — готовая тема: <a href="ab-test.html"  rel="noopener">A/B-тест</a>, <a href="metrics-ltv.html"  rel="noopener">метрики и когорты</a>, <a href="ltv-unit-economics.html"  rel="noopener">LTV</a>.</div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer class="gut"><div class="col">Материал подготовлен для Аси. Примеры собраны только из фактов её резюме, места в квадратных скобках нужно заполнить самой. Тексты и отметки сохраняются только в этом браузере. Урок можно проходить в любой момент, лучше до начала активных откликов. <a href="index.html">Вернуться к карте курса</a>.</div></footer>
+
+<button type="button" class="theme" id="theme" aria-label="Переключить тему">Тема</button>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='linkedin-profile-v1';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){store={};}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}};
+const fmtInt=x=>Math.round(x).toLocaleString('ru-RU');
+function copy(text,btn){const done=()=>{const t=btn.textContent;btn.textContent='Скопировано';setTimeout(()=>{btn.textContent=t;},1400);};
+  const fallback=()=>{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}ta.remove();};
+  try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(done,fallback);else fallback();}catch(e){fallback();}}
+const hl=s=>esc(s).replace(/\[([^\]]+)\]/g,'<span class="ph">[$1]</span>');
+
+/* ---------- навигация ---------- */
+const chapters=[['why','1 · Зачем'],['search','2 · Поиск'],['headline','3 · Заголовок'],['about','4 · About'],['experience','5 · Опыт'],['profile','6 · Профиль'],['network','7 · Сообщения'],['dict','8 · Словарик'],['next','9 · Дальше']];
+const nav=$('#nav');chapters.forEach(([id,t])=>{const a=document.createElement('a');a.href='#'+id;a.textContent=t;a.dataset.id=id;nav.appendChild(a);});
+function onScroll(){const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;$('#bar').style.width=(max>0?clamp(h.scrollTop/max,0,1)*100:0)+'%';
+  let cur=null;chapters.forEach(([id])=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<140)cur=id;});
+  $$('a',nav).forEach(a=>a.classList.toggle('on',a.dataset.id===cur));}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+$('#theme').addEventListener('click',()=>{const root=document.documentElement;const dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);root.setAttribute('data-theme',dark?'light':'dark');});
+
+/* ---------- Модель 1: заголовок ---------- */
+(function(){
+  const OPT={
+    'h-role':['Product Data Analyst','Product Analyst','Data Analyst'],
+    'h-focus':['A/B Testing','Experimentation','Customer Analytics','CRM Analytics','Product Metrics','Retention & LTV','Reporting Automation'],
+    'h-dom':['Fintech','E-commerce','Fintech & E-commerce'],
+    'h-tools':['SQL','Python','PySpark','ClickHouse','BigQuery'],
+    'h-tail':['—','Relocating to Israel (Jan 2027)','Open to roles in Tel Aviv']
+  };
+  const DEF={'h-role':[0],'h-focus':[0,2],'h-dom':[2],'h-tools':[0,1],'h-tail':[1]};
+  const st=store.head||JSON.parse(JSON.stringify(DEF));
+  function draw(){
+    Object.keys(OPT).forEach(id=>{$('#'+id).innerHTML=OPT[id].map((o,i)=>`<button type="button" data-i="${i}" aria-pressed="${st[id].includes(i)}">${esc(o)}</button>`).join('');});
+    const pick=id=>st[id].slice().sort((a,b)=>a-b).map(i=>OPT[id][i]);
+    const parts=[pick('h-role')[0],pick('h-focus').join(' · '),pick('h-dom')[0],pick('h-tools').join(', '),pick('h-tail').filter(x=>x!=='—')[0]].filter(Boolean);
+    const text=parts.join(' | ');const n=text.length,vis=70;
+    $('#h-out').innerHTML=esc(text.slice(0,vis))+(n>vis?`<span class="cut">${esc(text.slice(vis))}</span>`:'');
+    const c=$('#h-cnt');c.textContent=`${n} / 220 символов`;c.classList.toggle('over',n>220);
+    const checks=[
+      [!!pick('h-role').length,'Роль в начале: по ней ищут рекрутеры'],
+      [pick('h-focus').length>=1&&pick('h-focus').length<=3,'Одна-три специализации'],
+      [pick('h-tools').length<=3,'Не больше трёх инструментов'],
+      [n<=220,'Укладывается в 220 символов'],
+      [/A\/B|Experiment/.test(text),'Есть сильное слово для твоего опыта: A/B Testing или Experimentation']
+    ];
+    $('#h-checks').innerHTML=checks.map(([ok,t])=>`<li class="${ok?'ok':''}">${t}</li>`).join('')+`<li class="ok" style="color:var(--muted)">Блёклая часть — то, что, скорее всего, обрежется в комментариях и выдаче</li>`;
+    $('#h-copy').onclick=e=>copy(text,e.currentTarget);
+  }
+  Object.keys(OPT).forEach(id=>$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;const one=$('#'+id).dataset.one;
+    if(one)st[id]=[i];else{const k=st[id].indexOf(i);if(k>=0)st[id].splice(k,1);else{if(id==='h-focus'&&st[id].length>=3)st[id].shift();st[id].push(i);}}
+    store.head=st;save();draw();}));
+  draw();
+})();
+
+/* ---------- Модель 2: About ---------- */
+(function(){
+  const DRAFT=[
+`I'm a product data analyst who helps fintech and e-commerce teams make decisions with experiments and customer data. Over three years, I've run 40+ A/B tests and turned messy data into reports people actually use.`,
+`Currently, I work at Sber, Russia's largest bank, on savings products for a segment of around 30 million customers. I analyse customer behaviour, build dashboards and data marts, and automate reporting.
+
+A few results I'm proud of:
+• Designed and analysed 40+ A/B tests for SMS, push and in-app campaigns, reducing costs and improving ROAS
+• Automated a daily metrics briefing, saving analysts 20+ hours per month
+• Found a user-journey issue whose fix contributed to raising CSI from 4.0 to 4.3
+
+Before Sber, I started in analytics at Ozon, a leading e-commerce company, where I built dashboards and automated recurring reports. My background in Cultural Studies helps me [think about the people behind the numbers].`,
+`Tools: SQL (ClickHouse, BigQuery), Python (pandas), PySpark, [BI tool].
+Methods: A/B testing, cohort and retention analysis, customer segmentation, product metrics.`,
+`I'm relocating to Israel in January 2027 and looking for a product or data analyst role in [Tel Aviv / city]. If you're hiring or just want to talk about experiments and product analytics, feel free to message me.`];
+  const KW=['A/B','SQL','Python','product','analyst','experiment','retention','dashboard'];
+  const get=()=>[0,1,2,3].map(i=>(store.about&&store.about[i]!=null)?store.about[i]:DRAFT[i]);
+  function draw(){
+    const p=get();const text=p.map(s=>s.trim()).filter(Boolean).join('\n\n');const n=text.length,fold=Math.min(n,230);
+    $('#ab-out').innerHTML=`<span class="fold">${esc(text.slice(0,fold))}</span>${esc(text.slice(fold))}`;
+    const c=$('#ab-cnt');c.textContent=`${fmtInt(n)} / 2 600 символов`;c.classList.toggle('over',n>2600);
+    const kw=KW.filter(k=>text.toLowerCase().includes(k.toLowerCase()));
+    const checks=[
+      [n<=2600,'Укладывается в лимит 2 600 символов'],
+      [n>=500&&n<=1600,'Длина 500–1 600 символов: достаточно, но читается за минуту'],
+      [/\d/.test(p[0])||/(analyst|help)/i.test(p[0]),'Первый абзац сразу говорит, кто ты'],
+      [(p[1].match(/\d/g)||[]).length>=3,'Во втором абзаце есть результаты с цифрами'],
+      [kw.length>=5,`Ключевые слова для поиска: ${kw.length} из ${KW.length} (${kw.join(', ')||'нет'})`],
+      [!/\[[^\]]+\]/.test(text),'Все [квадратные скобки] заполнены'],
+      [/message|reach out|contact|get in touch/i.test(p[3]),'В конце есть приглашение написать']
+    ];
+    $('#ab-checks').innerHTML=checks.map(([ok,t])=>`<li class="${ok?'ok':''}">${esc(t)}</li>`).join('');
+    $('#ab-copy').onclick=e=>copy(text,e.currentTarget);
+  }
+  const p=get();[0,1,2,3].forEach(i=>{const ta=$('#ab-'+i);ta.value=p[i];ta.addEventListener('input',()=>{store.about=get();store.about[i]=ta.value;save();draw();});});
+  $('#ab-reset').addEventListener('click',()=>{delete store.about;save();[0,1,2,3].forEach(i=>$('#ab-'+i).value=DRAFT[i]);draw();});
+  draw();
+})();
+
+/* ---------- Модель 3: какой буллет сильнее ---------- */
+(function(){
+  const B=[
+    ['Responsible for A/B testing of CRM campaigns.','Designed and analysed 40+ A/B tests for SMS, push and in-app campaigns, from sample size to final decision.','Сильный буллет начинается с глагола действия, показывает масштаб (40+) и полный цикл. «Responsible for» описывает обязанность, а не результат.'],
+    ['Automated the daily metrics briefing with a BI dashboard and email report, saving analysts 20+ hours per month.','Worked on automation of reports and dashboards.','Есть что именно автоматизировано и сколько это сэкономило. «Worked on» не говорит, что ты сделала сама.'],
+    ['Analysed data on Open Banking connections to find new customers.','Analysed 1M+ Open Banking connections and transactions of 300K+ customers, identifying 10.5K payroll and 8.6K deposit prospects.','Цифры показывают масштаб данных и конкретный результат. Сокращения K и M в буллетах нормальны и экономят место.'],
+    ['Found a user-journey issue; the fix contributed to raising CSI from 4.0 to 4.3 and NPS ranking from 8th to 5th.','Helped to improve customer satisfaction for savings products.','Результат с цифрами и честное «contributed to»: изменение внедряла не ты одна. «Helped to improve» звучит размыто.'],
+    ['Did warehouse analytics at Ozon.','Implemented replenishment alerts based on component inventory analysis, reducing order assembly time.','Глагол «implemented» и понятный эффект. «Did analytics» не говорит ничего. Если знаешь, на сколько сократилось время, добавь цифру.'],
+    ['Build dashboards and data marts for the savings segment (~30M customers) and automate recurring reporting.','I am building dashboards and doing reports.','Для текущей работы — настоящее время без «I am». Масштаб сегмента сразу показывает уровень задач.']
+  ];
+  let i=0,score=0,ans=false;
+  function draw(){const b=B[i];ans=false;$('#b-n').textContent=`Пара ${i+1} из ${B.length}`;$('#b-score').textContent=`Верно: ${score}`;
+    $('#b-opts').innerHTML=[0,1].map(k=>`<button type="button" class="opt" data-k="${k}">${esc(b[k])}</button>`).join('');$('#b-v').hidden=true;$('#b-next').hidden=true;}
+  const SI=[1,0,1,0,1,0];const strong=b=>SI[B.indexOf(b)];
+  $('#b-opts').addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o||ans)return;ans=true;const b=B[i],s=strong(b),k=+o.dataset.k,ok=k===s;if(ok)score++;
+    $$('.opt',$('#b-opts')).forEach((x,j)=>x.classList.add(j===s?'right':j===k?'wrong':'dim'));
+    const v=$('#b-v');v.hidden=false;v.className='verdict '+(ok?'good':'bad');v.innerHTML=`<strong>${ok?'Верно.':'Сильнее другой.'}</strong> ${esc(b[2])}`;$('#b-score').textContent=`Верно: ${score}`;
+    const n=$('#b-next');n.hidden=false;n.textContent=i<B.length-1?'Дальше':'Пройти заново';});
+  $('#b-next').addEventListener('click',()=>{if(i<B.length-1)i++;else{i=0;score=0;}draw();});
+  draw();
+})();
+
+/* ---------- Модель 4: чек-лист ---------- */
+(function(){
+  const L=[
+    'Фото: лицо крупно, нейтральный фон, дружелюбное выражение',
+    'Баннер: спокойный фон или тема, связанная с данными',
+    'Заголовок собран из модели 1, а не стоит по умолчанию',
+    'Локация: город в Израиле, где ищешь работу',
+    'Open to Work: роли Product Analyst и Data Analyst, локации, вариант «только для рекрутеров»',
+    'Короткий адрес профиля вида linkedin.com/in/имя-фамилия',
+    'About на английском, от первого лица, с цифрами',
+    'У каждой должности 2–4 буллета по формуле «глагол + действие + результат»',
+    'Навыки: 5–10 главных (SQL, Python, A/B Testing, Product Analytics…), сверху — самые важные',
+    'Образование: диплом и курс karpov.courses с датами',
+    'Языки: Russian — Native, English — уровень, [другие]',
+    'Featured: ссылка на проект на GitHub или пост-разбор',
+    'Одна-две рекомендации от бывших руководителей или коллег',
+    'Даты и цифры совпадают с резюме',
+    'Первые 10 контактов: аналитики и рекрутеры целевых компаний, с записками'
+  ];
+  store.chk=store.chk||{};
+  function draw(){$('#c-list').innerHTML=L.map((t,i)=>`<li><label><input type="checkbox" data-i="${i}" ${store.chk[i]?'checked':''}> ${esc(t)}</label></li>`).join('');upd();}
+  function upd(){const n=L.filter((_,i)=>store.chk[i]).length;$('#c-prog').style.width=(n/L.length*100)+'%';$('#c-count').textContent=`Готово: ${n} из ${L.length}`;}
+  $('#c-list').addEventListener('change',e=>{const i=e.target.dataset.i;if(i===undefined)return;store.chk[i]=e.target.checked;save();upd();});
+  draw();
+})();
+
+/* ---------- Шаблоны сообщений ---------- */
+(function(){
+  const T=[
+    ['Запрос в контакты: аналитику из целевой компании',`Hi [Name], I'm a product analyst relocating to Israel in January. I enjoyed your post about [topic] and would love to follow your work and learn more about analytics at [Company].`],
+    ['Запрос в контакты: рекрутеру',`Hi [Name], I'm a product data analyst with 3+ years in fintech and e-commerce, relocating to Israel in January 2027. I'd be glad to connect in case you're hiring analysts at [Company].`],
+    ['Просьба о рекомендации (referral)',`Hi [Name], thank you for connecting! I saw that [Company] is hiring a [Product Analyst] ([link]). My background matches well: 40+ A/B tests and customer analytics for a 30M-customer segment at Sber. Would you be open to referring me, or telling me a bit about the team? Happy to send my CV.`],
+    ['Ответ рекрутеру, который написал первым',`Hi [Name], thank you for reaching out! The role sounds interesting, especially [detail]. I'm relocating to Israel in January 2027 and available for calls [days/times]. Here's my CV: [link]. Looking forward to talking.`],
+    ['Благодарность после звонка',`Hi [Name], thank you for your time today. I enjoyed learning about [team/product], and I'm even more excited about the role. Please let me know if you need anything else from me.`],
+    ['Напоминание, если нет ответа',`Hi [Name], I wanted to follow up on my application for the [role] position. I'm still very interested and happy to share more details. Thank you!`]
+  ];
+  $('#tpl-list').innerHTML=T.map((t,i)=>`<div class="tpl"><div class="tpl-h"><span>${esc(t[0])}</span><button type="button" class="mini" data-i="${i}">Скопировать</button></div><div class="tpl-b">${hl(t[1])}</div></div>`).join('');
+  $('#tpl-list').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)copy(T[+b.dataset.i][1],b);});
+})();
+
+/* ---------- Модель 5: словарик ---------- */
+(function(){
+  const CATS=['Заголовок и About','Глаголы для опыта','Результаты и цифры','Навыки','Переписка','Посты и комментарии','Переезд и поиск'];
+  const D=[
+    [0,`product data analyst`,'продуктовый аналитик данных','AN-a-lyst; не analytic'],
+    [0,`I help teams make decisions with data.`,'Помогаю командам принимать решения на данных',''],
+    [0,`I specialise in A/B testing and customer analytics.`,'Специализируюсь на A/B-тестах и клиентской аналитике','британское specialise, американское specialize — выбери одно'],
+    [0,`with over three years of experience in fintech and e-commerce`,'с опытом более трёх лет в финтехе и e-commerce','years of experience — с предлогом of'],
+    [0,`What I enjoy most is…`,'Больше всего мне нравится…',''],
+    [0,`My background in … helps me…`,'Мой опыт в … помогает мне…','background — образование и прошлый опыт'],
+    [0,`Currently, I work at … on …`,'Сейчас я работаю в … над …','at компании, on команде или продукте'],
+    [0,`Feel free to reach out.`,'Пишите, буду рада связаться','мягкое приглашение в конце About'],
+    [1,`Designed`,'спроектировала (тест, исследование)','de-SIGNED'],
+    [1,`Analysed`,'проанализировала','AN-a-lysed'],
+    [1,`Built`,'построила (дашборд, витрину)',''],
+    [1,`Automated`,'автоматизировала','AU-to-mat-ed'],
+    [1,`Implemented`,'внедрила','IM-ple-ment-ed'],
+    [1,`Identified`,'выявила (проблему, аудиторию)','i-DEN-ti-fied'],
+    [1,`Led`,'руководила, вела (проект)','прошедшее от lead'],
+    [1,`Partnered with product and marketing teams`,'работала вместе с командами продукта и маркетинга','звучит лучше, чем worked with'],
+    [1,`Ran`,'провела (тесты, кампании)','run a test — провести тест; не make'],
+    [1,`Streamlined`,'упростила, ускорила (процесс)',''],
+    [1,`Consolidated`,'свела в одно место (метрики, отчёты)','con-SOL-i-dat-ed'],
+    [1,`Presented findings to stakeholders`,'представила выводы заинтересованным сторонам','STAKE-hold-ers'],
+    [2,`saving 20+ hours per month`,'экономя больше 20 часов в месяц','twenty-plus hours'],
+    [2,`reducing costs by [X]%`,'снизив затраты на X%','by — на сколько изменилось'],
+    [2,`increased conversion from 4% to 5%`,'подняла конверсию с 4% до 5%','from … to …'],
+    [2,`contributed to raising CSI from 4.0 to 4.3`,'внесла вклад в рост CSI с 4,0 до 4,3','four point oh / four point three'],
+    [2,`for a segment of ~30M customers`,'для сегмента около 30 млн клиентов','thirty million'],
+    [2,`resulting in…`,'что привело к…',''],
+    [2,`which informed the decision to…`,'что легло в основу решения…',''],
+    [2,`improved ROAS`,'улучшила окупаемость рекламных расходов','ROAS — return on ad spend'],
+    [3,`A/B testing`,'A/B-тестирование','ay-bee TEST-ing'],
+    [3,`experiment design`,'дизайн экспериментов',''],
+    [3,`cohort and retention analysis`,'когортный анализ и удержание','CO-hort'],
+    [3,`customer segmentation`,'сегментация клиентов',''],
+    [3,`product metrics`,'продуктовые метрики',''],
+    [3,`data visualisation`,'визуализация данных',''],
+    [3,`data marts`,'витрины данных',''],
+    [3,`statistical analysis`,'статистический анализ','sta-TIS-ti-cal'],
+    [3,`stakeholder management`,'работа с заказчиками',''],
+    [4,`Thank you for connecting!`,'Спасибо, что добавили в контакты',''],
+    [4,`I came across your post about…`,'Мне попался ваш пост о…',''],
+    [4,`Would you be open to a quick chat?`,'Можно ли коротко поговорить?','вежливая просьба о звонке'],
+    [4,`Would you be open to referring me?`,'Могли бы вы порекомендовать меня?','referral — рекомендация сотрудника'],
+    [4,`I'd appreciate any advice.`,'Буду благодарна за любой совет',''],
+    [4,`Please find my CV attached.`,'Прикладываю резюме','или: Here is my CV'],
+    [4,`I'm available for a call on…`,'Могу созвониться в…',''],
+    [4,`Just following up on…`,'Возвращаюсь к вопросу о…','вежливое напоминание'],
+    [4,`Looking forward to hearing from you.`,'Жду ответа','в конце письма'],
+    [5,`Great point! In my experience…`,'Хорошая мысль! По моему опыту…','добавь свою мысль после'],
+    [5,`We saw something similar when…`,'У нас было похожее, когда…',''],
+    [5,`Curious how you handled…`,'Интересно, как вы решили…','вопрос продолжает разговор'],
+    [5,`Here's what I learned from…`,'Вот что я поняла из…','начало поста'],
+    [5,`Three lessons from running 40+ A/B tests:`,'Три урока после 40+ A/B-тестов:','заголовок поста-списка'],
+    [5,`Thanks for sharing!`,'Спасибо, что поделились','только вместе с мыслью'],
+    [5,`What would you add?`,'Что бы вы добавили?','вопрос в конце поста'],
+    [6,`I'm relocating to Israel in January 2027.`,'Я переезжаю в Израиль в январе 2027','re-LO-cat-ing'],
+    [6,`open to hybrid and on-site roles`,'рассматриваю гибрид и работу в офисе',''],
+    [6,`eligible to work in Israel`,'имею право работать в Израиле','e-li-gi-ble; только если это так'],
+    [6,`actively looking for…`,'активно ищу…',''],
+    [6,`available to start in…`,'могу выйти на работу в…',''],
+    [6,`happy to interview remotely until…`,'готова проходить собеседования онлайн до…',''],
+    [6,`based in [city]`,'нахожусь в [городе]','based in, не located at']
+  ];
+  let cat=-1,q='';
+  function draw(){const ql=q.trim().toLowerCase();const rows=D.filter(d=>(cat<0||d[0]===cat)&&(!ql||(d[1]+' '+d[2]).toLowerCase().includes(ql)));
+    $('#d-count').textContent=`Показано ${rows.length} из ${D.length}`;
+    $('#d-list').innerHTML=rows.map(d=>`<div class="ph-row"><div class="en">${esc(d[1])}</div><button type="button" class="mini" data-t="${esc(d[1])}">Скопировать</button><div class="ru">${esc(d[2])}${d[3]?` · <i>${esc(d[3])}</i>`:''}</div></div>`).join('')||'<p class="hint">Ничего не нашлось. Попробуй другое слово.</p>';}
+  const seg=$('#d-seg');seg.innerHTML=['Все',...CATS].map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${t}</button>`).join('');
+  seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',seg).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cat=+b.dataset.i-1;draw();});
+  $('#d-q').addEventListener('input',e=>{q=e.target.value;draw();});
+  $('#d-list').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)copy(b.dataset.t,b);});
+  draw();
+  const E=[
+    [`Data Analyst at Sber`,`Product Data Analyst | A/B Testing · Customer Analytics | Fintech`,'Заголовок по умолчанию не содержит ключевых слов. Собери свой.'],
+    [`Responsible for dashboards`,`Built dashboards used by [N] teams to track savings metrics`,'Обязанность → действие и результат.'],
+    [`I have experience in analytics 3 years`,`3+ years of experience in product analytics`,'Порядок слов и предлог of.'],
+    [`Hard-working, responsible, stress-resistant`,`Designed 40+ A/B tests, from sample size to decision`,'Качества не доказывают ничего, а факты доказывают. «Stress-resistant» — калька.'],
+    [`I am looking for job`,`I'm looking for a product analyst role`,'Артикль и конкретная роль.'],
+    [`Asya analyses customer data…`,`I analyse customer data…`,'About пишут от первого лица.'],
+    [`Achievements: raised CSI`,`Contributed to raising CSI from 4.0 to 4.3`,'Цифра и честная формулировка вклада.']
+  ];
+  $('#err-table').innerHTML=`<table class="t wrap"><thead><tr><th>Так не надо</th><th>Лучше</th><th>Почему</th></tr></thead><tbody>${E.map(e=>`<tr><td style="color:var(--bad)">${esc(e[0])}</td><td style="color:var(--good)">${esc(e[1])}</td><td>${esc(e[2])}</td></tr>`).join('')}</tbody></table>`;
+})();
+})();
+</script>
+
+<script src="glossary.js"></script></body></html>
+

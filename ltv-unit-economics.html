@@ -1,0 +1,866 @@
+<!doctype html><html lang="ru" data-lesson="ltv-unit-economics"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>LTV и юнит-экономика подробно</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Концепция: длинная статья в одну колонку; навигация-лента прилипает сверху; каждая глава заканчивается интерактивной моделью на панели.
+   Палитра курса: navy / gold / ice. Только геометрия, без иллюстраций. */
+:root{
+  --navy:#0B1F3A; --ice:#EAF1F8;
+  --bg:#F4F8FC; --panel:#FFFFFF; --panel-2:#EAF1F8;
+  --fg:#0B1F3A; --muted:#4F6480; --line:#D0DCEA;
+  --accent:#8A6A00; --gold:#D4AF37; --gold-soft:rgba(212,175,55,.22);
+  --a:#5878A6; --b:#C99A12;
+  --good:#1D7A59; --bad:#B33F2E; --warn:#8A6A00;
+  --code-bg:#0B1F3A; --code-fg:#DCE7F3;
+  --hero-bg:#0B1F3A; --hero-fg:#EAF1F8; --hero-muted:#9DB2CC;
+  --nav-bg:#F4F8FC;
+  --display:'Manrope','Segoe UI',system-ui,-apple-system,sans-serif;
+  --body:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+    --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+    --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+    --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#07111F; --panel:#0E1D33; --panel-2:#13294B; --fg:#E6EEF8; --muted:#97AAC4; --line:#22385A;
+  --accent:#E3B93C; --gold:#E3B93C; --gold-soft:rgba(227,185,60,.22);
+  --a:#7FA0CC; --b:#E3B93C; --good:#4CC59A; --bad:#F08A78; --warn:#E3B93C;
+  --code-bg:#050D18; --hero-bg:#050D18; --nav-bg:#07111F; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--fg);font:19px/1.68 var(--body);margin:0;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--nav-bg)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.col{max-width:780px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.12;letter-spacing:-.02em;margin:0}
+p{margin:0 0 1.1em;max-width:66ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.84em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* hero */
+.hero{background:var(--hero-bg);color:var(--hero-fg);padding-block:56px 48px}
+.hero .col{display:grid;grid-template-columns:1fr;gap:28px}
+.kicker{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-size:clamp(2.2rem,6.4vw,3.8rem);font-weight:800;margin:14px 0 18px;color:#fff}
+.hero p.lead{font-size:1.18rem;color:var(--hero-muted);margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;font:500 13px var(--mono);color:var(--hero-muted)}
+.meta b{color:var(--hero-fg);font-weight:500}
+.hero svg{width:100%;max-width:420px;height:auto;justify-self:start}
+@media(min-width:820px){.hero .col{grid-template-columns:1.25fr .75fr;align-items:center}.hero svg{justify-self:end}}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--nav-bg);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none;max-width:980px;margin:0 auto}
+.nav-in::-webkit-scrollbar{display:none}
+.nav a{flex:none;font:700 13px var(--display);text-decoration:none;color:var(--muted);padding:7px 11px;border-radius:6px;white-space:nowrap}
+.nav a:hover{color:var(--fg)}
+.nav a.home{color:var(--fg);margin-right:6px;border-right:1px solid var(--line);border-radius:6px 0 0 6px}
+.nav a.on{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .nav a.on{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nav a.on{background:var(--gold);color:#07111F}}
+.bar{height:3px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+
+/* chapters */
+main{padding-block:24px 40px}
+section.ch{padding-top:64px}
+.ch-h{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.ch-n{font:500 13px var(--mono);color:var(--accent);letter-spacing:.1em;border:1px solid var(--gold);padding:4px 8px;border-radius:4px}
+.ch h2{font-size:clamp(1.8rem,4.4vw,2.5rem);font-weight:800}
+.ch h3{font-size:1.25rem;font-weight:700;margin:1.8em 0 .6em}
+.pull{margin:1.6em 0;padding:4px 0 4px 20px;border-left:4px solid var(--gold);font:italic 400 1.28rem/1.5 var(--body);max-width:56ch}
+.note{background:var(--panel-2);border-radius:8px;padding:16px 18px;margin:1.4em 0;font-size:.95rem;line-height:1.6}
+.note b{font-family:var(--display)}
+.example{border:1px solid var(--gold);border-radius:8px;padding:16px 18px;margin:1.6em 0;font-size:.98rem;background:var(--panel)}
+.example .kicker{color:var(--accent);display:block;margin-bottom:8px}
+ul.plain,ol.plain{padding-left:1.2em;margin:0 0 1.2em;max-width:66ch}
+ul.plain li,ol.plain li{margin-bottom:.45em}
+table.t{border-collapse:collapse;width:100%;font-size:.92rem;margin:0}
+table.t th,table.t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:700 12px var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.t td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tw{overflow-x:auto;margin:1.4em 0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.tw table{min-width:520px}
+
+/* lab panel */
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:2.2em 0 1em;overflow:hidden}
+.lab-h{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--navy);color:var(--ice);font:700 14px var(--display)}
+.lab-h i{width:10px;height:10px;background:var(--gold);display:block;transform:rotate(45deg);flex:none}
+:root[data-theme="dark"] .lab-h{background:var(--panel-2)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lab-h{background:var(--panel-2)}}
+.lab-b{padding:18px;font-family:var(--display);font-size:15px;line-height:1.5}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px;margin-bottom:16px}
+.ctrls label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;color:var(--muted);min-width:0}
+.ctrls label span.v{color:var(--fg);font-family:var(--mono);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=number],input[type=text],select,textarea{font:500 15px var(--display);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:62px;line-height:1.4}
+.btn{font:700 14px var(--display);background:var(--gold);color:#0B1F3A;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:700 13px var(--display);background:transparent;color:var(--muted);border:0;padding:8px 13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:var(--ice)}
+:root[data-theme="dark"] .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed=true]{background:var(--gold);color:#07111F}}
+.chart{width:100%;height:auto;display:block}
+.chart .t{fill:var(--muted);font:11px var(--mono)}
+.chart .tl{fill:var(--fg);font:700 12px var(--display)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ax{stroke:var(--muted);stroke-width:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.stat small{display:block;font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.stat b{font:500 20px var(--mono);overflow-wrap:anywhere}
+.verdict{border-left:4px solid var(--gold);background:var(--bg);padding:12px 14px;border-radius:0 8px 8px 0;font-size:15px;line-height:1.55;margin-top:12px}
+.verdict.good{border-color:var(--good)}.verdict.bad{border-color:var(--bad)}.verdict.warn{border-color:var(--warn)}
+.verdict strong{font-weight:800}
+.pill{display:inline-block;font:700 11px var(--display);letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.pill.good{color:var(--good);border-color:var(--good)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+
+/* sorter */
+.mrow{display:grid;grid-template-columns:1fr 190px;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.mrow .nm{font-weight:700}
+.mrow .why{grid-column:1/-1;font-size:13.5px;color:var(--muted);display:none}
+.mrow.show .why{display:block}
+.mrow.ok select{border-color:var(--good)}.mrow.no select{border-color:var(--bad)}
+.mrow .tag{font:700 12px var(--display)}
+.mrow.ok .tag{color:var(--good)}.mrow.no .tag{color:var(--bad)}
+@media(max-width:560px){.mrow{grid-template-columns:1fr}}
+
+/* checklist */
+.chk{list-style:none;padding:0;margin:0}
+.chk li{margin:0}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;font-family:var(--body);font-size:1rem;line-height:1.5}
+.chk input{margin-top:5px;accent-color:var(--gold);width:17px;height:17px;flex:none}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:1.4em 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.95rem;line-height:1.55;min-width:0}
+.card h4{font:800 15px var(--display);margin:0 0 6px}
+pre{background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:16px;overflow-x:auto;font:400 13px/1.6 var(--mono);margin:1.2em 0;max-width:100%}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;font:700 16px var(--display)}
+details p{margin:8px 0 0;font-size:.95rem}
+.formula{font-family:var(--mono);font-size:.86em;background:var(--panel-2);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:1.2em 0;line-height:1.7}
+footer{border-top:1px solid var(--line);padding-block:32px 60px;color:var(--muted);font-size:.9rem}
+.theme{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;font:700 12px var(--display);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:8px 13px;cursor:pointer}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.prog i{transition:none}}
+
+.tog{display:inline-flex;gap:7px;align-items:center;font:700 13px var(--display);color:var(--muted);cursor:pointer}
+.tog input{accent-color:var(--gold);width:16px;height:16px}
+.wrapseg{flex-wrap:wrap}
+.hint{font:15px/1.55 var(--body);color:var(--muted);margin:0 0 12px;max-width:none}
+mark{background:var(--gold-soft);color:inherit;padding:0 3px;border-radius:3px}
+.nospeech .spk{display:none}
+.mini{font:700 12px var(--display);background:transparent;color:var(--accent);border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer;flex:none}
+.phr{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.phr .en{font:17px/1.45 var(--body);min-width:0}
+.qc{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding:0;background:var(--bg)}
+.qc summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.qc summary::-webkit-details-marker{display:none}
+.qc .qt{flex:1 1 100%;font:700 17px/1.35 var(--display);color:var(--fg)}
+.qc[open]{background:var(--panel)}
+.qc[open] summary{border-bottom:1px solid var(--line)}
+.qb{padding:6px 14px 16px}
+.qb h5,.simbox h5{font:800 12px var(--display);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:16px 0 6px}
+.qb ol.plain{font:15px/1.5 var(--body);margin-bottom:0}
+.pill.who{color:var(--accent);border-color:var(--gold)}
+.ansbox{font:17px/1.6 var(--body);background:var(--panel-2);border-radius:8px;padding:12px 14px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px var(--mono);border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--panel)}
+.simbox{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.simtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.timer{margin-left:auto;font:500 26px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.timer.ok{color:var(--good)}.timer.over{color:var(--bad)}
+.simq{font:800 clamp(1.3rem,3.6vw,1.8rem)/1.25 var(--display);margin:6px 0 14px;text-wrap:balance}
+.hidden-q{font:500 16px var(--display);color:var(--muted)}
+.btn[aria-pressed=true]{background:var(--navy);color:var(--ice);border-color:var(--navy)}
+.starrow{display:grid;grid-template-columns:110px 1fr;gap:12px;margin-bottom:8px;align-items:stretch}
+.starl{border-left:4px solid var(--gold);padding-left:10px}
+.starl b{font:800 26px var(--display);display:block}.starl small{font:500 12px/1.3 var(--display);color:var(--muted)}
+@media(max-width:560px){.starrow{grid-template-columns:1fr}}
+.fc{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;width:100%;min-height:190px;border:2px solid var(--gold);border-radius:12px;background:var(--bg);color:var(--fg);cursor:pointer;padding:20px;text-align:center}
+.fcw{font:800 clamp(1.4rem,4vw,2rem)/1.2 var(--display)}.fcs{font:500 13px var(--mono);color:var(--muted)}.fce{font:italic 17px/1.5 var(--body)}
+.opts{display:grid;gap:8px}
+.opt{font:500 17px/1.4 var(--body);text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer}
+.opt.right{border-color:var(--good);box-shadow:inset 4px 0 0 var(--good)}
+.opt.wrong{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+.opt.dim{opacity:.7}
+.numgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.numc{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;min-height:74px}
+.numc.open{border-color:var(--gold)}
+.nw{font:500 17px var(--mono)}.ns{font:italic 16px/1.4 var(--body);color:var(--accent)}
+details.all{margin-top:14px;border:0}
+table.t.wrap td{white-space:normal;vertical-align:top}
+table.t.wrap small{font-family:var(--mono);color:var(--muted)}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font:700 12px var(--display);color:var(--muted);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:6px}
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.split2{grid-template-columns:1fr}}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+</style>
+<header class="hero gut">
+  <div class="col">
+    <div>
+      <span class="kicker">Для Аси · продуктовая аналитика · деньги</span>
+      <h1>LTV и юнит-экономика подробно</h1>
+      <p class="lead">Продолжение урока о продуктовых метриках. Там LTV был одной главой и одной формулой. Здесь разбираем по шагам: что считать единицей, откуда берётся маржа, почему простая формула через отток врёт, как прогнозировать LTV молодых когорт и как CAC растёт с бюджетом. Большой пример — вклады в банке: спред, пролонгация на выходе и ставка, которая удерживает клиента.</p>
+      <div class="meta"><span><b>≈ 60 мин</b> чтения</span><span><b>7</b> моделей</span><span><b>10</b> вопросов с собеседований</span><span>примеры: <b>доставка</b> и <b>вклады</b></span></div>
+    </div>
+    <svg viewBox="0 0 420 260" role="img" aria-label="Накопленная маржа пересекает стоимость привлечения">
+      <g stroke="#9DB2CC" stroke-width="1.5"><line x1="40" y1="220" x2="400" y2="220"/><line x1="40" y1="30" x2="40" y2="220"/></g>
+      <line x1="40" y1="120" x2="400" y2="120" stroke="#D4AF37" stroke-width="2.5" stroke-dasharray="7 5"/>
+      <path d="M40,220 C110,150 170,118 230,98 C290,80 350,68 400,62" stroke="#5878A6" stroke-width="4" fill="none"/>
+      <circle cx="196" cy="120" r="8" fill="#D4AF37"/>
+      <g font-family="IBM Plex Mono,monospace" font-size="12" fill="#D4AF37"><text x="300" y="140">CAC</text><text x="250" y="60" fill="#9DB2CC">LTV(t)</text><text x="150" y="245" fill="#9DB2CC">окупаемость</text></g>
+      <line x1="196" y1="128" x2="196" y2="220" stroke="#9DB2CC" stroke-dasharray="3 4"/>
+    </svg>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Разделы">
+  <div class="gut"><div class="nav-in" id="nav"><a class="home" href="index.html">← Карта курса</a></div></div>
+  <div class="bar"><i id="bar"></i></div>
+</nav>
+
+<main class="gut">
+<div class="col">
+
+<section class="ch" id="recap" style="padding-top:36px">
+  <div class="ch-h"><span class="ch-n">Раздел 1</span><h2>Где мы остановились</h2></div>
+  <p>В уроке <a href="metrics-ltv.html"  rel="noopener">«Продуктовые метрики, когорты и LTV»</a> мы получили LTV как площадь под кривой удержания, умноженную на маржу, и сравнили его с CAC. Там же была простая формула: маржа 200 ₽ в месяц при оттоке 10% даёт LTV 2 000 ₽. На этом уроке разберём, откуда берутся все три числа и где каждое из них ошибается.</p>
+  <div class="cards">
+    <div class="card"><h4>Маржа</h4>Что именно мы считаем доходом с пользователя? Выручку, валовую маржу или маржу после всех переменных затрат? Разница бывает в разы.</div>
+    <div class="card"><h4>Удержание</h4>Почему отток не постоянный и что из этого следует для формулы. Как продлить кривую, если у когорты всего три месяца истории.</div>
+    <div class="card"><h4>CAC</h4>Почему средний CAC выглядит хорошо, а следующий привлечённый клиент уже убыточен.</div>
+  </div>
+  <p>Почти все модели в уроке опираются на уже знакомые идеи: тяжёлые хвосты из <a href="stats-basics.html"  rel="noopener">«Основ»</a>, бутстрап из <a href="stats-tests.html"  rel="noopener">«Статистических тестов»</a>, логит-модель из <a href="regression.html"  rel="noopener">«Регрессии с нуля»</a>.</p>
+</section>
+
+<section class="ch" id="unit">
+  <div class="ch-h"><span class="ch-n">Раздел 2</span><h2>Юнит и маржа на юнит</h2></div>
+  <p><b>Юнит</b> — единица, на которой бизнес зарабатывает и тратит деньги. Её выбирают так, чтобы доходы и переменные затраты естественно к ней относились:</p>
+  <ul class="plain">
+    <li><b>Заказ</b> — для доставки и маркетплейса: у каждого заказа есть чек, курьер, сборка, упаковка.</li>
+    <li><b>Пользователь или клиент</b> — когда доход повторяется во времени: подписка, банк, приложение. Именно для этого юнита считают LTV.</li>
+    <li><b>Продукт клиента</b> — в банке часто удобнее считать по вкладу, карте или кредиту, а потом собирать в LTV клиента.</li>
+  </ul>
+  <p>Юнит-экономика отвечает на вопрос: зарабатываем ли мы на одном юните, если не считать постоянные затраты (офис, разработку, бренд)? Для этого выручку очищают слоями. Названия слоёв в компаниях разные, но логика одна:</p>
+  <div class="formula">Выручка − себестоимость = валовая маржа<br>Валовая маржа − переменные затраты на юнит (курьер, эквайринг, сборка) = CM1<br>CM1 − маркетинг на удержание и промо = CM2<br>CM2 − CAC = вклад юнита в прибыль</div>
+  <p>Здесь CM — contribution margin, маржинальный доход. В LTV обычно идёт CM1 или CM2 с пользователя за период. Если подставить выручку, LTV получится в 5–10 раз больше реального, и почти любой канал привлечения покажется выгодным.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 1. Юнит-экономика одного заказа доставки</div>
+    <div class="lab-b">
+      <p style="margin:0 0 14px;font-family:var(--body)">Себестоимость товаров — 72% чека, эквайринг — 1,5%, сборка — 90 ₽, упаковка — 15 ₽. Остальное меняй.</p>
+      <div class="ctrls">
+        <label>Средний чек <span class="v" id="m1-check-v"></span><input type="range" id="m1-check" min="600" max="3500" step="50" value="1800"></label>
+        <label>Курьер за заказ <span class="v" id="m1-cour-v"></span><input type="range" id="m1-cour" min="60" max="320" step="10" value="160"></label>
+        <label>Скидка по промокоду <span class="v" id="m1-promo-v"></span><input type="range" id="m1-promo" min="0" max="400" step="10" value="0"></label>
+        <label>Плата за доставку с клиента <span class="v" id="m1-fee-v"></span><input type="range" id="m1-fee" min="0" max="249" step="10" value="0"></label>
+      </div>
+      <svg class="chart" id="m1-chart" viewBox="0 0 720 290" role="img" aria-label="Водопад маржи заказа"></svg>
+      <div class="stats" id="m1-stats"></div>
+      <div class="verdict" id="m1-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Порог безубыточности по чеку.</b> Постоянные затраты на заказ (курьер, сборка, упаковка) не зависят от чека, а маржа растёт пропорционально ему. Поэтому у доставки всегда есть чек, ниже которого заказ убыточен. Отсюда минимальная сумма заказа и платная доставка для маленьких корзин.</div>
+</section>
+
+<section class="ch" id="money">
+  <div class="ch-h"><span class="ch-n">Раздел 3</span><h2>Модели монетизации: разные LTV</h2></div>
+  <p>Формула LTV зависит от того, как продукт зарабатывает. Четыре типичные модели:</p>
+  <div class="tw"><table class="t wrap"><thead><tr><th>Модель</th><th>Доход с клиента за период</th><th>Что удерживаем</th><th>Особенность LTV</th></tr></thead><tbody>
+    <tr><td><b>Подписка</b> (Яндекс Плюс, Netflix)</td><td>Цена подписки − затраты на обслуживание</td><td>Продление подписки</td><td>Доход почти одинаковый у всех, LTV определяется оттоком. Самый «чистый» случай для формулы.</td></tr>
+    <tr><td><b>Маркетплейс и доставка</b> (Озон, Самокат)</td><td>Число заказов × средний чек × take rate (доля, которую забирает платформа) − переменные затраты</td><td>Повторные заказы</td><td>Доход зависит от частоты и чека. Клиент может «уснуть» и вернуться: отток размытый.</td></tr>
+    <tr><td><b>Покупки в приложении</b> (игры)</td><td>Платежи платящих пользователей</td><td>Возвраты в приложение</td><td>Платят 2–5%, а «киты» дают большую часть выручки. Средний LTV почти бесполезен без распределения.</td></tr>
+    <tr><td><b>Банк</b></td><td>Процентный доход (спред) + комиссии: процент от оборота по картам (GTV), обслуживание, страховки</td><td>Остатки на счетах и вкладах, активность карты</td><td>Доход пропорционален деньгам клиента, а не числу действий. Риск оттока сосредоточен в отдельные моменты: окончание вклада, смена зарплатного банка.</td></tr>
+  </tbody></table></div>
+  <p>Общее у всех моделей: доход с клиента распределён очень неравномерно. Отсюда главный вопрос к любому среднему LTV — насколько его тянут вверх несколько процентов клиентов.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 2. Кто приносит деньги: кривая концентрации</div>
+    <div class="lab-b">
+      <div class="row"><span style="font-weight:700;color:var(--muted)">Продукт:</span><div class="seg wrapseg" role="group" aria-label="Продукт" id="m2-seg"></div></div>
+      <div class="split2">
+        <svg class="chart" id="m2-lorenz" viewBox="0 0 360 300" role="img" aria-label="Доля выручки от доли клиентов"></svg>
+        <svg class="chart" id="m2-hist" viewBox="0 0 360 300" role="img" aria-label="Распределение LTV"></svg>
+      </div>
+      <div class="stats" id="m2-stats"></div>
+      <div class="verdict" id="m2-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Что из этого следует для анализа.</b> Средний LTV в тесте или по каналу очень шумный: один «кит» в группе сдвигает его на десятки процентов. Помогают методы из урока о тестах — бутстрап и винзоризация, — а также сравнение доли платящих и медианы отдельно от среднего.</div>
+</section>
+
+<section class="ch" id="formula">
+  <div class="ch-h"><span class="ch-n">Раздел 4</span><h2>Формула через отток и почему она врёт</h2></div>
+  <p>Откуда берётся LTV = m / churn? Если каждый месяц остаётся доля r = 1 − churn клиентов, то в месяц 0 активны 100%, в месяц 1 — r, в месяц 2 — r² и так далее. Складываем геометрическую прогрессию:</p>
+  <div class="formula">LTV = m · (1 + r + r² + r³ + …) = m / (1 − r) = m / churn<br>с дисконтом d за месяц: LTV = m · (1 + d) / (d + churn)</div>
+  <p>Формула верна, только если у всех клиентов одинаковый и постоянный отток. В жизни клиенты разные: одни уходят после первого заказа, другие остаются годами. Тогда отток <b>когорты</b> падает со временем: сначала уходят «случайные», а остаются лояльные. Это называют <b>эффектом выживших</b> (survivorship): сама когорта со временем меняет состав.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 3. Два типа клиентов в одной когорте</div>
+    <div class="lab-b">
+      <div class="ctrls">
+        <label>Доля лояльных (отток 3% в месяц) <span class="v" id="m3-s-v"></span><input type="range" id="m3-s" min="0" max="0.6" step="0.02" value="0.2"></label>
+        <label>Отток «случайных» в месяц <span class="v" id="m3-c-v"></span><input type="range" id="m3-c" min="0.2" max="0.8" step="0.02" value="0.5"></label>
+      </div>
+      <div class="split2">
+        <svg class="chart" id="m3-surv" viewBox="0 0 360 260" role="img" aria-label="Доля оставшихся"></svg>
+        <svg class="chart" id="m3-churn" viewBox="0 0 360 260" role="img" aria-label="Отток когорты по месяцам"></svg>
+      </div>
+      <div class="stats" id="m3-stats"></div>
+      <div class="verdict" id="m3-note"></div>
+    </div>
+  </div>
+  <p>Отсюда практическое правило: формулу через отток можно использовать для быстрой оценки на собеседовании, если отток берётся у «зрелых» клиентов (после первых месяцев) и отдельно считается ранний отток. А для решений по бюджету LTV считают по фактической кривой удержания когорт.</p>
+</section>
+
+<section class="ch" id="forecast">
+  <div class="ch-h"><span class="ch-n">Раздел 5</span><h2>Прогноз LTV для молодых когорт</h2></div>
+  <p>Решение о маркетинге нужно принять сейчас, а LTV за 24 месяца станет известен через два года. Поэтому кривую удержания или накопленную маржу продлевают моделью:</p>
+  <ul class="plain">
+    <li><b>Экспонента</b> (постоянный отток): S(t) = rᵗ. Проста, но, как мы видели, занижает хвост.</li>
+    <li><b>Степенная функция</b>: S(t) = a · t<sup>−b</sup>. Описывает быстрый ранний отток и медленный поздний. Её параметры находят линейной регрессией в логарифмах: ln S = ln a − b · ln t.</li>
+    <li><b>Экспонента с плато</b>: S(t) = p + (1 − p) · e<sup>−kt</sup>. Хороша, когда видно ядро, которое не уходит.</li>
+    <li><b>Вероятностные модели</b> (BG/NBD, Pareto/NBD, shifted-beta-geometric): моделируют неоднородность клиентов явно, как в модели 3. Стандарт для неподписочных продуктов.</li>
+  </ul>
+  <p>Любой прогноз проверяют <b>бэктестом</b>: берут старую когорту, «обрезают» её до трёх месяцев, строят прогноз и сравнивают с тем, что было на самом деле.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 4. Бэктест прогноза удержания</div>
+    <div class="lab-b">
+      <p style="margin:0 0 14px;font-family:var(--body)">Истинная кривая когорты известна за 24 месяца. Модели видят только первые месяцы. Маржа — 500 ₽ с активного клиента в месяц.</p>
+      <div class="ctrls">
+        <label>Месяцев истории у модели <span class="v" id="m4-k-v"></span><input type="range" id="m4-k" min="2" max="12" step="1" value="3"></label>
+        <label>Плато у истинной кривой <span class="v" id="m4-p-v"></span><input type="range" id="m4-p" min="0" max="0.3" step="0.01" value="0.15"></label>
+      </div>
+      <svg class="chart" id="m4-chart" viewBox="0 0 720 280" role="img" aria-label="Прогноз кривой удержания"></svg>
+      <div class="stats" id="m4-stats"></div>
+      <div class="verdict" id="m4-note"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="bank">
+  <div class="ch-h"><span class="ch-n">Раздел 6</span><h2>Большой пример: LTV клиента вкладов</h2></div>
+  <p>Теперь применим всё к банку. Как вклад зарабатывает деньги? Банк берёт деньги клиента под ставку вклада и использует их: выдаёт кредиты, размещает на рынке. Внутри банка это обычно оформлено через <b>трансфертную ставку</b> (FTP, funds transfer pricing): казначейство «покупает» привлечённые деньги у подразделения вкладов по внутренней ставке. Доход подразделения — <b>спред</b>:</p>
+  <div class="formula">Доход вклада в месяц = остаток × (трансфертная ставка − ставка вклада) / 12</div>
+  <p>Чем это отличается от доставки:</p>
+  <ul class="plain">
+    <li><b>Доход пропорционален деньгам, а не действиям.</b> Клиент с 3 млн ₽ на вкладе приносит в 30 раз больше, чем клиент с 100 тыс. ₽, хотя ведёт себя одинаково. Поэтому LTV вкладчика сильно скошен и зависит от остатка.</li>
+    <li><b>Отток происходит в моменты выхода.</b> Пока вклад открыт, клиент почти никуда не денется. Решение «остаться или уйти» он принимает, когда вклад заканчивается. Удержание здесь — это <b>доля пролонгаций и переоткрытий на выходе</b>, а не активность по месяцам.</li>
+    <li><b>Привлечение — это часто ставка.</b> Повышенная ставка для новых клиентов или новых денег уменьшает спред на первый срок. Эта «потерянная» маржа и есть значимая часть CAC, кроме затрат на рекламу и коммуникации.</li>
+    <li><b>Не все деньги новые.</b> Если клиент открыл промо-вклад, переложив деньги со своего же вклада в том же банке, банк платит выше, но новых денег не получает. Это каннибализация, её нужно вычитать.</li>
+  </ul>
+  <div class="note"><b>Про группировку по дате выхода.</b> Клиенты, у которых вклад заканчивается в один месяц, — это не когорта: открыли они вклады в разное время и на разные сроки. Но для удержания вкладов такая группа очень полезна, потому что выход — главный момент риска. Удержание вкладчиков удобно считать именно «по выходам»: из всех вкладов, закончившихся в ноябре, какая доля денег осталась в банке через 30 дней.</div>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 5. LTV и окупаемость клиента вкладов</div>
+    <div class="lab-b">
+      <p style="margin:0 0 14px;font-family:var(--body)">Новый клиент открывает вклад по промо-ставке. На каждом выходе он с заданной вероятностью продлевает вклад по обычной ставке. Горизонт — 3 года. Цифры учебные.</p>
+      <div class="row"><span style="font-weight:700;color:var(--muted)">Срок вклада:</span><div class="seg" role="group" aria-label="Срок вклада" id="m5-term"></div></div>
+      <div class="ctrls">
+        <label>Сумма вклада <span class="v" id="m5-bal-v"></span><input type="range" id="m5-bal" min="100000" max="3000000" step="50000" value="500000"></label>
+        <label>Спред (FTP − ставка вклада) <span class="v" id="m5-spr-v"></span><input type="range" id="m5-spr" min="0.25" max="4" step="0.25" value="1.5"></label>
+        <label>Промо-надбавка на первый срок <span class="v" id="m5-promo-v"></span><input type="range" id="m5-promo" min="0" max="4" step="0.25" value="2"></label>
+        <label>Доля пролонгаций на выходе <span class="v" id="m5-q-v"></span><input type="range" id="m5-q" min="0.2" max="0.95" step="0.01" value="0.65"></label>
+        <label>Реклама и коммуникации на клиента <span class="v" id="m5-mkt-v"></span><input type="range" id="m5-mkt" min="0" max="5000" step="100" value="800"></label>
+        <label>Доля переложенных денег (не новых) <span class="v" id="m5-can-v"></span><input type="range" id="m5-can" min="0" max="0.8" step="0.05" value="0.3"></label>
+      </div>
+      <svg class="chart" id="m5-chart" viewBox="0 0 720 290" role="img" aria-label="Накопленная маржа клиента вкладов"></svg>
+      <div class="stats" id="m5-stats"></div>
+      <div class="verdict" id="m5-note"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="rate">
+  <div class="ch-h"><span class="ch-n">Раздел 7</span><h2>Ставка на выходе: удержание против маржи</h2></div>
+  <p>На выходе вклада банк выбирает, какую ставку предложить клиенту. Выше ставка — больше шанс, что клиент останется, но меньше спред. Ниже ставка — спред больше, но клиент может уйти к банку с лучшим предложением. Ожидаемый доход:</p>
+  <div class="formula">Ожидаемая маржа = P(клиент остался | ставка) × остаток × (FTP − ставка)</div>
+  <p>Вероятность остаться зависит от разницы с лучшим предложением на рынке, и для разных клиентов по-разному. Одни почти не сравнивают ставки (низкая <b>эластичность</b>). Другие читают условия, смотрят надбавки и уходят ради 0,5 п.п. (высокая эластичность). Зависимость удобно описывать логистической кривой — той же логит-моделью, что и в уроке о регрессии.</p>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 6. Какую ставку предложить на выходе</div>
+    <div class="lab-b">
+      <p style="margin:0 0 14px;font-family:var(--body)">Остаток — 1 млн ₽, трансфертная ставка — 17%, лучшее предложение конкурентов — 16%. Считаем ожидаемую маржу за следующие 12 месяцев.</p>
+      <div class="row"><span style="font-weight:700;color:var(--muted)">Клиенты:</span><div class="seg wrapseg" role="group" aria-label="Эластичность" id="m6-seg"></div></div>
+      <div class="ctrls">
+        <label>Ставка, которую предлагаем <span class="v" id="m6-r-v"></span><input type="range" id="m6-r" min="12" max="17" step="0.1" value="14.5"></label>
+      </div>
+      <svg class="chart" id="m6-chart" viewBox="0 0 720 290" role="img" aria-label="Ожидаемая маржа от ставки"></svg>
+      <div class="stats" id="m6-stats"></div>
+      <div class="verdict" id="m6-note"></div>
+    </div>
+  </div>
+  <div class="note"><b>Как это оценивают на практике.</b> Наклон кривой (эластичность) нельзя честно оценить по истории: клиентам с хорошими условиями и так чаще давали высокие ставки, и связь ставки с удержанием искажена конфаундерами. Эластичность измеряют экспериментом — случайно назначая разные ставки или надбавки на выходе — или квази-экспериментами из урока <a href="quasi-experiments.html"  rel="noopener">«Когда A/B-тест не работает»</a>. А предсказывать, кому надбавка изменит решение, помогают uplift-модели из урока о ML.</div>
+</section>
+
+<section class="ch" id="cac">
+  <div class="ch-h"><span class="ch-n">Раздел 8</span><h2>CAC: средний и предельный</h2></div>
+  <p><b>CAC</b> = затраты на привлечение / число новых клиентов. Но в нём есть две ловушки.</p>
+  <ul class="plain">
+    <li><b>Смешанный CAC.</b> Если в знаменатель включить органических клиентов, которые пришли бы и без рекламы, CAC выглядит ниже. Платные каналы оценивают по <b>платному CAC</b>, а лучше — по <b>инкрементальному</b>: сколько клиентов реклама добавила сверх тех, кто пришёл бы сам.</li>
+    <li><b>Средний и предельный CAC.</b> Первые деньги в канал приводят самых «дешёвых» клиентов. Чем больше бюджет, тем дороже каждый следующий. Средний CAC может быть в норме, а последние 20% бюджета уже работают в убыток.</li>
+  </ul>
+  <div class="lab">
+    <div class="lab-h"><i></i>Модель 7. Сколько тратить на канал</div>
+    <div class="lab-b">
+      <p style="margin:0 0 14px;font-family:var(--body)">Отдача канала убывает: при удвоении бюджета клиентов становится больше не вдвое, а в 2<sup>0,6</sup> ≈ 1,5 раза.</p>
+      <div class="ctrls">
+        <label>Месячный бюджет канала <span class="v" id="m7-b-v"></span><input type="range" id="m7-b" min="0.5" max="30" step="0.5" value="12"></label>
+        <label>LTV клиента канала <span class="v" id="m7-l-v"></span><input type="range" id="m7-l" min="1000" max="8000" step="100" value="3000"></label>
+      </div>
+      <svg class="chart" id="m7-chart" viewBox="0 0 720 280" role="img" aria-label="Средний и предельный CAC"></svg>
+      <div class="stats" id="m7-stats"></div>
+      <div class="verdict" id="m7-note"></div>
+    </div>
+  </div>
+  <p>Правило оптимума простое: увеличивать бюджет, пока <b>предельный</b> CAC меньше LTV. В оптимуме средний CAC заметно ниже LTV, и по нему кажется, что бюджет можно наращивать дальше. Поэтому на собеседовании хорошо звучит ответ «я бы оценил предельный CAC через тест с разным бюджетом по регионам», а не «LTV/CAC больше 3, масштабируем».</p>
+</section>
+
+<section class="ch" id="traps">
+  <div class="ch-h"><span class="ch-n">Раздел 9</span><h2>Типичные ошибки в LTV и юнит-экономике</h2></div>
+  <div class="cards">
+    <div class="card"><h4>Выручка вместо маржи</h4>LTV по выручке завышен в разы. Для банка — остатки вместо спреда: 500 тыс. ₽ на вкладе — это не 500 тыс. ₽ дохода, а около 7 тыс. ₽ в год.</div>
+    <div class="card"><h4>Средний вместо распределения</h4>Средний LTV тянут киты и крупные вкладчики. Показывай медиану, долю платящих и сегменты по размеру.</div>
+    <div class="card"><h4>Один LTV на все каналы</h4>Клиенты платного канала обычно удерживаются хуже. Сравнивай LTV и CAC внутри одного канала.</div>
+    <div class="card"><h4>Отток первого месяца в формуле</h4>Ранний отток самый высокий. Формула с ним занижает LTV продуктов с ядром лояльных клиентов.</div>
+    <div class="card"><h4>Каннибализация</h4>Клиент перешёл из одного продукта в другой (вклад → промо-вклад, подписка → годовая подписка). Новых денег нет, а LTV «нового» продукта посчитан полностью.</div>
+    <div class="card"><h4>Атрибуция без контрфакта</h4>«Клиенты после SMS принесли 40 млн ₽». Сколько бы они принесли без SMS? Без контрольной группы это не эффект коммуникации, а выручка тех, кто и так собирался.</div>
+  </div>
+</section>
+
+<section class="ch" id="cheat">
+  <div class="ch-h"><span class="ch-n">Раздел 10</span><h2>Шпаргалка и код</h2></div>
+  <div class="tw"><table class="t wrap"><thead><tr><th>Величина</th><th>Формула</th><th>Комментарий</th></tr></thead><tbody>
+    <tr><td>CM1 на заказ</td><td>Чек × (1 − себестоимость) − эквайринг − курьер − сборка − упаковка</td><td>Переменные затраты на юнит</td></tr>
+    <tr><td>LTV через отток</td><td>m / churn; с дисконтом m(1 + d)/(d + churn)</td><td>Только при постоянном оттоке</td></tr>
+    <tr><td>LTV по когортам</td><td>Σ S(t) · m(t) · (1 + d)<sup>−t</sup></td><td>S(t) — доля активных, m(t) — маржа активного</td></tr>
+    <tr><td>Доход вклада</td><td>Остаток × (FTP − ставка) / 12 в месяц</td><td>Спред, а не сумма вклада</td></tr>
+    <tr><td>Удержание вкладов</td><td>Остались в банке через N дней / вышли за период</td><td>Считать в деньгах и в клиентах</td></tr>
+    <tr><td>CAC</td><td>Затраты на привлечение / новые клиенты</td><td>Платный, смешанный, инкрементальный</td></tr>
+    <tr><td>Предельный CAC</td><td>Δ затрат / Δ новых клиентов</td><td>Оптимум бюджета: предельный CAC = LTV</td></tr>
+    <tr><td>Окупаемость</td><td>Первый месяц, где накопленная маржа ≥ CAC</td><td>Важна при ограниченных деньгах</td></tr>
+  </tbody></table></div>
+  <pre>-- маржа на клиента когорты по возрасту (LTV-таблица)
+WITH first AS (
+  SELECT client_id, date_trunc('month', min(open_dt)) AS cohort
+  FROM deposits GROUP BY client_id
+), size AS (
+  SELECT cohort, count(*) AS n FROM first GROUP BY cohort
+)
+SELECT f.cohort,
+       date_diff('month', f.cohort, m.month) AS age,
+       sum(m.margin) / max(s.n) AS margin_per_client
+FROM first f
+JOIN monthly_margin m USING (client_id)
+JOIN size s USING (cohort)
+GROUP BY f.cohort, age
+ORDER BY f.cohort, age;
+-- накопленная сумма по age = LTV когорты к этому возрасту</pre>
+  <pre>import numpy as np
+
+# степенная кривая удержания по первым месяцам: ln S = ln a - b ln t
+t = np.arange(1, 4); S = np.array([0.42, 0.33, 0.29])
+b, ln_a = np.polyfit(np.log(t), np.log(S), 1) * np.array([-1, 1])
+S_hat = np.exp(ln_a) * np.arange(1, 25) ** (-b)
+ltv_24 = 500 * (1 + S_hat.sum())
+
+# ожидаемая маржа от ставки на выходе (логит удержания)
+def expected_margin(rate, ftp=17, comp=16, a=1.0, elasticity=1.5, balance=1e6):
+    p_stay = 1 / (1 + np.exp(-(a + elasticity * (rate - comp))))
+    return p_stay * balance * (ftp - rate) / 100</pre>
+</section>
+
+<section class="ch" id="interview">
+  <div class="ch-h"><span class="ch-n">Раздел 11</span><h2>Вопросы с собеседований</h2></div>
+  <div class="prog"><i id="iq-prog"></i></div>
+  <div id="iq-count" style="font-weight:700;margin-bottom:10px"></div>
+  <div id="iq-list"></div>
+  <h3>Словарь</h3>
+  <div class="tw" id="gl-table"></div>
+</section>
+
+<section class="ch" id="next">
+  <div class="ch-h"><span class="ch-n">Раздел 12</span><h2>Что дальше</h2></div>
+  <p>LTV — это прогноз денег, а значит, любое решение на его основе — ставка, бюджет, промо — нужно проверять экспериментом. Здесь урок смыкается с A/B-тестами.</p>
+  <div class="cards">
+    <div class="card"><h4>A/B на практике</h4>Как оценить влияние на LTV, не дожидаясь двух лет: прокси-метрики (повторный заказ, пролонгация), долгосрочные holdout-группы, CUPED для денежных метрик с тяжёлыми хвостами.</div>
+    <div class="card"><h4>Причинность</h4>Почему по истории нельзя оценить эффект ставки на удержание: конфаундеры и обратная связь. Мост между регрессией и экспериментами.</div>
+    <div class="card"><h4>Кейс-интервью</h4>«Стоит ли поднять ставку по вкладам на 0,5 п.п.?» и «Окупается ли канал?» — типичные кейсы. Отработаем их целиком, по-русски и по-английски.</div>
+  </div>
+  <div class="example"><span class="kicker">Мостик к экспериментам</span>
+    В модели 6 оптимальная ставка зависит от эластичности, а её нельзя честно оценить по истории. Самый прямой способ — эксперимент со случайными надбавками на выходе. Как его спланировать и сколько клиентов нужно, разобрано в <a href="ab-test.html"  rel="noopener">«A/B-тест от идеи до решения»</a>.
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer class="gut"><div class="col">Материал подготовлен для Аси. Все модели работают прямо в браузере, данные в них учебные (сгенерированы) и не отражают реальные ставки или показатели какого-либо банка. Предыдущий урок: «Продуктовые метрики, когорты и LTV». <a href="index.html">Вернуться к карте курса</a>.</div></footer>
+
+<button type="button" class="theme" id="theme" aria-label="Переключить тему">Тема</button>
+
+<script>
+
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const fmt=(x,d=2)=>Number(x).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtInt=x=>Math.round(x).toLocaleString('ru-RU');
+const pct=(x,d=1)=>fmt(x*100,d)+'%';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fmtA=v=>String(+Number(v).toFixed(2)).replace('.',',');
+const sgn=(x,d=2)=>(x>=0?'+':'−')+fmt(Math.abs(x),d);
+const fmtP=p=>p<0.0001?'< 0,0001':fmt(p,4);
+
+/* ---------- математика ---------- */
+function erfc(x){const z=Math.abs(x),t=1/(1+0.5*z);
+  const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));
+  return x>=0?r:2-r;}
+const Phi=x=>0.5*erfc(-x/Math.SQRT2);
+const phi=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+const pNorm=z=>erfc(Math.abs(z)/Math.SQRT2);
+const sig=x=>1/(1+Math.exp(-clamp(x,-40,40)));
+function rng(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function uniforms(seed,n){const r=rng(seed);return Array.from({length:n},()=>r());}
+function normals(seed,n){const r=rng(seed);const o=[];for(let i=0;i<n;i++){let u=0;while(u===0)u=r();const v=r();o.push(Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v));}return o;}
+function gauss(){let u=0;while(u===0)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random());}
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(a,b,x){const FP=1e-300;const qab=a+b,qap=a+1,qam=a-1;let c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;
+  for(let m=1;m<=200;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-12)break;}
+  return h;}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+const pT=(t,df)=>ibeta(df/(df+t*t),df/2,0.5);
+const tcCache={};
+function tCrit(df){if(df>2000)return 1.96;if(tcCache[df])return tcCache[df];let lo=0,hi=60;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(pT(m,df)>0.05)lo=m;else hi=m;}return tcCache[df]=(lo+hi)/2;}
+function inv(A){const n=A.length;const M=A.map((r,i)=>[...r,...Array.from({length:n},(_,j)=>i===j?1:0)]);
+  for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];const d=M[i][i];if(Math.abs(d)<1e-12)return null;
+    for(let j=0;j<2*n;j++)M[i][j]/=d;for(let r=0;r<n;r++){if(r!==i){const f=M[r][i];if(f!==0)for(let j=0;j<2*n;j++)M[r][j]-=f*M[i][j];}}}
+  return M.map(r=>r.slice(n));}
+function ols(X,y){
+  const n=X.length,k=X[0].length;const A=Array.from({length:k},()=>Array(k).fill(0)),b=Array(k).fill(0);
+  for(let i=0;i<n;i++){const xi=X[i];for(let a=0;a<k;a++){b[a]+=xi[a]*y[i];for(let c=0;c<k;c++)A[a][c]+=xi[a]*xi[c];}}
+  const Ai=inv(A);if(!Ai)return null;
+  const beta=Ai.map(r=>r.reduce((s,v,j)=>s+v*b[j],0));
+  const fitted=X.map(xi=>xi.reduce((s,v,j)=>s+v*beta[j],0));
+  const resid=y.map((v,i)=>v-fitted[i]);const sse=resid.reduce((s,e)=>s+e*e,0);
+  const my=y.reduce((s,v)=>s+v,0)/n,sst=y.reduce((s,v)=>s+(v-my)**2,0);
+  const df=n-k,s2=sse/Math.max(1,df);
+  const se=beta.map((_,j)=>Math.sqrt(Math.max(0,s2*Ai[j][j])));
+  const t=beta.map((v,j)=>se[j]>0?v/se[j]:0);const p=t.map(v=>df>0?pT(v,df):1);
+  const h=X.map(xi=>{let s=0;for(let a=0;a<k;a++)for(let c=0;c<k;c++)s+=xi[a]*Ai[a][c]*xi[c];return s;});
+  const r2=sst>0?1-sse/sst:0,adj=1-(1-r2)*(n-1)/Math.max(1,df);
+  return {beta,se,t,p,fitted,resid,sse,sst,df,s2,r2,adj,h,n,k,Ai,tc:df>0?tCrit(df):1.96};
+}
+function glm(X,y,link){
+  const n=X.length,k=X[0].length;let beta=Array(k).fill(0),Ai=null;
+  for(let it=0;it<50;it++){
+    const A=Array.from({length:k},()=>Array(k).fill(0)),b=Array(k).fill(0);
+    for(let i=0;i<n;i++){const xi=X[i];let eta=0;for(let a=0;a<k;a++)eta+=xi[a]*beta[a];eta=clamp(eta,-30,30);
+      let mu,dmu;if(link==='logit'){mu=1/(1+Math.exp(-eta));dmu=mu*(1-mu);}else{mu=Phi(eta);dmu=phi(eta);}
+      mu=clamp(mu,1e-10,1-1e-10);dmu=Math.max(dmu,1e-10);
+      const w=dmu*dmu/(mu*(1-mu)),z=eta+(y[i]-mu)/dmu;
+      for(let a=0;a<k;a++){b[a]+=w*xi[a]*z;for(let c=0;c<k;c++)A[a][c]+=w*xi[a]*xi[c];}}
+    const Ainv=inv(A);if(!Ainv)break;Ai=Ainv;
+    const nb=Ai.map(r=>r.reduce((s,v,j)=>s+v*b[j],0));let d=0;for(let a=0;a<k;a++)d=Math.max(d,Math.abs(nb[a]-beta[a]));beta=nb;if(d<1e-8)break;
+  }
+  if(!Ai)return null;
+  const mu=X.map(xi=>{const eta=clamp(xi.reduce((s,v,j)=>s+v*beta[j],0),-30,30);return link==='logit'?sig(eta):Phi(eta);});
+  let ll=0;for(let i=0;i<n;i++){const m=clamp(mu[i],1e-10,1-1e-10);ll+=y[i]*Math.log(m)+(1-y[i])*Math.log(1-m);}
+  const se=beta.map((_,j)=>Math.sqrt(Math.max(0,Ai[j][j])));const t=beta.map((v,j)=>se[j]>0?v/se[j]:0);
+  return {beta,se,t,p:t.map(pNorm),mu,ll,tc:1.96,n,k};
+}
+function niceTicks(a,b,n){const raw=(b-a)/n;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const f=raw/mag;const step=(f<1.5?1:f<3?2:f<7?5:10)*mag;const o=[];for(let v=Math.ceil(a/step-1e-9)*step;v<=b+1e-9;v+=step)o.push(+v.toFixed(10));return o;}
+function frame(c){
+  const X=v=>c.l+(v-c.x0)/(c.x1-c.x0)*(c.W-c.l-c.r),Y=v=>c.t+(1-(v-c.y0)/(c.y1-c.y0))*(c.H-c.t-c.b);
+  let s='';
+  (c.yt||[]).forEach(v=>{s+=`<line class="grid" x1="${c.l}" x2="${c.W-c.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="t" x="${c.l-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${(c.fy||fmtA)(v)}</text>`;});
+  (c.xt||[]).forEach(v=>{s+=`<line class="ax" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${c.H-c.b}" y2="${c.H-c.b+4}"/><text class="t" x="${X(v).toFixed(1)}" y="${c.H-c.b+17}" text-anchor="middle">${(c.fx||fmtA)(v)}</text>`;});
+  s+=`<line class="ax" x1="${c.l}" x2="${c.W-c.r}" y1="${c.H-c.b}" y2="${c.H-c.b}"/>`;
+  if(c.xl)s+=`<text class="t" x="${c.W-c.r}" y="${c.H-3}" text-anchor="end">${c.xl}</text>`;
+  if(c.yl)s+=`<text class="t" x="${c.l}" y="12">${c.yl}</text>`;
+  const id='cp'+Math.random().toString(36).slice(2,8);
+  const defs=`<defs><clipPath id="${id}"><rect x="${c.l}" y="${c.t}" width="${c.W-c.l-c.r}" height="${c.H-c.t-c.b}"/></clipPath></defs>`;
+  return {X,Y,s:defs+s,clip:inner=>`<g clip-path="url(#${id})">${inner}</g>`};
+}
+function lineSeg(F,x0,x1,f,col,w,dash){return `<line x1="${F.X(x0).toFixed(1)}" x2="${F.X(x1).toFixed(1)}" y1="${F.Y(f(x0)).toFixed(1)}" y2="${F.Y(f(x1)).toFixed(1)}" stroke="${col}" stroke-width="${w||2.5}"${dash?` stroke-dasharray="${dash}"`:''}/>`;}
+function curve(F,x0,x1,f,col,w,steps){steps=steps||120;const pts=[];for(let i=0;i<=steps;i++){const x=x0+(x1-x0)*i/steps;pts.push(F.X(x).toFixed(1)+','+F.Y(f(x)).toFixed(1));}return `<polyline fill="none" stroke="${col}" stroke-width="${w||2.5}" points="${pts.join(' ')}"/>`;}
+function coefTable(names,f,or){
+  const rows=names.map((nm,j)=>{const b=f.beta[j],se=f.se[j],lo=b-f.tc*se,hi=b+f.tc*se;
+    return `<tr><td>${nm}</td><td class="n">${fmt(b,3)}</td><td class="n">${fmt(se,3)}</td>${or?`<td class="n">${j===0?'—':fmt(Math.exp(b),2)}</td><td class="n">${j===0?'—':'['+fmt(Math.exp(lo),2)+'; '+fmt(Math.exp(hi),2)+']'}</td>`:`<td class="n">${fmt(f.t[j],2)}</td>`}<td class="n">${fmtP(f.p[j])}</td>${or?'':`<td class="n">[${fmt(lo,2)}; ${fmt(hi,2)}]</td>`}</tr>`;}).join('');
+  const head=or?'<th>Переменная</th><th>Коэф.</th><th>SE</th><th>OR</th><th>95% ДИ для OR</th><th>p-value</th>':'<th>Переменная</th><th>Коэф.</th><th>SE</th><th>t</th><th>p-value</th><th>95% ДИ</th>';
+  return `<table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+const statHtml=a=>a.map(s=>`<div class="stat"><small>${s[0]}</small><b>${s[1]}</b></div>`).join('');
+const setV=(id,t)=>{$('#'+id).textContent=t;};
+const seg=(sel,attr,cb)=>$$(sel).forEach(b=>b.addEventListener('click',()=>{const v=+b.dataset[attr];$$(sel).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cb(v);}));
+
+
+/* ---------- общие ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sum=a=>a.reduce((p,q)=>p+q,0);
+const mean=a=>sum(a)/a.length;
+const quant=(a,q)=>{const s=a.slice().sort((x,y)=>x-y);const i=(s.length-1)*q,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo);};
+function nrm(r){let u=0;while(u===0)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r());}
+const KEY='ltv-unit-v1';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){store={};}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}};
+function segInit(box,items,cb,active){box.innerHTML=items.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===(active||0)}">${t}</button>`).join('');
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',box).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cb(+b.dataset.i);});}
+const rub=v=>(v<0?'−':'')+fmtInt(Math.abs(v))+' ₽';
+const vl=(F,x,C,col,dash,w)=>`<line x1="${F.X(x).toFixed(1)}" x2="${F.X(x).toFixed(1)}" y1="${C.t}" y2="${C.H-C.b}" stroke="${col}" stroke-width="${w||2}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const hl=(F,y,C,col,dash,w)=>`<line x1="${C.l}" x2="${C.W-C.r}" y1="${F.Y(y).toFixed(1)}" y2="${F.Y(y).toFixed(1)}" stroke="${col}" stroke-width="${w||2}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const poly=(F,pts,col,w,dash)=>`<polyline fill="none" stroke="${col}" stroke-width="${w||2.5}"${dash?` stroke-dasharray="${dash}"`:''} points="${pts.map(p=>F.X(p[0]).toFixed(1)+','+F.Y(p[1]).toFixed(1)).join(' ')}"/>`;
+const halo='paint-order:stroke;stroke:var(--panel);stroke-width:4px;';
+
+/* ---------- навигация ---------- */
+const chapters=[['recap','1 · Где мы'],['unit','2 · Юнит и маржа'],['money','3 · Монетизация'],['formula','4 · Формула и отток'],['forecast','5 · Прогноз LTV'],['bank','6 · Вклады'],['rate','7 · Ставка на выходе'],['cac','8 · CAC'],['traps','9 · Ошибки'],['cheat','10 · Шпаргалка'],['interview','11 · Собеседование'],['next','12 · Что дальше']];
+const nav=$('#nav');chapters.forEach(([id,t])=>{const a=document.createElement('a');a.href='#'+id;a.textContent=t;a.dataset.id=id;nav.appendChild(a);});
+function onScroll(){const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;$('#bar').style.width=(max>0?clamp(h.scrollTop/max,0,1)*100:0)+'%';
+  let cur=null;chapters.forEach(([id])=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<140)cur=id;});$$('a',nav).forEach(a=>a.classList.toggle('on',a.dataset.id===cur));}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+$('#theme').addEventListener('click',()=>{const root=document.documentElement;const dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);root.setAttribute('data-theme',dark?'light':'dark');});
+
+/* ---------- Модель 1: водопад заказа ---------- */
+(function(){
+  const E={};['check','cour','promo','fee'].forEach(k=>E[k]=$('#m1-'+k));
+  function draw(){
+    const c=+E.check.value,cr=+E.cour.value,pr=+E.promo.value,fe=+E.fee.value;
+    setV('m1-check-v',rub(c));setV('m1-cour-v',rub(cr));setV('m1-promo-v',rub(pr));setV('m1-fee-v',rub(fe));
+    const paid=c-pr+fe,acq=0.015*paid;
+    const items=[['Чек (товары)',c],['Себестоимость 72%',-0.72*c],['Скидка по промокоду',-pr],['Плата за доставку',fe],['Эквайринг 1,5%',-acq],['Сборка',-90],['Курьер',-cr],['Упаковка',-15]];
+    const cm=sum(items.map(i=>i[1]));
+    let run=0;const rows=items.map(([n,v])=>{const a=run;run+=v;return [n,v,a,run];});rows.push(['CM1 на заказ',cm,0,cm]);
+    const lo=Math.min(0,...rows.map(r=>Math.min(r[2],r[3]))),hi=Math.max(...rows.map(r=>Math.max(r[2],r[3])));
+    const C={W:720,H:290,l:170,r:80,t:6,b:30,x0:lo-50,x1:hi*1.05,y0:0,y1:rows.length,xt:niceTicks(lo,hi,6),yt:[],fx:v=>fmtInt(v),xl:'₽ на заказ'};
+    const F=frame(C);const bh=(C.H-C.t-C.b)/rows.length;let g=vl(F,0,C,'var(--line)','',1);
+    rows.forEach(([n,v,a,b],i)=>{const y=C.t+bh*i+bh*0.15,h=bh*0.7,last=i===rows.length-1;const x0=F.X(Math.min(a,b)),w=Math.max(1,Math.abs(F.X(b)-F.X(a)));
+      const col=last?(cm>=0?'var(--good)':'var(--bad)'):i===0?'var(--a)':v>=0?'var(--good)':'var(--muted)';
+      g+=`<text class="tl" x="${C.l-10}" y="${(y+h/2+4).toFixed(1)}" text-anchor="end"${last?' style="font-weight:800"':''}>${n}</text><rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${col}" fill-opacity="${last||i===0?1:0.8}"/>`;
+      if(i>0&&!last)g+=`<line x1="${F.X(a).toFixed(1)}" x2="${F.X(a).toFixed(1)}" y1="${(y-bh*0.3).toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--muted)" stroke-dasharray="2 2"/>`;
+      g+=`<text class="t" x="${(Math.max(F.X(a),F.X(b))+6).toFixed(1)}" y="${(y+h/2+4).toFixed(1)}">${v===0?'0 ₽':(v>0&&i>0&&!last?'+':'')+rub(v)}</text>`;});
+    $('#m1-chart').innerHTML=F.s+g;
+    const be=(0.985*(pr-fe)+105+cr)/0.265;
+    $('#m1-stats').innerHTML=statHtml([['CM1 на заказ',rub(cm)],['CM1, % от чека',pct(cm/c,1)],['Безубыточный чек',rub(be)],['CM1 клиента в месяц (2,5 заказа)',rub(cm*2.5)]]);
+    let cls,msg;
+    if(cm<0){cls='bad';msg=`<strong>Заказ убыточен: ${rub(cm)}.</strong> При таких затратах безубыточный чек — ${rub(be)}. Каждый новый заказ увеличивает убыток, и никакой LTV это не исправит: удержание только умножит минус.`;}
+    else if(cm/c<0.05){cls='warn';msg=`Заказ едва окупает переменные затраты: ${rub(cm)} (${pct(cm/c,1)} чека). Любая скидка или рост стоимости курьера уводят его в минус. Именно это число, а не чек, идёт в расчёт LTV.`;}
+    else{cls='good';msg=`С заказа остаётся ${rub(cm)}, то есть ${pct(cm/c,1)} чека. Если бы LTV считали по чеку, он оказался бы в ${fmt(c/cm,1)} раза больше реального.`;}
+    if(pr>0)msg+=` Скидка ${rub(pr)} съедает ${pct(pr/Math.max(1,cm+pr),0)} маржи заказа: её стоимость нужно сравнивать с тем, насколько она увеличит число заказов.`;
+    $('#m1-note').className='verdict '+cls;$('#m1-note').innerHTML=msg;
+  }
+  Object.values(E).forEach(e=>e.addEventListener('input',draw));draw();
+})();
+
+/* ---------- Модель 2: концентрация ---------- */
+(function(){
+  const N=4000;let pi=1;const cache={};
+  const gen=[
+    ()=>{const r=rng(211);return Array.from({length:N},()=>{let m=1;while(r()>0.08&&m<120)m++;return 300*m;});},
+    ()=>{const r=rng(212);return Array.from({length:N},()=>r()<0.25?0:1800*Math.exp(1.1*nrm(r)));},
+    ()=>{const r=rng(213);return Array.from({length:N},()=>r()<0.96?0:500/Math.pow(1-r(),1/1.15));},
+    ()=>{const r=rng(214);return Array.from({length:N},()=>9000*Math.exp(1.35*nrm(r)));}];
+  const names=['Подписка','Доставка','Игра (покупки в приложении)','Вклады'];
+  const notes=['Подписка: все платят одинаково, различается только срок жизни. Концентрация умеренная, средний LTV близок к медиане, и формула через отток здесь работает лучше всего.',
+    'Доставка: четверть клиентов почти ничего не приносит, а частые покупатели с большим чеком тянут среднее вверх. Средний LTV заметно выше медианы.',
+    'Игра: 96% игроков не платят вообще, а среди платящих есть «киты». Немного клиентов дают большую часть выручки. Средний LTV ничего не говорит о типичном игроке, и любой тест на ARPU очень шумный.',
+    'Вклады: доход пропорционален остатку, а остатки распределены логнормально с длинным хвостом. Небольшая доля крупных вкладчиков даёт большую часть спреда. Поэтому LTV вкладчиков считают по сегментам суммы.'];
+  function draw(){
+    const x=cache[pi]||(cache[pi]=gen[pi]());const s=x.slice().sort((a,b)=>b-a),tot=sum(s),mu=tot/N,md=quant(x,0.5),zero=x.filter(v=>v<=0).length/N;
+    const C={W:360,H:300,l:44,r:22,t:12,b:38,x0:0,x1:1,y0:0,y1:1,xt:[0,0.25,0.5,0.75,1],yt:[0,0.25,0.5,0.75,1],fx:v=>Math.round(v*100)+'%',fy:v=>Math.round(v*100)+'%',xl:'доля клиентов (от самых ценных)'};
+    const F=frame(C);let cum=0;const pts=[[0,0]];s.forEach((v,i)=>{cum+=v;if(i%20===19||i===N-1)pts.push([(i+1)/N,cum/tot]);});
+    const top=q=>sum(s.slice(0,Math.round(N*q)))/tot;
+    let g=poly(F,[[0,0],[1,1]],'var(--muted)',1.5,'5 4')+poly(F,pts,'var(--b)',3);
+    [[0.01,top(0.01)],[0.1,top(0.1)]].forEach(([a,b])=>{g+=`<circle cx="${F.X(a)}" cy="${F.Y(b)}" r="5" fill="var(--a)"/><text class="t" x="${F.X(a)+8}" y="${F.Y(b)+(b>0.9?30:a<0.05?14:-6)}" style="${halo}">топ ${Math.round(a*100)}% → ${pct(b,0)}</text>`;});
+    $('#m2-lorenz').innerHTML=F.s+g+`<text class="t" x="${C.W-C.r-4}" y="${C.H-C.b-8}" text-anchor="end">↑ доля выручки</text>`;
+    const pos=zero>0.5,hx=pos?x.filter(v=>v>0):x,hm=pos?mean(hx):mu,cap=hm*5,bins=30,w=cap/bins,cnt=Array(bins).fill(0);hx.forEach(v=>{cnt[Math.min(bins-1,Math.floor(v/w))]++;});
+    const C2={W:360,H:300,l:12,r:12,t:24,b:38,x0:0,x1:cap,y0:0,y1:Math.max(...cnt)*1.1,xt:[0,hm,2*hm,3*hm,4*hm,5*hm],yt:[],fx:v=>v===0?'0':fmt(v/hm,0)+'×',xl:pos?'LTV платящих, в единицах их среднего':'LTV в единицах среднего'};
+    const G=frame(C2);let h=cnt.map((c,k)=>`<rect x="${G.X(k*w).toFixed(1)}" y="${G.Y(c).toFixed(1)}" width="${(G.X((k+1)*w)-G.X(k*w)-1).toFixed(1)}" height="${(G.Y(0)-G.Y(c)).toFixed(1)}" fill="var(--a)" fill-opacity=".75"/>`).join('');
+    const hmd=quant(hx,0.5);h+=vl(G,hm,C2,'var(--b)','',2.5)+vl(G,Math.min(hmd,cap),C2,'var(--fg)','4 4',1.5);
+    $('#m2-hist').innerHTML=G.s+G.clip(h)+`<text class="t" x="${C2.l}" y="14"><tspan style="fill:var(--b)">— среднее</tspan>  ┆ медиана  · правый край обрезан на 5×</text>`+(pos?`<text class="t" x="${C2.W-C2.r}" y="${C2.t+16}" text-anchor="end" style="${halo}">только платящие (${pct(1-zero,0)})</text>`:'');
+    $('#m2-stats').innerHTML=statHtml([['Среднее / медиана',md>0?fmt(mu/md,1)+'×':'медиана = 0'],['Топ-1% клиентов',pct(top(0.01),0)+' выручки'],['Топ-10% клиентов',pct(top(0.1),0)+' выручки'],['Не принесли денег',pct(zero,0)]]);
+    $('#m2-note').className='verdict '+(pi===2?'warn':'');$('#m2-note').innerHTML=notes[pi];
+  }
+  segInit($('#m2-seg'),names,i=>{pi=i;draw();},1);draw();
+})();
+
+/* ---------- Модель 3: неоднородность ---------- */
+(function(){
+  const Sl=$('#m3-s'),Cl=$('#m3-c'),T=36,m=200;
+  function draw(){
+    const s=+Sl.value,c=+Cl.value;setV('m3-s-v',pct(s,0));setV('m3-c-v',pct(c,0));
+    const S=t=>s*Math.pow(0.97,t)+(1-s)*Math.pow(1-c,t),ch1=1-S(1),N=t=>Math.pow(1-ch1,t);
+    const C={W:360,H:260,l:44,r:12,t:12,b:38,x0:0,x1:T,y0:0,y1:1,xt:[0,6,12,18,24,30,36],yt:[0,0.25,0.5,0.75,1],fy:v=>Math.round(v*100)+'%',fx:v=>v,xl:'месяц'};
+    const F=frame(C);const tp=[],np=[];for(let t=0;t<=T;t++){tp.push([t,S(t)]);np.push([t,N(t)]);}
+    $('#m3-surv').innerHTML=F.s+F.clip(poly(F,np,'var(--muted)',2.5,'6 4')+poly(F,tp,'var(--b)',3))+`<text class="t" x="${C.l+6}" y="${C.t+12}"><tspan style="fill:var(--b)">— на самом деле</tspan></text><text class="t" x="${C.l+6}" y="${C.t+27}">┄ постоянный отток ${pct(ch1,0)}</text>`;
+    const cp=[];for(let t=0;t<T;t++)cp.push([t+1,1-S(t+1)/S(t)]);const ym=Math.max(c,ch1)*1.1;
+    const C2={W:360,H:260,l:44,r:12,t:12,b:38,x0:1,x1:T,y0:0,y1:ym,xt:[1,6,12,18,24,30,36],yt:niceTicks(0,ym,5),fy:v=>Math.round(v*100)+'%',fx:v=>v,xl:'месяц'};
+    const G=frame(C2);let g=hl(G,0.03,C2,'var(--good)','4 4',1.5)+poly(G,cp,'var(--a)',3);
+    $('#m3-churn').innerHTML=G.s+G.clip(g)+`<text class="t" x="${C2.W-C2.r-4}" y="${G.Y(0.03)-6}" text-anchor="end" style="fill:var(--good)">отток лояльных 3%</text><text class="t" x="${C2.l+6}" y="${C2.t+12}" style="fill:var(--a)">отток когорты в месяц t</text>`;
+    let tr=0;for(let t=0;t<600;t++)tr+=S(t);tr*=m;const nv=m/ch1;const ch12=1-S(13)/S(12);
+    $('#m3-stats').innerHTML=statHtml([['Отток 1-го месяца',pct(ch1,0)],['Отток 12-го месяца',pct(ch12,0)],['LTV по формуле m / отток₁',rub(nv)],['LTV на самом деле',rub(tr)]]);
+    const err=nv/tr-1;let cls=Math.abs(err)>0.25?'bad':Math.abs(err)>0.1?'warn':'good',msg;
+    if(s<0.01)msg=`Все клиенты одинаковые, отток постоянный ${pct(c,0)}, и формула точна: ${rub(nv)}. Добавь лояльных клиентов, чтобы увидеть, как она ломается.`;
+    else msg=`Отток когорты падает с ${pct(ch1,0)} в первый месяц до ${pct(ch12,0)} к двенадцатому: случайные клиенты уходят, остаются лояльные. Формула с оттоком первого месяца даёт ${rub(nv)}, а настоящий LTV — ${rub(tr)}. Ошибка ${fmt(Math.abs(err)*100,0)}%: из-за неё можно отказаться от канала, который на самом деле окупается.`;
+    $('#m3-note').className='verdict '+cls;$('#m3-note').innerHTML=msg;
+  }
+  [Sl,Cl].forEach(e=>e.addEventListener('input',draw));draw();
+})();
+
+/* ---------- Модель 4: прогноз ---------- */
+(function(){
+  const K=$('#m4-k'),P=$('#m4-p'),T=24,m=500,nz=normals(404,T+1);
+  function draw(){
+    const k=+K.value,p=+P.value;setV('m4-k-v',k);setV('m4-p-v',pct(p,0));
+    const tru=t=>t===0?1:clamp((p+(0.45-p)*Math.exp(-0.28*(t-1)))*(1+0.025*nz[t]),0.001,1);
+    const S=Array.from({length:T+1},(_,t)=>tru(t));
+    let num=0,den=0;for(let t=1;t<=k;t++){num+=t*Math.log(S[t]);den+=t*t;}const lr=num/den,E=t=>Math.exp(lr*t);
+    const xs=[],ys=[];for(let t=1;t<=k;t++){xs.push(Math.log(t));ys.push(Math.log(S[t]));}const mx=mean(xs),my=mean(ys);let sxy=0,sxx=0;xs.forEach((x,i)=>{sxy+=(x-mx)*(ys[i]-my);sxx+=(x-mx)**2;});
+    const bb=sxx>0?-sxy/sxx:0.5,la=my+bb*mx,Pw=t=>t===0?1:Math.min(1,Math.exp(la)*Math.pow(t,-bb));
+    const L=f=>{let s=0;for(let t=0;t<=T;t++)s+=f(t);return m*s;};const Lt=L(t=>S[t]),Le=L(E),Lp=L(Pw);
+    const C={W:720,H:280,l:46,r:16,t:12,b:36,x0:0,x1:T,y0:0,y1:1,xt:[0,3,6,9,12,15,18,21,24],yt:[0,0.25,0.5,0.75,1],fx:v=>v,fy:v=>Math.round(v*100)+'%',xl:'месяц жизни когорты'};
+    const F=frame(C);let g=`<rect x="${F.X(0)}" y="${C.t}" width="${(F.X(k)-F.X(0)).toFixed(1)}" height="${C.H-C.t-C.b}" fill="var(--gold)" fill-opacity=".1"/>`;
+    const rng0=a=>Array.from({length:T+1},(_,t)=>[t,a(t)]);
+    g+=poly(F,rng0(t=>S[t]),'var(--fg)',2,'3 3')+poly(F,rng0(E),'var(--bad)',2.5)+poly(F,rng0(Pw),'var(--good)',2.5)+poly(F,rng0(t=>S[t]).slice(0,k+1),'var(--fg)',3.5);
+    $('#m4-chart').innerHTML=F.s+F.clip(g)+`<text class="t" x="${F.X(k)+6}" y="${C.t+14}" style="${halo}">← видно модели</text><text class="t" x="${C.W-C.r-4}" y="${C.t+14}" text-anchor="end" style="${halo}"><tspan style="fill:var(--fg)">┄ истина</tspan>  <tspan style="fill:var(--bad)">— экспонента</tspan>  <tspan style="fill:var(--good)">— степенная</tspan></text>`;
+    const e1=Le/Lt-1,e2=Lp/Lt-1;
+    $('#m4-stats').innerHTML=statHtml([['LTV₂₄ на самом деле',rub(Lt)],['Экспонента',rub(Le)+' ('+(e1>=0?'+':'−')+fmt(Math.abs(e1)*100,0)+'%)'],['Степенная',rub(Lp)+' ('+(e2>=0?'+':'−')+fmt(Math.abs(e2)*100,0)+'%)']]);
+    const best=Math.abs(e1)<Math.abs(e2)?'экспонента':'степенная модель',be=Math.min(Math.abs(e1),Math.abs(e2));
+    let msg=`По ${k} мес. истории ближе всего ${best}: ошибка ${fmt(be*100,0)}%. `;
+    msg+=e1<-0.1?'Экспонента с постоянным оттоком систематически занижает хвост: она не видит, что поздний отток меньше раннего. ':'';
+    msg+=p<0.03?'Без плато хвост быстро исчезает, и модели расходятся меньше. ':'';
+    msg+=k<=3?'Три точки — очень мало: прогноз сильно зависит от формы модели. Добавь месяцы истории и посмотри, как ошибка уменьшается.':'Чем больше истории, тем ближе модели к истине. На практике выбирают ту, что лучше прошла бэктест на старых когортах.';
+    $('#m4-note').className='verdict '+(be<0.1?'good':be<0.25?'warn':'bad');$('#m4-note').innerHTML=msg;
+  }
+  [K,P].forEach(e=>e.addEventListener('input',draw));draw();
+})();
+
+/* ---------- Модель 5: вклады ---------- */
+(function(){
+  const E={};['bal','spr','promo','q','mkt','can'].forEach(k=>E[k]=$('#m5-'+k));let term=6;const H=36;
+  function calc(q){
+    const b=+E.bal.value,s=+E.spr.value/100,pr=+E.promo.value/100,mk=+E.mkt.value,cn=+E.can.value;
+    let surv=1,cum=-mk;const out=[[0,cum]];let promoCost=0,ltv=0;
+    for(let t=1;t<=H;t++){if(t>1&&(t-1)%term===0)surv*=q;
+      let mm;if(t<=term){mm=b*((1-cn)*(s-pr)-cn*pr)/12;promoCost+=b*pr/12;}else mm=b*(1-cn)*s/12*surv;
+      cum+=mm;ltv+=mm;out.push([t,cum]);}
+    return {out,cum,promoCost,ltv,mk};
+  }
+  function draw(){
+    const b=+E.bal.value,s=+E.spr.value,pr=+E.promo.value,q=+E.q.value,mk=+E.mkt.value,cn=+E.can.value;
+    setV('m5-bal-v',rub(b));setV('m5-spr-v',fmt(s,2)+' п.п.');setV('m5-promo-v','+'+fmt(pr,2)+' п.п.');setV('m5-q-v',pct(q,0));setV('m5-mkt-v',rub(mk));setV('m5-can-v',pct(cn,0));
+    const R=calc(q),o=R.out;const pay=o.findIndex(p=>p[0]>0&&p[1]>=0);
+    let lo=0,hi=1;if(calc(1).cum<0)lo=NaN;else if(calc(0).cum>=0)hi=0;else for(let i=0;i<40;i++){const mid=(lo+hi)/2;if(calc(mid).cum>=0)hi=mid;else lo=mid;}
+    const ymin=Math.min(...o.map(p=>p[1]),0),ymax=Math.max(...o.map(p=>p[1]),0),pad=(ymax-ymin)*0.12||1000;
+    const C={W:720,H:290,l:70,r:16,t:14,b:36,x0:0,x1:H,y0:ymin-pad,y1:ymax+pad,xt:[0,6,12,18,24,30,36],yt:niceTicks(ymin-pad,ymax+pad,6),fx:v=>v,fy:v=>fmtInt(v),xl:'месяц с открытия вклада'};
+    const F=frame(C);let g='';for(let t=term;t<H;t+=term)g+=vl(F,t,C,'var(--line)','3 4',1.5);
+    g+=hl(F,0,C,'var(--fg)','',1.2);
+    o.forEach(([t,v])=>{if(t===0)return;const w=(F.X(1)-F.X(0))*0.75;g+=`<rect x="${(F.X(t)-w/2).toFixed(1)}" y="${F.Y(Math.max(v,0)).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.abs(F.Y(v)-F.Y(0)).toFixed(1)}" fill="${v>=0?'var(--good)':'var(--bad)'}" fill-opacity=".8"/>`;});
+    g+=`<circle cx="${F.X(0)}" cy="${F.Y(o[0][1])}" r="5" fill="var(--bad)"/>`;
+    if(term<H)g+=`<text class="t" x="${F.X(term)+4}" y="${C.t+12}" style="${halo}">выход: остаётся ${pct(q,0)}</text>`;
+    $('#m5-chart').innerHTML=F.s+F.clip(g);
+    const acq=mk+R.promoCost;
+    $('#m5-stats').innerHTML=statHtml([['Спред за год без промо',rub(b*s/100)],['Затраты на привлечение',rub(mk)+' + промо '+rub(R.promoCost)],['Маржа за 3 года (до рекламы)',rub(R.ltv)],['Прибыль за 3 года',rub(R.cum)],['Окупаемость',pay>0?pay+' мес.':'дольше 3 лет'],['Пролонгация для безубыточности',isNaN(lo)?'не достигается':hi===0?'любая':pct(hi,0)]]);
+    let cls,msg;
+    if(R.cum<0){cls='bad';msg=`<strong>Клиент не окупается за три года:</strong> ${rub(R.cum)}. `+((1-cn)*s-pr<0?`На первый срок промо-надбавка (${fmt(pr,2)} п.п.) больше спреда, и банк доплачивает за каждый рубль. `:'')+(isNaN(lo)?'Даже стопроцентная пролонгация не спасает: нужно меньше промо или реклама дешевле.':`Нужна пролонгация не ниже ${pct(hi,0)}.`);}
+    else{cls=pay>0&&pay<=term?'good':'warn';msg=`Клиент окупается за ${pay} мес. и приносит ${rub(R.cum)} за три года. Главный рычаг — пролонгация на выходе: сдвинь её и посмотри, как меняется прибыль после каждого выхода (пунктирные линии).`;}
+    if(cn>0)msg+=` ${pct(cn,0)} денег переложены из других вкладов банка: на них банк платит промо-надбавку, но новых денег не получает. Без учёта каннибализации прибыль казалась бы на ${rub(calc0()-R.cum)} больше.`;
+    function calc0(){const v=E.can.value;E.can.value=0;const r=calc(q).cum;E.can.value=v;return r;}
+    $('#m5-note').className='verdict '+cls;$('#m5-note').innerHTML=msg;
+  }
+  segInit($('#m5-term'),['3 месяца','6 месяцев','12 месяцев'],i=>{term=[3,6,12][i];draw();},1);
+  Object.values(E).forEach(e=>e.addEventListener('input',draw));draw();
+})();
+
+/* ---------- Модель 6: ставка на выходе ---------- */
+(function(){
+  const Rr=$('#m6-r'),FTP=17,COMP=16,BAL=1e6;let si=0;
+  const SEG=[{a:1.6,e:0.8,n:'низкая эластичность'},{a:0.7,e:3,n:'высокая эластичность'}];
+  const P=(r,k)=>{const f=s=>1/(1+Math.exp(-(s.a+s.e*(r-COMP))));return k===2?(f(SEG[0])+f(SEG[1]))/2:f(SEG[k]);};
+  const EM=(r,k)=>P(r,k)*BAL*(FTP-r)/100;
+  function opt(k){let br=12,bv=-1;for(let r=12;r<=17.0001;r+=0.05){const v=EM(r,k);if(v>bv){bv=v;br=r;}}return [br,bv];}
+  function draw(){
+    const r=+Rr.value;setV('m6-r-v',fmt(r,1)+'%');
+    const [orr,ov]=opt(si),ym=Math.max(...[0,1,2].map(k=>opt(k)[1]))*1.15;
+    const C={W:720,H:290,l:64,r:56,t:14,b:36,x0:12,x1:17,y0:0,y1:ym,xt:[12,13,14,15,16,17],yt:niceTicks(0,ym,5),fx:v=>v+'%',fy:v=>fmtInt(v/1000)+' тыс',xl:'ставка, которую предлагаем'};
+    const F=frame(C);const pts=[],pp=[];for(let x=12;x<=17.0001;x+=0.05){pts.push([x,EM(x,si)]);pp.push([x,P(x,si)*ym]);}
+    let g=vl(F,COMP,C,'var(--muted)','4 4',1.5)+poly(F,pp,'var(--a)',2.5,'6 4')+poly(F,pts,'var(--b)',3.5)+vl(F,orr,C,'var(--good)','3 3',1.5);
+    g+=`<circle cx="${F.X(r)}" cy="${F.Y(EM(r,si))}" r="7" fill="var(--b)" stroke="var(--panel)" stroke-width="2"/><circle cx="${F.X(r)}" cy="${F.Y(P(r,si)*ym)}" r="5" fill="var(--a)"/>`;
+    [0,0.25,0.5,0.75,1].forEach(v=>{g+=`<text class="t" x="${C.W-C.r+8}" y="${F.Y(v*ym)+4}">${Math.round(v*100)}%</text>`;});
+    g+=`<text class="t" x="${F.X(COMP)+4}" y="${C.H-C.b-8}" style="${halo}">конкурент 16%</text><text class="t" x="${F.X(orr)+4}" y="${C.t+28}" style="fill:var(--good);${halo}">оптимум ${fmt(orr,1)}%</text>`;
+    $('#m6-chart').innerHTML=F.s+g+`<text class="t" x="${C.l+4}" y="${C.t+10}" style="${halo}"><tspan style="fill:var(--b)">— ожидаемая маржа за год</tspan>  <tspan style="fill:var(--a)">┄ вероятность остаться (правая шкала)</tspan></text>`;
+    $('#m6-stats').innerHTML=statHtml([['Вероятность остаться',pct(P(r,si),0)],['Ожидаемая маржа',rub(EM(r,si))],['Оптимальная ставка',fmt(orr,1)+'%'],['Маржа в оптимуме',rub(ov)]]);
+    const lost=ov-EM(r,si);let msg;
+    if(lost<ov*0.02)msg=`Ставка ${fmt(r,1)}% почти оптимальна для этих клиентов. `;
+    else msg=`При ставке ${fmt(r,1)}% банк недополучает ${rub(lost)} с каждого миллиона: `+(r<orr?'ставка слишком низкая, и слишком многие уходят к конкуренту. ':'ставка слишком высокая: клиенты остались бы и так, а спред отдан. ');
+    msg+=si===0?'Клиенты с низкой эластичностью остаются и при ставке заметно ниже рынка: им выгодно предлагать меньше.':si===1?'Эластичные клиенты уходят при небольшом отставании от рынка: оптимальная ставка для них ближе к ставке конкурента.':'Одна ставка для смешанной базы — компромисс: она переплачивает инертным клиентам и недоплачивает эластичным. Отсюда персональные ставки и надбавки по сегментам.';
+    $('#m6-note').className='verdict '+(lost<ov*0.02?'good':'warn');$('#m6-note').innerHTML=msg;
+  }
+  segInit($('#m6-seg'),['Низкая эластичность','Высокая эластичность','Смешанная база 50/50'],i=>{si=i;draw();});
+  Rr.addEventListener('input',draw);draw();
+})();
+
+/* ---------- Модель 7: бюджет ---------- */
+(function(){
+  const B=$('#m7-b'),L=$('#m7-l'),k=6000/Math.pow(12,0.6);
+  const Nf=b=>k*Math.pow(b,0.6),mC=b=>Math.pow(b,0.4)/(0.6*k)*1e6,aC=b=>b*1e6/Nf(b);
+  function draw(){
+    const b=+B.value,l=+L.value;setV('m7-b-v',fmt(b,1)+' млн ₽');setV('m7-l-v',rub(l));
+    const bo=Math.pow(l*0.6*k/1e6,2.5),prof=x=>Nf(x)*l/1e6-x;
+    const ym=Math.max(mC(30),l)*1.08;
+    const C={W:720,H:280,l:64,r:16,t:14,b:36,x0:0,x1:30,y0:0,y1:ym,xt:[0,5,10,15,20,25,30],yt:niceTicks(0,ym,5),fx:v=>v,fy:v=>fmtInt(v),xl:'месячный бюджет, млн ₽'};
+    const F=frame(C);const ap=[],mp=[];for(let x=0.3;x<=30;x+=0.1){ap.push([x,aC(x)]);mp.push([x,mC(x)]);}
+    let g=hl(F,l,C,'var(--good)','6 4',2)+poly(F,ap,'var(--a)',3)+poly(F,mp,'var(--bad)',3)+vl(F,b,C,'var(--fg)','',1.5);
+    if(bo<=30)g+=vl(F,bo,C,'var(--good)','3 3',1.5)+`<text class="t" x="${F.X(bo)+4}" y="${C.H-C.b-8}" style="fill:var(--good);${halo}">оптимум ${fmt(bo,1)} млн</text>`;
+    g+=`<circle cx="${F.X(b)}" cy="${F.Y(aC(b))}" r="6" fill="var(--a)"/><circle cx="${F.X(b)}" cy="${F.Y(mC(b))}" r="6" fill="var(--bad)"/>`;
+    $('#m7-chart').innerHTML=F.s+F.clip(g)+`<text class="t" x="${C.l+6}" y="${C.t+12}" style="${halo}"><tspan style="fill:var(--a)">— средний CAC</tspan>  <tspan style="fill:var(--bad)">— предельный CAC</tspan>  <tspan style="fill:var(--good)">┄ LTV</tspan></text>`;
+    $('#m7-stats').innerHTML=statHtml([['Новых клиентов',fmtInt(Nf(b))],['Средний CAC',rub(aC(b))],['Предельный CAC',rub(mC(b))],['Прибыль канала',fmt(prof(b),1)+' млн ₽'],['Оптимальный бюджет',bo<=30?fmt(bo,1)+' млн ₽':'больше 30 млн ₽'],['Прибыль в оптимуме',fmt(prof(Math.min(bo,30)),1)+' млн ₽']]);
+    let cls,msg;const ratio=l/aC(b);
+    if(mC(b)>l*1.05){cls=prof(b)<0?'bad':'warn';msg=`Средний CAC ${rub(aC(b))}, LTV/CAC = ${fmt(ratio,1)}: в среднем канал прибылен. Но <strong>предельный CAC ${rub(mC(b))} выше LTV</strong>: последние клиенты обходятся дороже, чем приносят. Сокращение бюджета до ${fmt(bo,1)} млн ₽ увеличит прибыль с ${fmt(prof(b),1)} до ${fmt(prof(bo),1)} млн ₽.`;}
+    else if(mC(b)<l*0.95){cls='';msg=`Предельный CAC ${rub(mC(b))} ниже LTV ${rub(l)}: каждый следующий клиент ещё окупается, бюджет можно увеличивать${bo<=30?' примерно до '+fmt(bo,1)+' млн ₽':''}.`;}
+    else{cls='good';msg=`Бюджет около оптимума: предельный CAC ≈ LTV. При этом средний CAC (${rub(aC(b))}) заметно ниже LTV, и LTV/CAC = ${fmt(ratio,1)}. Именно поэтому по среднему CAC кажется, что масштабировать можно ещё.`;}
+    $('#m7-note').className='verdict '+cls;$('#m7-note').innerHTML=msg;
+  }
+  [B,L].forEach(e=>e.addEventListener('input',draw));draw();
+})();
+
+/* ---------- Вопросы и словарь ---------- */
+(function(){
+  const Q=[
+    ['Как бы ты посчитала LTV для нашего продукта?','Уточнить модель монетизации и юнит. Считать маржу (CM1 или CM2), а не выручку. Построить кривую удержания по когортам, умножить на маржу активного клиента, сложить с дисконтом на горизонте 12–24 месяцев. Для молодых когорт — продлить кривую моделью и проверить бэктестом. Считать по каналам и сегментам.','I would build retention curves by cohort, multiply them by the monthly contribution margin per active customer, and sum over twelve to twenty-four months, separately for each acquisition channel.'],
+    ['Почему формула LTV = маржа / отток может ошибаться?','Она предполагает одинаковый и постоянный отток. В реальной когорте сначала уходят случайные клиенты, а лояльные остаются, поэтому отток падает со временем. С оттоком первого месяца формула занижает LTV, со средним — может завысить.','The formula assumes a constant churn rate, but churn usually falls over time because the least loyal customers leave first.'],
+    ['Что такое юнит-экономика?','Расчёт доходов и переменных затрат на одну единицу бизнеса — заказ, клиента или продукт — без постоянных затрат. Показывает, зарабатываем ли мы на каждом юните и окупается ли привлечение: CM на юнит, LTV, CAC, LTV/CAC, срок окупаемости.','Unit economics shows whether we make money on each unit, such as an order or a customer, before fixed costs.'],
+    ['Что такое contribution margin и почему её используют в LTV?','Выручка минус себестоимость и переменные затраты на юнит. В LTV идёт именно она: выручка не учитывает, сколько стоит обслужить клиента, и завышает LTV в разы.','Contribution margin is revenue minus cost of goods and variable costs. I use it for LTV because revenue overstates how much a customer is really worth.'],
+    ['Как банк зарабатывает на вкладе и как посчитать LTV вкладчика?','Спред между внутренней (трансфертной) ставкой и ставкой вклада, умноженный на остаток. LTV — сумма спреда за время жизни денег в банке с учётом пролонгаций на выходе, минус стоимость привлечения: реклама и промо-надбавка к ставке. Учесть каннибализацию: переложенные из других вкладов деньги не новые.','A deposit earns the spread between the internal transfer rate and the deposit rate, so LTV depends on the balance, the spread and how often customers roll over at maturity.'],
+    ['Как выбрать ставку при пролонгации вклада?','Максимизировать ожидаемую маржу: вероятность остаться при этой ставке × остаток × (FTP − ставка). Вероятность зависит от отставания от рынка и эластичности клиента. Эластичность оценивать экспериментом, а не по истории, и сегментировать ставки.','I would maximise expected margin, which is the probability of rollover times the balance times the spread, and estimate price elasticity with an experiment.'],
+    ['Средний CAC 2 000 ₽, LTV 3 000 ₽. Увеличиваем бюджет?','Не обязательно. Средний CAC скрывает рост предельного: следующие клиенты дороже. Нужно оценить предельный CAC — например, тестом с разным бюджетом по регионам — и увеличивать бюджет, пока он ниже LTV. Также проверить, не смешан ли CAC с органикой.','Not necessarily. The average CAC hides the marginal CAC, which grows with budget. I would scale only while the marginal CAC stays below LTV.'],
+    ['Как прогнозировать LTV, если данных всего три месяца?','Продлить кривую удержания моделью (степенная, экспонента с плато, BG/NBD), откалибровав её на старых когортах. Проверить точность бэктестом: обрезать старую когорту до трёх месяцев и сравнить прогноз с фактом. Показать неопределённость прогноза.','I would fit a retention model on the first months, check it with a backtest on older cohorts, and report a range rather than a single number.'],
+    ['Почему средний LTV может вводить в заблуждение?','Доход клиентов сильно скошен: небольшая доля китов или крупных вкладчиков даёт большую часть денег. Среднее нестабильно и не описывает типичного клиента. Смотреть медиану, долю платящих, концентрацию и сегменты.','Customer value is highly skewed, so a few big customers drive the average. I also look at the median, the share of paying customers and value segments.'],
+    ['Как оценить вклад рассылки в LTV клиентов?','Нужен контрфакт: контрольная группа без рассылки. Сравнить маржу или пролонгацию в двух группах — это инкрементальный эффект. Без контроля в «эффект» попадают клиенты, которые и так собирались остаться.','I would compare customers who got the message with a random holdout group, because only the difference between them is the incremental effect.']
+  ];
+  store.iq=store.iq||{};const list=$('#iq-list');
+  list.innerHTML=Q.map((q,i)=>`<details class="qc"><summary>${store.iq[i]?'<span class="pill good">разобран</span>':''}<span class="qt">${q[0]}</span></summary><div class="qb"><p style="font:16px/1.6 var(--body);margin:8px 0">${q[1]}</p><h5>In English</h5><div class="ansbox">${esc(q[2])}</div><label class="tog" style="margin-top:12px"><input type="checkbox" data-iq="${i}" ${store.iq[i]?'checked':''}> могу ответить своими словами</label></div></details>`).join('');
+  function upd(){const n=Q.filter((_,i)=>store.iq[i]).length;$('#iq-prog').style.width=(n/Q.length*100)+'%';$('#iq-count').textContent=`Разобрано: ${n} из ${Q.length}`;}
+  list.addEventListener('change',e=>{const k=e.target.dataset.iq;if(k===undefined)return;store.iq[k]=e.target.checked;save();upd();});upd();
+  const G=[['unit economics','юнит-экономика','Доходы и затраты на единицу бизнеса'],['unit','юнит','Заказ, клиент или продукт клиента'],['contribution margin (CM)','маржинальный доход','Выручка минус переменные затраты'],['gross margin','валовая маржа','Выручка минус себестоимость'],['take rate','комиссия платформы','Доля оборота, которую забирает маркетплейс'],['GMV / GTV','оборот товаров / транзакций','Сумма покупок через платформу или по картам'],['interchange fee','интерчейндж','Комиссия банку-эмитенту с покупки по карте'],['net interest margin, spread','процентная маржа, спред','Разница ставок привлечения и размещения'],['funds transfer pricing (FTP)','трансфертная ставка','Внутренняя цена привлечённых денег'],['rollover, renewal','пролонгация','Продление вклада на выходе'],['maturity','выход, окончание срока','Дата, когда заканчивается вклад'],['price elasticity','ценовая эластичность','Насколько спрос реагирует на цену или ставку'],['cannibalization','каннибализация','Перетекание из одного своего продукта в другой'],['survivorship','эффект выживших','Состав когорты меняется со временем'],['discount rate','ставка дисконтирования','Цена денег во времени'],['backtest','бэктест','Проверка прогноза на прошлых данных'],['blended / paid CAC','смешанный / платный CAC','С органикой и без неё'],['marginal CAC','предельный CAC','Стоимость следующего клиента'],['payback period','срок окупаемости','Когда накопленная маржа покроет CAC'],['holdout group','контрольная группа','Клиенты без воздействия для контрфакта']];
+  $('#gl-table').innerHTML=`<table class="t wrap"><thead><tr><th>English</th><th>По-русски</th><th>Что значит</th></tr></thead><tbody>${G.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td><td>${g[2]}</td></tr>`).join('')}</tbody></table>`;
+})();
+})();
+
+</script>
+
+
+<script src="glossary.js"></script></body></html>
